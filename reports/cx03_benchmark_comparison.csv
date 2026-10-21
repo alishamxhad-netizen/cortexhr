@@ -1,0 +1,6 @@
+model,my_roc_auc,my_sd,bench_roc_auc,bench_sd,gap,gap_in_sd,my_pr_auc,bench_pr_auc,my_recall,bench_recall,my_precision,bench_precision,my_accuracy,bench_accuracy,leakage_check
+Dummy (always stays),0.5,0.0,0.5,0.0,0.0,0.0,0.146,0.146,0.0,0.0,0.0,0.0,0.854,0.854,ok
+Logistic Regression (balanced),0.711,0.021,0.713,0.01,-0.002,-0.1,0.346,0.332,0.587,0.63,0.259,0.26,0.692,0.683,ok
+"Decision Tree (depth 4, balanced)",0.657,0.024,0.65,0.019,0.007,0.3,0.26,0.256,0.536,0.524,0.241,0.234,0.683,0.676,ok
+"Random Forest (300 trees, balanced)",0.709,0.022,0.715,0.018,-0.006,-0.3,0.313,0.336,0.138,0.089,0.444,0.523,0.845,0.854,ok
+LEAKY Logistic Regression (+ exit column),1.0,0.0,1.0,0.0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,"ALARM: too good to be true, hunt for leakage"

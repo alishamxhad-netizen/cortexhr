@@ -1,0 +1,7 @@
+model,roc_auc_mean,roc_auc_sd,pr_auc_mean,pr_auc_sd,precision_mean,precision_sd,recall_mean,recall_sd,f1_mean,f1_sd,accuracy_mean,accuracy_sd,train_roc_auc_mean,fit_seconds,leakage_check
+Dummy (always stays),0.5,0.0,0.1465,0.0008,0.0,0.0,0.0,0.0,0.0,0.0,0.8535,0.0008,0.5,0.9417,ok
+Logistic Regression (balanced),0.7109,0.0205,0.3459,0.0433,0.2594,0.024,0.5875,0.0431,0.3593,0.0276,0.6924,0.0246,0.8247,1.007,ok
+"Decision Tree (depth 4, balanced)",0.6568,0.0239,0.2601,0.0448,0.2406,0.0132,0.5356,0.0638,0.3305,0.0141,0.6828,0.0297,0.7587,0.8955,ok
+Decision Tree (no depth limit),0.5444,0.0206,0.164,0.0094,0.2178,0.0306,0.2349,0.0397,0.225,0.0322,0.7633,0.0199,1.0,1.0291,ok
+"Random Forest (300 trees, balanced)",0.7091,0.0216,0.3133,0.0411,0.4442,0.183,0.1375,0.0248,0.2073,0.0439,0.8447,0.0148,1.0,4.9079,ok
+LEAKY Logistic Regression (+ exit column),1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.9962,"ALARM: too good to be true, hunt for leakage"
