@@ -1,0 +1,22 @@
+#,problem,type,where,rows_affected,evidence,what_i_will_do
+1,Exit paperwork leaks the label,Leakage,"exit_date, exit_reason, exit_interview_done, fnf_settlement_amount",349,Filled for 100% of leavers and 0% of stayers; one-column CV ROC-AUC 1.00 each,Drop from every model input
+2,resignation_date leaks voluntary exits,Leakage,resignation_date,321,"Filled for 92% of leavers, 0% of stayers; CV ROC-AUC 0.96",Drop from every model input
+3,A second label sits among the features,Leakage,voluntary_left_within_12m,321,Equals 1 only for leavers (precision 100%); CV ROC-AUC 0.96,Drop from inputs; use only as an alternative target
+4,Exact duplicate rows,Duplicates,whole row except row_id (row_id 2384-2389),6,df.duplicated() reports 0 because row_id differs; identical on the other 41 columns,Drop the later copy before any train/test split
+5,Class imbalance,Target,left_within_12m,349,"14.6% left; 'always stays' dummy = 85.4% accuracy, 0% recall","Stratified 5-fold CV, class_weight='balanced', judge by ROC-AUC / PR-AUC / recall"
+6,Negative tenure,Impossible value,tenure_months,4,"Values -1 to -5 months, while months_since_last_raise > tenure for the same rows","Set to missing, impute in pipeline"
+7,Negative total experience,Impossible value,total_experience_years,10,Values -1.1 to -0.1 years (all historical_extension),Raise to tenure in years (logical floor)
+8,Experience shorter than tenure,Logical inconsistency,total_experience_years vs tenure_months,150,"Total experience includes tenure, so it cannot be smaller (count includes the negatives above)",Raise to tenure in years
+9,Attendance rate above 100%,Impossible value,attendance_rate_3m,2,Max = 1.12,Clip to 1.0
+10,WFH share outside 0-1,Impossible value,wfh_share_3m,213,"190 below 0 (Onsite staff), 23 above 1 (Remote staff), all historical_extension","Clip to [0, 1]"
+11,Salary typo outliers,Outlier (typo),annual_fixed_pay,3,"EMP-0034, EMP-0433, EMP-0601: pay about 10x peers while comp_ratio is normal",Divide by 10 (comp_ratio confirms the scale)
+12,"Same city, different spellings",Inconsistent category,work_location,13,"16 values for 9 cities (BENGALURU, bengaluru, Bangalore, chennai, Madras, delhi ncr, Delhi-NCR)",Map to one canonical name per city
+13,Missing commute distance and education,Missing value,"commute_distance_km, highest_education",70,"commute 55, education 15",Commute: median-impute in pipeline + flag; education: 'Unknown'
+14,Engagement survey non-response,Missing value,last_engagement_score,528,22.1% blank; left rate 16.7% if blank vs 14.0% if answered,Impute in pipeline + 'responded' flag (non-response may itself be a signal)
+15,Blanks that are by design,Structural missing,"months_since_last_promotion, last_raise_pct, last_performance_rating",1476,"1459 never promoted, 202 never raised, 182 new joiners; 0 rows break these rules","Fill with meaning (months since joining, 0%) + flags; never a plain average"
+16,Already resigned at the snapshot,Label timing,resignation_date <= observation_date,42,Exit already known when features were measured (notice period),Keep for now; sensitivity test without them in CX-03; exclude from risk lists
+17,Two populations mixed in one table,Data provenance,source,2389,"383 unique snapshot rows (50 left, 13.05%) + 2,000 extension rows (299 left, 14.95%); range errors mostly in the extension",Never use source as a feature; report metrics for the real snapshot separately
+18,ID and bookkeeping columns,Not a feature,"row_id, employee_id, observation_date, source",2389,employee_id memorised in-sample (AUC 1.00) but honest CV AUC 0.50,Exclude from model inputs; use only for joins and splits
+19,Extreme but believable leave,Outlier (keep),"attendance_rate_3m, avg_hours_worked_3m, paid_leave_days_6m",1,"EMP-0313: 20% attendance, 1.8 h/day, 51 paid leave days (consistent across columns)",Keep and flag for HR review; do not delete real extremes
+20,Rare categories,Cardinality,"role_id, job_level",16,"3 roles have under 10 rows (R048, R037, R009); job_level 6 has 2 rows",One-hot with handle_unknown='ignore' (and min_frequency) in CX-02
+21,Dates stored as text,Data type,"observation_date, exit_date, resignation_date",2389,"dtype is text, so date arithmetic fails",Parse with pd.to_datetime when needed

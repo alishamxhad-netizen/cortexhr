@@ -1,0 +1,7 @@
+column,filled_for_leavers_%,filled_for_stayers_%,left_rate_when_filled,cv_auc_is_filled_flag,cv_auc_raw_column
+exit_date,100.0,0.0,1.0,1.0,1.0
+resignation_date,92.0,0.0,1.0,0.96,0.96
+exit_reason,100.0,0.0,1.0,1.0,1.0
+exit_interview_done,100.0,0.0,1.0,1.0,1.0
+fnf_settlement_amount,100.0,0.0,1.0,1.0,1.0
+voluntary_left_within_12m,92.0,0.0,1.0,0.96,0.96
