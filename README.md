@@ -1,1 +1,121 @@
-# cortexhr
+# CortexHR 🧠
+
+**The AI layer of Aura Workforce.** Most HR tools store records. CortexHR tells a company something is wrong *before* it costs money: attrition risk with reasons, payroll and attendance anomalies, an HR assistant, a fair resume screener and workforce forecasts, all built responsibly.
+
+Built for **Zenith Nova Technologies** (a fictional client, 430 active employees). Leadership wants reasons and evidence, never a black-box score.
+
+> ⚠️ **Fictional data only.** Every name, person and number in this repository is fictional training data. Never use real personal data.
+
+## Live demo
+| What | Link | Status |
+|---|---|---|
+| Unified API (`/v1`) | *added in CX-17* | not yet live |
+| Insights console | *added in CX-19* | not yet live |
+
+## Progress
+
+| Phase | Task | What | Status | Evidence |
+|---|---|---|---|---|
+| 1 · Build the base | **CX-01** | Data audit & leakage hunt | ✅ Done | [audit report](reports/CX-01_audit_report.md) · [notebook](notebooks/01_data_audit.ipynb) |
+| | **CX-02** | Reusable feature pipeline | ✅ Done | [report](reports/CX-02_feature_pipeline_report.md) · [`features.py`](cortexhr/features.py) · [notebook](notebooks/02_feature_pipeline.ipynb) |
+| | CX-03 | Attrition baselines | ⏳ | |
+| | CX-04 | Honest evaluation & risk bands | ⏳ | |
+| | CX-05 | Attendance anomaly detector | ⏳ | |
+| 2 · Core features | CX-06 … CX-10 | Payroll outliers, reason codes, anomaly API, chatbot, dialogue | ⏳ | |
+| 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
+| 4 · Go-live | CX-16 … CX-20 | Forecasting, unified API, monitoring, console, model cards | ⏳ | |
+
+### CX-01 headline results
+* **21 data problems** documented, including **6 leakage columns**, each proven: one column alone scores ROC-AUC 0.96-1.00, while the whole honest model scores about 0.71.
+* **14.6%** of employees left, so an "always stays" model is 85.4% accurate and catches nobody.
+* **98 / 98** planted problems found when checked against the answer key (afterwards), 0 false flags.
+* `clean_attrition()` fixes everything with fixed, leakage-safe rules.
+
+### CX-02 headline results
+* `build_pipeline()` takes **raw rows in and returns 139 model-ready numbers**: guard → clean → point-in-time attendance & payroll history → HR features → impute / scale / one-hot.
+* The history join uses only months **on or before** each observation date. Without that cutoff, "months on record" alone leaks the answer (CV ROC-AUC 0.96).
+* New HR feature `raise_overdue_band`: people 18+ months past their last raise left at 32% vs 11% (training split).
+* 3-row test passes. Pipeline + logistic regression = 0.711 CV ROC-AUC (benchmark 0.713). **45 tests pass.**
+
+## Tech stack
+Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
+
+## Run it locally
+1. Install **Python 3.11+** (tested on 3.13), **Git** and **VS Code**.
+2. Clone and enter the repo:
+   ```bash
+   git clone https://github.com/<your-username>/cortexhr.git
+   cd cortexhr
+   ```
+3. Create and activate a virtual environment:
+   ```bash
+   python -m venv .venv
+   # Windows (PowerShell):  .venv\Scripts\Activate.ps1
+   # macOS / Linux:         source .venv/bin/activate
+   ```
+4. Install the libraries: `pip install -r requirements.txt`
+5. Run the tests: `pytest`, which should print **45 passed**.
+6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
+   * `notebooks/01_data_audit.ipynb` (CX-01)
+   * `notebooks/02_feature_pipeline.ipynb` (CX-02)
+7. Use the pipeline in your own code:
+   ```python
+   from cortexhr.features import build_pipeline, load_training_data
+   X, y = load_training_data()            # raw rows (duplicates removed) and the target
+   pipe = build_pipeline().fit(X, y)      # fit on TRAINING rows only
+   numbers = pipe.transform(X.head(3))    # model-ready DataFrame, 139 columns
+   ```
+
+## Repository layout
+```
+cortexhr/
+├── 03_Data/                  # kit datasets: CortexHR_Dataset.xlsx + csv/ (one CSV per sheet)
+├── cortexhr/                 # our Python package
+│   ├── paths.py              #   where data/reports live; load_sheet()
+│   ├── audit.py              #   CX-01 checks: duplicates, ranges, leakage proof, column roles
+│   ├── cleaning.py           #   fix_values(), clean_attrition(), validate_clean()
+│   └── features.py           #   CX-02 build_pipeline(): raw rows -> model-ready numbers
+├── notebooks/
+│   ├── 01_data_audit.ipynb       # CX-01 (done)
+│   ├── 02_feature_pipeline.ipynb # CX-02 (done)
+│   └── 03_baselines.ipynb        # CX-03/04 starter
+├── reports/                  # audit report, tables (csv/md/html) and figures/
+├── tests/                    # pytest suite
+├── api_skeleton/             # FastAPI starter (CX-08, CX-17)
+├── mock_services/            # mock HR back-end for the chatbot (CX-10)
+├── cortexhr_helpers.py       # kit helpers: binary_report, risk_bands, catch_rate, psi …
+├── docs/                     # setup & Git workflow, PR descriptions, kit templates
+├── DAILY_LOG.md · CHANGELOG.md · requirements.txt
+└── 04_Validation_Vault/      # answer keys: NOT committed (.gitignore), opened only after each task
+```
+
+## Architecture (target by CX-17)
+```mermaid
+flowchart LR
+    D[(03_Data CSVs)] --> P[features.build_pipeline<br/>guard · clean · history · engineer · preprocess]
+    P --> M1[Attrition model + SHAP]
+    D --> M2[Attendance & payroll detectors]
+    D --> M3[Chatbot · resume screener]
+    D --> M4[Pay-band · forecast models]
+    M1 & M2 & M3 & M4 --> S[(models/ saved with joblib)]
+    S --> API[FastAPI /v1 · public URL]
+    API --> UI[Gradio console]
+    API --> MON[Drift & fairness monitor]
+```
+
+## How I verified it works
+* `pytest`: 45 tests on the audit checks, the cleaning function and the feature pipeline (3-row test, target never touched, leakage columns ignored, no future months in the history join, fit on training rows only).
+* The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
+* Afterwards, the planted problems in the answer key were matched row by row: 98/98.
+
+## Working rules I follow
+* One Git branch per task (`cx-01-data-audit`, `cx-02-feature-pipeline`, …), small commits, and a pull request I review myself. See [docs/SETUP_AND_GIT_WORKFLOW.md](docs/SETUP_AND_GIT_WORKFLOW.md).
+* A daily log in [DAILY_LOG.md](DAILY_LOG.md); a 2-minute demo every Friday.
+* Answer keys are opened only after the matching task. Hidden labels and protected attributes are **never** model inputs.
+* Every AI output is a support signal for human review, never a decision.
+
+## Limitations and what I would do next
+* The table mixes a real snapshot (383 unique rows) with 2,000 synthetic historical rows that contain unclipped noise. Metrics will be reported for the snapshot separately.
+* 42 leavers had already resigned at the observation date. I will test whether excluding them changes the model (CX-03).
+* Only the 383 snapshot rows have monthly attendance and payroll history. The 2,000 historical rows get training medians, so the history columns cannot help much yet.
+* Next: **CX-03**, dummy and logistic-regression baselines behind `build_pipeline()` with stratified 5-fold CV.
