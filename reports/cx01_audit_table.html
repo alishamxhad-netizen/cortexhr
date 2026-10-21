@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset='utf-8'><title>CX-01 audit table</title><style>body{font:13px/1.45 system-ui,Segoe UI,Roboto,sans-serif;margin:24px;color:#0b0b0b;background:#fcfcfb}
+h1{font-size:18px;margin:0 0 4px}p{color:#52514e;margin:0 0 12px}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #d6d5d0;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef1f8}
+td:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}</style></head><body><h1>CX-01 · attrition_dataset audit (21 problems)</h1><p>2,389 rows · 42 columns · fictional training data</p><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>#</th>
+      <th>problem</th>
+      <th>type</th>
+      <th>where</th>
+      <th>rows_affected</th>
+      <th>evidence</th>
+      <th>what_i_will_do</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Exit paperwork leaks the label</td>
+      <td>Leakage</td>
+      <td>exit_date, exit_reason, exit_interview_done, fnf_settlement_amount</td>
+      <td>349</td>
+      <td>Filled for 100% of leavers and 0% of stayers; one-column CV ROC-AUC 1.00 each</td>
+      <td>Drop from every model input</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>resignation_date leaks voluntary exits</td>
+      <td>Leakage</td>
+      <td>resignation_date</td>
+      <td>321</td>
+      <td>Filled for 92% of leavers, 0% of stayers; CV ROC-AUC 0.96</td>
+      <td>Drop from every model input</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>A second label sits among the features</td>
+      <td>Leakage</td>
+      <td>voluntary_left_within_12m</td>
+      <td>321</td>
+      <td>Equals 1 only for leavers (precision 100%); CV ROC-AUC 0.96</td>
+      <td>Drop from inputs; use only as an alternative target</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Exact duplicate rows</td>
+      <td>Duplicates</td>
+      <td>whole row except row_id (row_id 2384-2389)</td>
+      <td>6</td>
+      <td>df.duplicated() reports 0 because row_id differs; identical on the other 41 columns</td>
+      <td>Drop the later copy before any train/test split</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Class imbalance</td>
+      <td>Target</td>
+      <td>left_within_12m</td>
+      <td>349</td>
+      <td>14.6% left; 'always stays' dummy = 85.4% accuracy, 0% recall</td>
+      <td>Stratified 5-fold CV, class_weight='balanced', judge by ROC-AUC / PR-AUC / recall</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Negative tenure</td>
+      <td>Impossible value</td>
+      <td>tenure_months</td>
+      <td>4</td>
+      <td>Values -1 to -5 months, while months_since_last_raise &gt; tenure for the same rows</td>
+      <td>Set to missing, impute in pipeline</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Negative total experience</td>
+      <td>Impossible value</td>
+      <td>total_experience_years</td>
+      <td>10</td>
+      <td>Values -1.1 to -0.1 years (all historical_extension)</td>
+      <td>Raise to tenure in years (logical floor)</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>Experience shorter than tenure</td>
+      <td>Logical inconsistency</td>
+      <td>total_experience_years vs tenure_months</td>
+      <td>150</td>
+      <td>Total experience includes tenure, so it cannot be smaller (count includes the negatives above)</td>
+      <td>Raise to tenure in years</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Attendance rate above 100%</td>
+      <td>Impossible value</td>
+      <td>attendance_rate_3m</td>
+      <td>2</td>
+      <td>Max = 1.12</td>
+      <td>Clip to 1.0</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>WFH share outside 0-1</td>
+      <td>Impossible value</td>
+      <td>wfh_share_3m</td>
+      <td>213</td>
+      <td>190 below 0 (Onsite staff), 23 above 1 (Remote staff), all historical_extension</td>
+      <td>Clip to [0, 1]</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>Salary typo outliers</td>
+      <td>Outlier (typo)</td>
+      <td>annual_fixed_pay</td>
+      <td>3</td>
+      <td>EMP-0034, EMP-0433, EMP-0601: pay about 10x peers while comp_ratio is normal</td>
+      <td>Divide by 10 (comp_ratio confirms the scale)</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>Same city, different spellings</td>
+      <td>Inconsistent category</td>
+      <td>work_location</td>
+      <td>13</td>
+      <td>16 values for 9 cities (BENGALURU, bengaluru, Bangalore, chennai, Madras, delhi ncr, Delhi-NCR)</td>
+      <td>Map to one canonical name per city</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>Missing commute distance and education</td>
+      <td>Missing value</td>
+      <td>commute_distance_km, highest_education</td>
+      <td>70</td>
+      <td>commute 55, education 15</td>
+      <td>Commute: median-impute in pipeline + flag; education: 'Unknown'</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>Engagement survey non-response</td>
+      <td>Missing value</td>
+      <td>last_engagement_score</td>
+      <td>528</td>
+      <td>22.1% blank; left rate 16.7% if blank vs 14.0% if answered</td>
+      <td>Impute in pipeline + 'responded' flag (non-response may itself be a signal)</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>Blanks that are by design</td>
+      <td>Structural missing</td>
+      <td>months_since_last_promotion, last_raise_pct, last_performance_rating</td>
+      <td>1476</td>
+      <td>1459 never promoted, 202 never raised, 182 new joiners; 0 rows break these rules</td>
+      <td>Fill with meaning (months since joining, 0%) + flags; never a plain average</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>Already resigned at the snapshot</td>
+      <td>Label timing</td>
+      <td>resignation_date &lt;= observation_date</td>
+      <td>42</td>
+      <td>Exit already known when features were measured (notice period)</td>
+      <td>Keep for now; sensitivity test without them in CX-03; exclude from risk lists</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>Two populations mixed in one table</td>
+      <td>Data provenance</td>
+      <td>source</td>
+      <td>2389</td>
+      <td>383 unique snapshot rows (50 left, 13.05%) + 2,000 extension rows (299 left, 14.95%); range errors mostly in the extension</td>
+      <td>Never use source as a feature; report metrics for the real snapshot separately</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>ID and bookkeeping columns</td>
+      <td>Not a feature</td>
+      <td>row_id, employee_id, observation_date, source</td>
+      <td>2389</td>
+      <td>employee_id memorised in-sample (AUC 1.00) but honest CV AUC 0.50</td>
+      <td>Exclude from model inputs; use only for joins and splits</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>Extreme but believable leave</td>
+      <td>Outlier (keep)</td>
+      <td>attendance_rate_3m, avg_hours_worked_3m, paid_leave_days_6m</td>
+      <td>1</td>
+      <td>EMP-0313: 20% attendance, 1.8 h/day, 51 paid leave days (consistent across columns)</td>
+      <td>Keep and flag for HR review; do not delete real extremes</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>Rare categories</td>
+      <td>Cardinality</td>
+      <td>role_id, job_level</td>
+      <td>16</td>
+      <td>3 roles have under 10 rows (R048, R037, R009); job_level 6 has 2 rows</td>
+      <td>One-hot with handle_unknown='ignore' (and min_frequency) in CX-02</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>Dates stored as text</td>
+      <td>Data type</td>
+      <td>observation_date, exit_date, resignation_date</td>
+      <td>2389</td>
+      <td>dtype is text, so date arithmetic fails</td>
+      <td>Parse with pd.to_datetime when needed</td>
+    </tr>
+  </tbody>
+</table></body></html>

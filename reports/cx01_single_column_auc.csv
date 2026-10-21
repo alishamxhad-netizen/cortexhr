@@ -1,0 +1,42 @@
+column,role,cv_roc_auc
+exit_date,LEAKAGE suspect,1.0
+exit_reason,LEAKAGE suspect,1.0
+exit_interview_done,LEAKAGE suspect,1.0
+fnf_settlement_amount,LEAKAGE suspect,1.0
+voluntary_left_within_12m,LEAKAGE suspect,0.96
+resignation_date,LEAKAGE suspect,0.96
+last_engagement_score,candidate feature,0.592
+months_since_last_raise,candidate feature,0.586
+wfh_share_3m,candidate feature,0.576
+manager_changes_12m,candidate feature,0.571
+tenure_months,candidate feature,0.558
+work_mode,candidate feature,0.552
+row_id,id / metadata,0.546
+last_performance_rating,candidate feature,0.541
+months_since_last_promotion,candidate feature,0.537
+role_id,candidate feature,0.533
+avg_hours_worked_3m,candidate feature,0.532
+raises_received,candidate feature,0.532
+last_raise_pct,candidate feature,0.528
+avg_overtime_hours_per_month_3m,candidate feature,0.521
+highest_education,candidate feature,0.52
+employment_type,candidate feature,0.52
+late_arrivals_3m,candidate feature,0.514
+department_id,candidate feature,0.512
+source,id / metadata,0.51
+previous_employers_count,candidate feature,0.51
+internal_transfers,candidate feature,0.508
+paid_leave_days_6m,candidate feature,0.507
+comp_ratio,candidate feature,0.505
+unpaid_leave_days_6m,candidate feature,0.505
+dept_attrition_rate_prior_12m,candidate feature,0.504
+employee_id,id / metadata,0.5
+job_level,candidate feature,0.499
+training_hours_12m,candidate feature,0.499
+annual_fixed_pay,candidate feature,0.495
+promotions_received,candidate feature,0.493
+commute_distance_km,candidate feature,0.492
+work_location,candidate feature,0.484
+observation_date,id / metadata,0.484
+attendance_rate_3m,candidate feature,0.484
+total_experience_years,candidate feature,0.482
