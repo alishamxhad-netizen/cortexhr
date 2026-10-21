@@ -1,0 +1,140 @@
+,EMP-0433,EMP-0614,HIST-0770
+job_level,0.4499,0.4499,0.4499
+tenure_months,-0.4691,-1.2731,-0.396
+total_experience_years,0.1528,0.4142,0.2617
+previous_employers_count,-1.0329,-0.1754,-1.0329
+commute_distance_km,0.0261,-0.4269,-0.2867
+log_annual_fixed_pay,1.2051,0.9851,0.6792
+comp_ratio,1.8133,0.437,-0.8215
+raises_received,-0.1875,-1.4187,-0.1875
+last_raise_pct,0.479,-1.8311,-0.7723
+months_since_last_raise,-0.7496,-0.9992,0.2485
+promotions_received,-0.6411,-0.6411,1.3907
+months_since_last_promotion,-0.1752,-1.1153,-0.8162
+internal_transfers,-0.2865,-0.2865,-0.2865
+last_performance_rating,0.8068,-0.3382,-0.3382
+last_engagement_score,2.323,0.0667,-1.4375
+manager_changes_12m,-0.5545,-0.5545,-0.5545
+training_hours_12m,-0.3571,-0.5061,-0.2425
+attendance_rate_3m,1.581,1.913,0.6381
+late_arrivals_3m,2.0423,0.2616,0.7704
+avg_overtime_hours_per_month_3m,-0.4069,-0.4069,-0.4069
+avg_hours_worked_3m,-0.2874,0.1608,0.2205
+wfh_share_3m,1.663,-1.2046,-1.2046
+unpaid_leave_days_6m,0.414,-0.9867,2.5151
+paid_leave_days_6m,3.2009,-1.81,0.5285
+dept_attrition_rate_prior_12m,-0.1573,-2.0655,-0.8419
+missingindicator_tenure_months,-0.041,-0.041,-0.041
+missingindicator_commute_distance_km,-0.1524,-0.1524,6.5631
+missingindicator_months_since_last_promotion,-0.041,-0.041,-0.041
+missingindicator_last_performance_rating,-0.286,3.496,-0.286
+missingindicator_last_engagement_score,-0.5333,1.8751,-0.5333
+never_promoted,1.0,1.0,0.0
+underpaid_and_overdue,0.0,0.0,1.0
+department_id_D01,1.0,0.0,1.0
+department_id_D02,0.0,0.0,0.0
+department_id_D03,0.0,1.0,0.0
+department_id_D04,0.0,0.0,0.0
+department_id_D05,0.0,0.0,0.0
+department_id_D06,0.0,0.0,0.0
+department_id_D07,0.0,0.0,0.0
+department_id_D08,0.0,0.0,0.0
+department_id_D09,0.0,0.0,0.0
+department_id_D10,0.0,0.0,0.0
+role_id_R002,0.0,0.0,0.0
+role_id_R003,0.0,0.0,0.0
+role_id_R004,0.0,0.0,0.0
+role_id_R005,0.0,0.0,0.0
+role_id_R006,1.0,0.0,1.0
+role_id_R007,0.0,0.0,0.0
+role_id_R008,0.0,0.0,0.0
+role_id_R010,0.0,0.0,0.0
+role_id_R011,0.0,0.0,0.0
+role_id_R012,0.0,0.0,0.0
+role_id_R013,0.0,0.0,0.0
+role_id_R015,0.0,0.0,0.0
+role_id_R016,0.0,0.0,0.0
+role_id_R017,0.0,1.0,0.0
+role_id_R018,0.0,0.0,0.0
+role_id_R019,0.0,0.0,0.0
+role_id_R020,0.0,0.0,0.0
+role_id_R022,0.0,0.0,0.0
+role_id_R023,0.0,0.0,0.0
+role_id_R024,0.0,0.0,0.0
+role_id_R025,0.0,0.0,0.0
+role_id_R026,0.0,0.0,0.0
+role_id_R028,0.0,0.0,0.0
+role_id_R029,0.0,0.0,0.0
+role_id_R030,0.0,0.0,0.0
+role_id_R031,0.0,0.0,0.0
+role_id_R033,0.0,0.0,0.0
+role_id_R034,0.0,0.0,0.0
+role_id_R035,0.0,0.0,0.0
+role_id_R036,0.0,0.0,0.0
+role_id_R039,0.0,0.0,0.0
+role_id_R040,0.0,0.0,0.0
+role_id_R041,0.0,0.0,0.0
+role_id_R042,0.0,0.0,0.0
+role_id_R044,0.0,0.0,0.0
+role_id_R045,0.0,0.0,0.0
+role_id_R046,0.0,0.0,0.0
+role_id_R047,0.0,0.0,0.0
+role_id_R050,0.0,0.0,0.0
+role_id_R051,0.0,0.0,0.0
+role_id_R052,0.0,0.0,0.0
+role_id_R053,0.0,0.0,0.0
+role_id_R055,0.0,0.0,0.0
+role_id_R056,0.0,0.0,0.0
+role_id_R057,0.0,0.0,0.0
+role_id_infrequent_sklearn,0.0,0.0,0.0
+work_location_Bengaluru,1.0,1.0,0.0
+work_location_Chennai,0.0,0.0,0.0
+work_location_Coimbatore,0.0,0.0,0.0
+work_location_Delhi NCR,0.0,0.0,0.0
+work_location_Erode,0.0,0.0,0.0
+work_location_Hyderabad,0.0,0.0,0.0
+work_location_Kochi,0.0,0.0,0.0
+work_location_Mumbai,0.0,0.0,0.0
+work_location_Pune,0.0,0.0,1.0
+work_mode_Hybrid,0.0,0.0,0.0
+work_mode_Onsite,0.0,1.0,1.0
+work_mode_Remote,1.0,0.0,0.0
+employment_type_Fixed-Term Contract,0.0,0.0,0.0
+employment_type_Permanent,1.0,1.0,1.0
+highest_education_B.A.,0.0,0.0,0.0
+highest_education_B.A. Mass Communication,0.0,0.0,0.0
+highest_education_B.A. Psychology,0.0,0.0,0.0
+highest_education_B.Com,0.0,0.0,0.0
+highest_education_B.Com LLB,0.0,0.0,0.0
+highest_education_B.Des,0.0,0.0,0.0
+highest_education_B.E. Computer Science,0.0,1.0,0.0
+highest_education_B.E. Electronics,0.0,0.0,0.0
+highest_education_B.E. Mechanical,0.0,0.0,0.0
+highest_education_B.Sc,0.0,0.0,0.0
+highest_education_B.Sc Computer Science,0.0,0.0,0.0
+highest_education_B.Tech Information Technology,0.0,0.0,1.0
+highest_education_BBA,0.0,0.0,0.0
+highest_education_CA,0.0,0.0,0.0
+highest_education_CMA,0.0,0.0,0.0
+highest_education_CS,0.0,0.0,0.0
+highest_education_Diploma Engineering,0.0,0.0,0.0
+highest_education_LLB,0.0,0.0,0.0
+highest_education_LLM,0.0,0.0,0.0
+highest_education_M.A. Social Work,0.0,0.0,0.0
+highest_education_M.Com,0.0,0.0,0.0
+highest_education_M.Sc Statistics,0.0,0.0,0.0
+highest_education_M.Tech,0.0,0.0,0.0
+highest_education_MBA,0.0,0.0,0.0
+highest_education_MBA Finance,0.0,0.0,0.0
+highest_education_MBA HR,0.0,0.0,0.0
+highest_education_MCA,1.0,0.0,0.0
+highest_education_Unknown,0.0,0.0,0.0
+raise_overdue_band_long overdue (18m+),0.0,0.0,0.0
+raise_overdue_band_on cycle (0-12m),1.0,1.0,0.0
+raise_overdue_band_overdue (13-18m),0.0,0.0,1.0
+hist_unpaid_absence_days_3m,-0.1446,-0.1446,-0.1446
+hist_longest_unpaid_streak_3m,-0.1247,-0.1247,-0.1247
+hist_lop_days_3m,-0.2277,-0.2277,-0.2277
+hist_attendance_trend,6.5901,-0.1737,-0.0062
+hist_bonus_months_6m,0.0923,-2.9579,0.0923
+hist_bonus_share_6m,0.8193,-0.8701,-0.1193

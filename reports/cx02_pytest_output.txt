@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.16, pytest-9.1.1, pluggy-1.7.0 -- python
+cachedir: .pytest_cache
+rootdir: cortexhr
+configfile: pytest.ini
+collecting ... collected 20 items
+
+tests/test_features.py::test_three_raw_rows PASSED                       [  5%]
+tests/test_features.py::test_target_never_touched PASSED                 [ 10%]
+tests/test_features.py::test_fit_ignores_y PASSED                        [ 15%]
+tests/test_features.py::test_leakage_columns_ignored PASSED              [ 20%]
+tests/test_features.py::test_feature_lists_are_clean PASSED              [ 25%]
+tests/test_features.py::test_fit_on_training_rows_only PASSED            [ 30%]
+tests/test_features.py::test_history_uses_no_future_months PASSED        [ 35%]
+tests/test_features.py::test_rows_without_history_are_filled PASSED      [ 40%]
+tests/test_features.py::test_cleaning_runs_inside_pipeline PASSED        [ 45%]
+tests/test_features.py::test_scoring_rows_without_target_or_exit_columns PASSED [ 50%]
+tests/test_features.py::test_unknown_category_does_not_crash PASSED      [ 55%]
+tests/test_features.py::test_bad_input_gives_clear_errors PASSED         [ 60%]
+tests/test_features.py::test_raise_overdue_band[0-on cycle (0-12m)] PASSED [ 65%]
+tests/test_features.py::test_raise_overdue_band[12-on cycle (0-12m)] PASSED [ 70%]
+tests/test_features.py::test_raise_overdue_band[13-overdue (13-18m)] PASSED [ 75%]
+tests/test_features.py::test_raise_overdue_band[18-overdue (13-18m)] PASSED [ 80%]
+tests/test_features.py::test_raise_overdue_band[19-long overdue (18m+)] PASSED [ 85%]
+tests/test_features.py::test_payroll_double_payments_removed PASSED      [ 90%]
+tests/test_features.py::test_pipeline_can_be_cloned_for_cross_validation PASSED [ 95%]
+tests/test_features.py::test_load_training_data PASSED                   [100%]
+
+============================== 20 passed in 3.05s ==============================
