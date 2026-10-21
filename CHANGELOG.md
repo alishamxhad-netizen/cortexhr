@@ -1,6 +1,15 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.3.0] · CX-03 Attrition Baselines
+### Added
+- `cortexhr/evaluation.py`: `make_cv()` (stratified 5-fold, seed 42, shared by every model), `baseline_models()`, `with_features()`, `cross_validated_scores()` (incl. training score), `out_of_fold_proba()`, `evaluate()`, `compare_with_benchmark()`, `leakage_alarm()`, `fold_table()`, `fold_ids()`, `leaky_logistic()` (alarm demo only).
+- `notebooks/03_baselines.ipynb` (starter filled in), `reports/CX-03_baselines_report.md`, comparison table, CV results, out-of-fold probabilities (`cx03_oof_predictions.csv`, for CX-04), 2 charts.
+- `tests/test_evaluation.py`: 13 tests (58 in total), including an honest-score tripwire (0.68-0.74).
+
+### Results
+- Logistic regression (balanced) 0.711 ± 0.021 vs benchmark 0.713; Dummy, depth-4 tree and random forest all within about 1 sd of their benchmark rows; leaky model 1.000 → alarm.
+
 ## [0.2.0] · CX-02 Reusable Feature Pipeline
 ### Added
 - `cortexhr/features.py`: `build_pipeline()` (guard → clean → point-in-time history → HR features → ColumnTransformer), `load_training_data()`, `output_feature_names()`, and the column lists (`NUMERIC_FEATURES`, `CATEGORICAL_FEATURES`, `FLAG_FEATURES`, `HISTORY_FEATURES`).
