@@ -6,7 +6,8 @@ paths     where the data, reports and figures live (works from any working direc
 audit     reusable data-audit checks used by notebooks/01_data_audit.ipynb (CX-01)
 cleaning  clean_attrition() and fix_values(): every CX-01 audit decision as repeatable rules
 features  build_pipeline(): raw rows in, model-ready numbers out (CX-02)
-evaluation make_cv(), baseline_models(), cross-validated scores, leakage alarm (CX-03)
+evaluation make_cv(), baseline_models(), calibrated_logistic(), CV scores, leakage alarm (CX-03/04)
+risk      band_summary(), lift_table(), calibration_table(): honest evaluation tables (CX-04)
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

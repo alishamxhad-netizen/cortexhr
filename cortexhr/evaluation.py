@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -79,6 +80,17 @@ def baseline_models(use_history: bool = True) -> dict[str, Pipeline]:
             RandomForestClassifier(n_estimators=300, class_weight="balanced", n_jobs=-1, random_state=SEED),
             use_history),
     }
+
+
+def calibrated_logistic(use_history: bool = True) -> Pipeline:
+    """CX-04: the same balanced logistic regression, with its probabilities re-scaled (Platt / sigmoid).
+
+    class_weight="balanced" inflates probabilities (average about 0.39 while only 14.6% leave).
+    CalibratedClassifierCV learns, on internal folds of the TRAINING data only, how to map the raw
+    score to a real-world probability. The ranking (ROC-AUC) stays the same; the numbers become honest.
+    """
+    model = CalibratedClassifierCV(LogisticRegression(class_weight="balanced", max_iter=5000), method="sigmoid", cv=5)
+    return with_features(model, use_history)
 
 
 def leaky_logistic(use_history: bool = True) -> Pipeline:
