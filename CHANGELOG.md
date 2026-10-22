@@ -1,6 +1,19 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.4.0] · CX-04 Honest Evaluation & Risk Bands
+### Added
+- `cortexhr/risk.py`: `band_summary()`, `lift_table()`, `calibration_table()`, `calibration_summary()`, `per_fold_report()`.
+- `evaluation.calibrated_logistic()`: balanced LR + `CalibratedClassifierCV` (sigmoid, inner training folds only).
+- `notebooks/04_evaluation_risk_bands.ipynb`: reproduces the out-of-fold scores, `binary_report()` metrics table, calibration curve, `risk_bands()` counts vs real leavers and lift chart, and writes the manager note.
+- `reports/CX-04_evaluation_report.md`, `reports/CX-04_manager_note.md` (one page), metrics / bands / lift / calibration tables, scores and bands per person, 3 charts.
+- `tests/test_risk.py`: 8 tests (66 in total).
+
+### Results
+- Baseline out-of-fold: ROC-AUC 0.711, PR-AUC 0.334, precision@10% 0.361, recall@10% 0.246 (random 0.146 / 0.100).
+- Bands: High 239 (36% left, 24.6% of leavers), Medium 476 (23%), Low 1,668 (9%, 44% of leavers); lift top 10% = 2.5x.
+- Raw baseline scores are inflated (mean 0.39 vs 14.6%); calibration: Brier 0.200 → 0.114, ranking unchanged.
+
 ## [0.3.0] · CX-03 Attrition Baselines
 ### Added
 - `cortexhr/evaluation.py`: `make_cv()` (stratified 5-fold, seed 42, shared by every model), `baseline_models()`, `with_features()`, `cross_validated_scores()` (incl. training score), `out_of_fold_proba()`, `evaluate()`, `compare_with_benchmark()`, `leakage_alarm()`, `fold_table()`, `fold_ids()`, `leaky_logistic()` (alarm demo only).

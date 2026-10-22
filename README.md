@@ -19,7 +19,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | 1 · Build the base | **CX-01** | Data audit & leakage hunt | ✅ Done | [audit report](reports/CX-01_audit_report.md) · [notebook](notebooks/01_data_audit.ipynb) |
 | | **CX-02** | Reusable feature pipeline | ✅ Done | [report](reports/CX-02_feature_pipeline_report.md) · [`features.py`](cortexhr/features.py) · [notebook](notebooks/02_feature_pipeline.ipynb) |
 | | **CX-03** | Attrition baselines | ✅ Done | [report](reports/CX-03_baselines_report.md) · [comparison](reports/cx03_benchmark_comparison.md) · [notebook](notebooks/03_baselines.ipynb) |
-| | CX-04 | Honest evaluation & risk bands | ⏳ | |
+| | **CX-04** | Honest evaluation & risk bands | ✅ Done | [report](reports/CX-04_evaluation_report.md) · [manager note](reports/CX-04_manager_note.md) · [notebook](notebooks/04_evaluation_risk_bands.ipynb) |
 | | CX-05 | Attendance anomaly detector | ⏳ | |
 | 2 · Core features | CX-06 … CX-10 | Payroll outliers, reason codes, anomaly API, chatbot, dialogue | ⏳ | |
 | 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
@@ -47,7 +47,18 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | LEAKY LR (+ one exit column) | 1.000 → **leakage alarm** | 1.000 |
 
 * An unlimited decision tree scores 1.00 on its training folds but 0.54 on validation folds: memorising is not predicting.
-* **58 tests pass**, including a tripwire that fails if the baseline ever drifts out of the honest 0.68-0.74 band.
+* A tripwire test fails if the baseline ever drifts out of the honest 0.68-0.74 band.
+
+### CX-04 headline results
+| Metric (out-of-fold) | Baseline | Random list |
+|---|---|---|
+| PR-AUC | **0.334** | 0.146 |
+| Precision @ top 10% | **36%** | 15% |
+| Recall @ top 10% | **25%** | 10% |
+
+* **Risk bands:** High (top 10%) 36% left and holds 25% of all leavers (2.5x random). Medium 23%. Low 9%, but still 44% of leavers, so Low is not "safe".
+* **Calibration:** the balanced model's raw scores are not probabilities (mean 0.39 vs 14.6% real). A calibrated version fixes the numbers (Brier 0.200 → 0.114) without changing the ranking.
+* A [one-page note for managers](reports/CX-04_manager_note.md): the score supports a human decision and is never a decision. **66 tests pass.**
 
 ## Tech stack
 Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
@@ -66,11 +77,12 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements.txt`
-5. Run the tests: `pytest`, which should print **58 passed** (about 20 seconds).
+5. Run the tests: `pytest`, which should print **66 passed** (about 30 seconds).
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
    * `notebooks/03_baselines.ipynb` (CX-03, about 1 minute)
+   * `notebooks/04_evaluation_risk_bands.ipynb` (CX-04, about 30 seconds; also writes the manager note)
 7. Use the pipeline in your own code:
    ```python
    from cortexhr.features import build_pipeline, load_training_data
@@ -88,11 +100,13 @@ cortexhr/
 │   ├── audit.py              #   CX-01 checks: duplicates, ranges, leakage proof, column roles
 │   ├── cleaning.py           #   fix_values(), clean_attrition(), validate_clean()
 │   ├── features.py           #   CX-02 build_pipeline(): raw rows -> model-ready numbers
-│   └── evaluation.py         #   CX-03 make_cv(), baseline_models(), CV scores, leakage alarm
+│   ├── evaluation.py         #   CX-03 make_cv(), baseline_models(), calibrated_logistic(), leakage alarm
+│   └── risk.py               #   CX-04 band_summary(), lift_table(), calibration_table()
 ├── notebooks/
 │   ├── 01_data_audit.ipynb       # CX-01 (done)
 │   ├── 02_feature_pipeline.ipynb # CX-02 (done)
-│   └── 03_baselines.ipynb        # CX-03 (done)
+│   ├── 03_baselines.ipynb        # CX-03 (done)
+│   └── 04_evaluation_risk_bands.ipynb # CX-04 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
 ├── tests/                    # pytest suite
 ├── api_skeleton/             # FastAPI starter (CX-08, CX-17)
@@ -118,7 +132,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 58 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only) and the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm).
+* `pytest`: 58 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only) the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm) and the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -133,4 +147,5 @@ flowchart LR
 * 42 leavers had already resigned at the observation date. I will test whether excluding them changes the model (CX-03).
 * Only the 383 snapshot rows have monthly attendance and payroll history. The 2,000 historical rows get training medians, so the history columns cannot help much yet.
 * On the 383 real snapshot rows alone the baseline scores 0.68 (95% interval 0.60-0.76), a little below the overall 0.71, so snapshot results are reported separately.
-* Next: **CX-04**, precision/recall at the top 10%, a calibration curve and High / Medium / Low risk bands from the out-of-fold probabilities.
+* The baseline's raw scores are inflated by class weighting. Show HR the band (or a calibrated probability), never the raw number.
+* Next: **CX-05**, an attendance anomaly detector measured against the hidden labels.
