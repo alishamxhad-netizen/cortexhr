@@ -1,0 +1,7 @@
+,baseline (balanced LR),calibrated LR,random list (expected),what it means
+roc_auc,0.711,0.712,0.5,Pick one leaver and one stayer at random: how often the leaver gets the higher score (coin flip = 0.50).
+pr_auc,0.334,0.337,0.146,"Walking down the ranked list from the top, the average share of people met who really leave."
+precision_at_top,0.361,0.387,0.146,"Of the top 10% (238 people), the share who really left."
+recall_at_top,0.246,0.264,0.1,"Of all 349 leavers, the share found inside that top 10%."
+f1_at_top,0.293,0.313,0.119,One number that balances the two above; only useful for comparing models.
+base_rate,0.146,0.146,0.146,Share of everyone who left = the hit rate of a random list.
