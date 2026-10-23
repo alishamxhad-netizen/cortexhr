@@ -148,7 +148,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 58 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only) the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm) and the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate).
+* `pytest`: 81 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate) and the attendance detector (rules fire on the right rows, ranking order, label columns change nothing).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
