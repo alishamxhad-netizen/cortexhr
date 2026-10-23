@@ -1,0 +1,5 @@
+detector,flagged,real,caught,precision,recall
+"A · IsolationForest 3%, kit's raw columns",221,150,88,0.398,0.587
+"B · IsolationForest 3%, my features",221,150,123,0.557,0.82
+C · rules only,129,150,121,0.938,0.807
+D · rules OR model (final),248,150,150,0.605,1.0
