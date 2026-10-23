@@ -1,6 +1,16 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.5.0] · CX-05 Attendance Anomaly Detector
+### Added
+- `cortexhr/anomaly.py`: attendance features (ratios, hours per day present, change vs own history), IsolationForest (3%, no labels), 4 HR rules (`NO_ATTENDANCE`, `IMPOSSIBLE_HOURS`, `LONG_UNPAID_ABSENCE`, `FREQUENT_LATE`), `detect()`, `review_queue()`, `to_sample_format()`, `measure_against_labels()`.
+- `notebooks/05_attendance_anomalies.ipynb`: builds and freezes the detector (`cx05_flags_before_labels.csv`), then measures with `catch_rate()` against `unlock_CX-05`.
+- `reports/CX-05_attendance_anomaly_report.md`, `cx05_metrics.md/.csv`, `cx05_recall_by_type.csv`, `cx05_attendance_flags.csv` (sample format), 3 charts.
+- `tests/test_anomaly.py`: 15 tests (81 in total), including "label columns change nothing".
+
+### Results
+- Benchmark reproduced (0.398 / 0.587 vs 0.403 / 0.593); my forest 0.557 / 0.820; rules 0.938 / 0.807; final rules OR model 0.605 / 1.000; top 10 per month 0.785 / 0.900.
+
 ## [0.4.0] · CX-04 Honest Evaluation & Risk Bands
 ### Added
 - `cortexhr/risk.py`: `band_summary()`, `lift_table()`, `calibration_table()`, `calibration_summary()`, `per_fold_report()`.
