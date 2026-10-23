@@ -8,6 +8,7 @@ cleaning  clean_attrition() and fix_values(): every CX-01 audit decision as repe
 features  build_pipeline(): raw rows in, model-ready numbers out (CX-02)
 evaluation make_cv(), baseline_models(), calibrated_logistic(), CV scores, leakage alarm (CX-03/04)
 risk      band_summary(), lift_table(), calibration_table(): honest evaluation tables (CX-04)
+anomaly   attendance anomaly detector: IsolationForest + HR rules, ranked review queue (CX-05)
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

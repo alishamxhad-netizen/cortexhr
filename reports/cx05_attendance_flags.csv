@@ -1,0 +1,249 @@
+result_id,source_dataset,record_id,employee_id,period,anomaly_score,flagged,reason_code,reason_text,money_at_risk,model_version,scored_at
+AN-0001,attendance_monthly_features,AF-01343,EMP-0147,2026-01-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0002,attendance_monthly_features,AF-03098,EMP-0347,2025-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0003,attendance_monthly_features,AF-04604,EMP-0484,2025-12-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0004,attendance_monthly_features,AF-02473,EMP-0285,2026-08-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0005,attendance_monthly_features,AF-01620,EMP-0188,2025-04-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0006,attendance_monthly_features,AF-02651,EMP-0305,2025-12-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0007,attendance_monthly_features,AF-02819,EMP-0318,2026-06-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0008,attendance_monthly_features,AF-06635,EMP-0633,2026-08-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0009,attendance_monthly_features,AF-06802,EMP-0646,2026-06-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0010,attendance_monthly_features,AF-05875,EMP-0582,2026-01-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0011,attendance_monthly_features,AF-00494,EMP-0056,2025-11-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0012,attendance_monthly_features,AF-04333,EMP-0460,2025-10-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0013,attendance_monthly_features,AF-03112,EMP-0347,2026-09-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0014,attendance_monthly_features,AF-05661,EMP-0570,2025-11-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0015,attendance_monthly_features,AF-05918,EMP-0585,2025-09-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0016,attendance_monthly_features,AF-02087,EMP-0246,2025-08-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0017,attendance_monthly_features,AF-06443,EMP-0619,2026-08-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0018,attendance_monthly_features,AF-05447,EMP-0553,2026-09-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0019,attendance_monthly_features,AF-00736,EMP-0087,2026-05-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0020,attendance_monthly_features,AF-03170,EMP-0356,2025-07-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0021,attendance_monthly_features,AF-04681,EMP-0494,2025-09-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0022,attendance_monthly_features,AF-01480,EMP-0158,2026-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0023,attendance_monthly_features,AF-00345,EMP-0041,2026-03-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0024,attendance_monthly_features,AF-01106,EMP-0125,2025-10-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0025,attendance_monthly_features,AF-02205,EMP-0256,2025-09-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0026,attendance_monthly_features,AF-04406,EMP-0466,2026-09-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0027,attendance_monthly_features,AF-04182,EMP-0447,2026-08-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0028,attendance_monthly_features,AF-04263,EMP-0456,2025-12-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0029,attendance_monthly_features,AF-00927,EMP-0100,2025-10-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0030,attendance_monthly_features,AF-02047,EMP-0244,2025-04-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0031,attendance_monthly_features,AF-06914,EMP-0656,2026-08-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0032,attendance_monthly_features,AF-02143,EMP-0249,2026-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0033,attendance_monthly_features,AF-06074,EMP-0594,2026-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0034,attendance_monthly_features,AF-06601,EMP-0630,2026-02-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0035,attendance_monthly_features,AF-06990,EMP-0664,2026-04-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0036,attendance_monthly_features,AF-04665,EMP-0489,2026-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0037,attendance_monthly_features,AF-03908,EMP-0426,2026-02-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0038,attendance_monthly_features,AF-03086,EMP-0346,2026-01-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0039,attendance_monthly_features,AF-03460,EMP-0388,2026-06-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0040,attendance_monthly_features,AF-01814,EMP-0208,2026-01-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0041,attendance_monthly_features,AF-04174,EMP-0447,2025-12-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0042,attendance_monthly_features,AF-03762,EMP-0414,2025-12-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0043,attendance_monthly_features,AF-01872,EMP-0218,2025-12-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0044,attendance_monthly_features,AF-05439,EMP-0553,2026-01-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0045,attendance_monthly_features,AF-07324,EMP-0730,2026-09-01,1.0,Y,NO_ATTENDANCE,No presence recorded for the whole month and it is not covered by paid leave,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0046,attendance_monthly_features,AF-06186,EMP-0601,2025-10-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0047,attendance_monthly_features,AF-07135,EMP-0683,2026-03-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0048,attendance_monthly_features,AF-02170,EMP-0254,2025-10-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0049,attendance_monthly_features,AF-04715,EMP-0499,2025-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0050,attendance_monthly_features,AF-03424,EMP-0382,2026-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0051,attendance_monthly_features,AF-00144,EMP-0019,2025-08-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0052,attendance_monthly_features,AF-02766,EMP-0314,2026-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0053,attendance_monthly_features,AF-00851,EMP-0096,2025-06-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0054,attendance_monthly_features,AF-00852,EMP-0096,2025-07-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0055,attendance_monthly_features,AF-02322,EMP-0274,2025-04-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0056,attendance_monthly_features,AF-01213,EMP-0135,2025-09-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0057,attendance_monthly_features,AF-05264,EMP-0541,2026-02-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0058,attendance_monthly_features,AF-01667,EMP-0190,2026-03-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0059,attendance_monthly_features,AF-03378,EMP-0376,2025-09-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0060,attendance_monthly_features,AF-06926,EMP-0658,2025-12-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0061,attendance_monthly_features,AF-03013,EMP-0338,2025-04-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0062,attendance_monthly_features,AF-02135,EMP-0249,2025-11-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0063,attendance_monthly_features,AF-02925,EMP-0330,2026-03-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0064,attendance_monthly_features,AF-00122,EMP-0016,2025-04-01,1.0,Y,LONG_UNPAID_ABSENCE,A working week or more of unpaid absence in a row,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0065,attendance_monthly_features,AF-05723,EMP-0573,2026-07-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0066,attendance_monthly_features,AF-04614,EMP-0485,2025-04-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0067,attendance_monthly_features,AF-05090,EMP-0529,2025-07-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0068,attendance_monthly_features,AF-01788,EMP-0207,2025-05-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0069,attendance_monthly_features,AF-01525,EMP-0174,2025-10-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0070,attendance_monthly_features,AF-05499,EMP-0557,2025-07-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0071,attendance_monthly_features,AF-04346,EMP-0461,2026-03-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0072,attendance_monthly_features,AF-02350,EMP-0275,2026-04-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0073,attendance_monthly_features,AF-03394,EMP-0377,2025-07-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0074,attendance_monthly_features,AF-00682,EMP-0077,2026-05-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0075,attendance_monthly_features,AF-00532,EMP-0059,2026-01-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0076,attendance_monthly_features,AF-05510,EMP-0557,2026-06-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0077,attendance_monthly_features,AF-03346,EMP-0374,2026-01-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0078,attendance_monthly_features,AF-01427,EMP-0155,2025-09-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0079,attendance_monthly_features,AF-02060,EMP-0244,2026-05-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0080,attendance_monthly_features,AF-05547,EMP-0562,2025-05-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0081,attendance_monthly_features,AF-04013,EMP-0433,2026-05-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0082,attendance_monthly_features,AF-02469,EMP-0285,2026-04-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0083,attendance_monthly_features,AF-03910,EMP-0426,2026-04-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0084,attendance_monthly_features,AF-03659,EMP-0405,2026-09-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0085,attendance_monthly_features,AF-04879,EMP-0512,2025-08-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0086,attendance_monthly_features,AF-03519,EMP-0396,2025-07-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0087,attendance_monthly_features,AF-02162,EMP-0250,2026-08-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0088,attendance_monthly_features,AF-06658,EMP-0635,2026-03-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0089,attendance_monthly_features,AF-04864,EMP-0510,2026-03-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0090,attendance_monthly_features,AF-02483,EMP-0286,2025-12-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0091,attendance_monthly_features,AF-00415,EMP-0048,2026-01-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0092,attendance_monthly_features,AF-01906,EMP-0228,2025-10-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0093,attendance_monthly_features,AF-01698,EMP-0198,2025-05-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0094,attendance_monthly_features,AF-02672,EMP-0306,2026-03-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0095,attendance_monthly_features,AF-02881,EMP-0328,2025-07-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0096,attendance_monthly_features,AF-04096,EMP-0441,2025-07-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0097,attendance_monthly_features,AF-00372,EMP-0046,2025-06-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0098,attendance_monthly_features,AF-01073,EMP-0121,2026-01-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0099,attendance_monthly_features,AF-00389,EMP-0047,2025-05-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0100,attendance_monthly_features,AF-01862,EMP-0217,2025-04-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0101,attendance_monthly_features,AF-00275,EMP-0034,2026-01-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0102,attendance_monthly_features,AF-04235,EMP-0453,2025-09-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0103,attendance_monthly_features,AF-02338,EMP-0275,2025-04-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0104,attendance_monthly_features,AF-05317,EMP-0545,2025-08-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0105,attendance_monthly_features,AF-06571,EMP-0628,2025-12-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0106,attendance_monthly_features,AF-01795,EMP-0207,2025-12-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0107,attendance_monthly_features,AF-03164,EMP-0355,2026-07-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0108,attendance_monthly_features,AF-04958,EMP-0517,2025-09-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0109,attendance_monthly_features,AF-00148,EMP-0019,2025-12-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0110,attendance_monthly_features,AF-01812,EMP-0208,2025-11-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0111,attendance_monthly_features,AF-06099,EMP-0596,2025-08-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0112,attendance_monthly_features,AF-05443,EMP-0553,2026-05-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0113,attendance_monthly_features,AF-02032,EMP-0242,2025-07-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0114,attendance_monthly_features,AF-05549,EMP-0562,2025-07-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0115,attendance_monthly_features,AF-00396,EMP-0047,2025-12-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0116,attendance_monthly_features,AF-06090,EMP-0595,2026-05-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0117,attendance_monthly_features,AF-00181,EMP-0026,2025-09-01,1.0,Y,IMPOSSIBLE_HOURS,Average hours per day present is not physically plausible,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0118,attendance_monthly_features,AF-02250,EMP-0261,2026-06-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0119,attendance_monthly_features,AF-06512,EMP-0624,2026-01-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0120,attendance_monthly_features,AF-00601,EMP-0066,2025-10-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0121,attendance_monthly_features,AF-00836,EMP-0095,2025-09-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0122,attendance_monthly_features,AF-02862,EMP-0325,2025-06-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0123,attendance_monthly_features,AF-00398,EMP-0047,2026-02-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0124,attendance_monthly_features,AF-05125,EMP-0531,2025-06-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0125,attendance_monthly_features,AF-05296,EMP-0544,2025-05-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0126,attendance_monthly_features,AF-02196,EMP-0255,2026-06-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0127,attendance_monthly_features,AF-06853,EMP-0650,2026-09-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0128,attendance_monthly_features,AF-00073,EMP-0012,2025-04-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0129,attendance_monthly_features,AF-05887,EMP-0583,2025-07-01,1.0,Y,FREQUENT_LATE,Late on about half of the month's working days,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0130,attendance_monthly_features,AF-06369,EMP-0615,2025-10-01,0.996,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0131,attendance_monthly_features,AF-05809,EMP-0578,2026-03-01,0.996,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0132,attendance_monthly_features,AF-04228,EMP-0452,2025-11-01,0.995,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0133,attendance_monthly_features,AF-01848,EMP-0212,2025-11-01,0.994,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0134,attendance_monthly_features,AF-04371,EMP-0464,2025-04-01,0.994,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0135,attendance_monthly_features,AF-04599,EMP-0484,2025-07-01,0.994,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0136,attendance_monthly_features,AF-04538,EMP-0480,2026-06-01,0.994,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0137,attendance_monthly_features,AF-04439,EMP-0469,2026-03-01,0.994,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0138,attendance_monthly_features,AF-02171,EMP-0254,2025-11-01,0.993,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0139,attendance_monthly_features,AF-00623,EMP-0071,2026-02-01,0.993,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0140,attendance_monthly_features,AF-05545,EMP-0561,2025-07-01,0.993,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0141,attendance_monthly_features,AF-05949,EMP-0587,2025-04-01,0.992,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0142,attendance_monthly_features,AF-05244,EMP-0539,2026-07-01,0.992,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0143,attendance_monthly_features,AF-06738,EMP-0641,2026-02-01,0.992,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0144,attendance_monthly_features,AF-06206,EMP-0603,2025-05-01,0.991,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0145,attendance_monthly_features,AF-00263,EMP-0032,2026-07-01,0.991,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0146,attendance_monthly_features,AF-01115,EMP-0125,2026-07-01,0.991,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0147,attendance_monthly_features,AF-06218,EMP-0604,2026-03-01,0.99,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0148,attendance_monthly_features,AF-01455,EMP-0157,2025-12-01,0.99,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0149,attendance_monthly_features,AF-01500,EMP-0161,2026-09-01,0.99,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0150,attendance_monthly_features,AF-00761,EMP-0089,2025-06-01,0.99,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0151,attendance_monthly_features,AF-03671,EMP-0406,2026-03-01,0.989,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0152,attendance_monthly_features,AF-00458,EMP-0051,2026-08-01,0.989,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0153,attendance_monthly_features,AF-06133,EMP-0598,2025-06-01,0.989,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0154,attendance_monthly_features,AF-00065,EMP-0011,2026-02-01,0.989,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0155,attendance_monthly_features,AF-05392,EMP-0549,2026-06-01,0.989,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0156,attendance_monthly_features,AF-01373,EMP-0149,2025-07-01,0.989,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0157,attendance_monthly_features,AF-02251,EMP-0261,2026-07-01,0.988,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0158,attendance_monthly_features,AF-01789,EMP-0207,2025-06-01,0.988,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0159,attendance_monthly_features,AF-01426,EMP-0155,2025-08-01,0.988,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0160,attendance_monthly_features,AF-00875,EMP-0097,2025-12-01,0.988,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0161,attendance_monthly_features,AF-00582,EMP-0065,2025-09-01,0.988,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0162,attendance_monthly_features,AF-01504,EMP-0169,2025-07-01,0.988,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0163,attendance_monthly_features,AF-05811,EMP-0578,2026-05-01,0.987,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0164,attendance_monthly_features,AF-05799,EMP-0578,2025-05-01,0.986,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0165,attendance_monthly_features,AF-00815,EMP-0094,2025-06-01,0.986,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0166,attendance_monthly_features,AF-01010,EMP-0111,2026-07-01,0.986,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0167,attendance_monthly_features,AF-04523,EMP-0479,2026-09-01,0.986,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0168,attendance_monthly_features,AF-02871,EMP-0325,2026-03-01,0.986,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0169,attendance_monthly_features,AF-04340,EMP-0461,2025-09-01,0.985,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0170,attendance_monthly_features,AF-02320,EMP-0272,2026-04-01,0.985,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0171,attendance_monthly_features,AF-06962,EMP-0661,2026-06-01,0.985,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0172,attendance_monthly_features,AF-03450,EMP-0388,2025-08-01,0.985,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0173,attendance_monthly_features,AF-01178,EMP-0133,2025-10-01,0.985,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0174,attendance_monthly_features,AF-04609,EMP-0484,2026-05-01,0.984,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0175,attendance_monthly_features,AF-06706,EMP-0638,2026-09-01,0.984,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0176,attendance_monthly_features,AF-04859,EMP-0510,2025-10-01,0.984,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0177,attendance_monthly_features,AF-06598,EMP-0630,2025-11-01,0.984,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0178,attendance_monthly_features,AF-04147,EMP-0445,2025-04-01,0.984,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0179,attendance_monthly_features,AF-06456,EMP-0620,2026-05-01,0.983,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0180,attendance_monthly_features,AF-03530,EMP-0396,2026-06-01,0.983,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0181,attendance_monthly_features,AF-03439,EMP-0386,2026-03-01,0.983,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0182,attendance_monthly_features,AF-02987,EMP-0336,2025-05-01,0.983,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0183,attendance_monthly_features,AF-03586,EMP-0400,2026-08-01,0.983,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0184,attendance_monthly_features,AF-05805,EMP-0578,2025-11-01,0.982,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0185,attendance_monthly_features,AF-04790,EMP-0505,2026-05-01,0.982,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0186,attendance_monthly_features,AF-03919,EMP-0427,2025-07-01,0.982,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0187,attendance_monthly_features,AF-06347,EMP-0613,2025-09-01,0.982,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0188,attendance_monthly_features,AF-02697,EMP-0308,2025-04-01,0.982,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0189,attendance_monthly_features,AF-01593,EMP-0184,2026-01-01,0.982,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0190,attendance_monthly_features,AF-05196,EMP-0535,2026-07-01,0.981,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0191,attendance_monthly_features,AF-03565,EMP-0399,2026-05-01,0.981,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0192,attendance_monthly_features,AF-00867,EMP-0097,2025-04-01,0.981,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0193,attendance_monthly_features,AF-06521,EMP-0625,2025-07-01,0.981,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0194,attendance_monthly_features,AF-04966,EMP-0517,2026-05-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0195,attendance_monthly_features,AF-00857,EMP-0096,2025-12-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0196,attendance_monthly_features,AF-02276,EMP-0266,2025-08-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0197,attendance_monthly_features,AF-05993,EMP-0589,2025-12-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0198,attendance_monthly_features,AF-03377,EMP-0376,2025-08-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0199,attendance_monthly_features,AF-05005,EMP-0520,2025-12-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0200,attendance_monthly_features,AF-01325,EMP-0145,2026-01-01,0.98,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0201,attendance_monthly_features,AF-07249,EMP-0704,2026-06-01,0.979,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0202,attendance_monthly_features,AF-03314,EMP-0372,2026-05-01,0.979,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0203,attendance_monthly_features,AF-00879,EMP-0097,2026-04-01,0.979,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0204,attendance_monthly_features,AF-03117,EMP-0349,2025-08-01,0.979,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0205,attendance_monthly_features,AF-00729,EMP-0087,2025-10-01,0.979,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0206,attendance_monthly_features,AF-05803,EMP-0578,2025-09-01,0.979,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0207,attendance_monthly_features,AF-05466,EMP-0555,2025-04-01,0.978,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0208,attendance_monthly_features,AF-03258,EMP-0368,2026-03-01,0.978,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0209,attendance_monthly_features,AF-05802,EMP-0578,2025-08-01,0.978,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0210,attendance_monthly_features,AF-04861,EMP-0510,2025-12-01,0.978,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0211,attendance_monthly_features,AF-04625,EMP-0485,2026-03-01,0.978,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0212,attendance_monthly_features,AF-05286,EMP-0543,2026-01-01,0.978,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0213,attendance_monthly_features,AF-00066,EMP-0011,2026-03-01,0.977,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0214,attendance_monthly_features,AF-03480,EMP-0390,2025-04-01,0.977,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0215,attendance_monthly_features,AF-06756,EMP-0642,2026-08-01,0.977,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0216,attendance_monthly_features,AF-01832,EMP-0209,2026-01-01,0.977,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0217,attendance_monthly_features,AF-05528,EMP-0560,2025-08-01,0.977,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0218,attendance_monthly_features,AF-07209,EMP-0695,2026-05-01,0.977,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0219,attendance_monthly_features,AF-05011,EMP-0520,2026-06-01,0.976,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0220,attendance_monthly_features,AF-04378,EMP-0464,2025-11-01,0.976,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0221,attendance_monthly_features,AF-00149,EMP-0019,2026-01-01,0.976,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0222,attendance_monthly_features,AF-04023,EMP-0434,2025-09-01,0.976,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0223,attendance_monthly_features,AF-00872,EMP-0097,2025-09-01,0.975,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0224,attendance_monthly_features,AF-04749,EMP-0501,2025-12-01,0.975,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0225,attendance_monthly_features,AF-06749,EMP-0642,2026-01-01,0.975,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0226,attendance_monthly_features,AF-00728,EMP-0087,2025-09-01,0.975,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0227,attendance_monthly_features,AF-00860,EMP-0096,2026-03-01,0.974,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0228,attendance_monthly_features,AF-03186,EMP-0357,2025-09-01,0.974,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0229,attendance_monthly_features,AF-05292,EMP-0543,2026-07-01,0.974,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0230,attendance_monthly_features,AF-06438,EMP-0619,2026-03-01,0.974,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0231,attendance_monthly_features,AF-06440,EMP-0619,2026-05-01,0.974,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0232,attendance_monthly_features,AF-05285,EMP-0543,2025-12-01,0.973,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0233,attendance_monthly_features,AF-06212,EMP-0604,2025-09-01,0.973,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0234,attendance_monthly_features,AF-06381,EMP-0616,2025-06-01,0.973,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0235,attendance_monthly_features,AF-05536,EMP-0560,2026-04-01,0.973,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0236,attendance_monthly_features,AF-06748,EMP-0642,2025-12-01,0.972,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0237,attendance_monthly_features,AF-04057,EMP-0436,2025-07-01,0.972,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0238,attendance_monthly_features,AF-03647,EMP-0405,2025-09-01,0.972,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0239,attendance_monthly_features,AF-04374,EMP-0464,2025-07-01,0.972,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0240,attendance_monthly_features,AF-06605,EMP-0630,2026-06-01,0.972,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0241,attendance_monthly_features,AF-04028,EMP-0434,2026-02-01,0.971,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0242,attendance_monthly_features,AF-07074,EMP-0675,2026-02-01,0.971,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0243,attendance_monthly_features,AF-06751,EMP-0642,2026-03-01,0.971,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0244,attendance_monthly_features,AF-03931,EMP-0428,2025-07-01,0.971,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0245,attendance_monthly_features,AF-00921,EMP-0100,2025-04-01,0.971,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0246,attendance_monthly_features,AF-01778,EMP-0206,2026-01-01,0.97,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0247,attendance_monthly_features,AF-05966,EMP-0587,2026-09-01,0.97,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
+AN-0248,attendance_monthly_features,AF-04138,EMP-0443,2026-01-01,0.97,Y,PATTERN_SHIFT,Attendance pattern differs sharply from peers and from the person's own history,,iforest-attendance-1.0,2026-10-23 09:00:00
