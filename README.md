@@ -80,7 +80,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
 1. Install **Python 3.11+** (tested on 3.13), **Git** and **VS Code**.
 2. Clone and enter the repo:
    ```bash
-   git clone https://github.com/<your-username>/cortexhr.git
+   git clone https://github.com/alishamxhad-netizen/cortexhr.git
    cd cortexhr
    ```
 3. Create and activate a virtual environment:

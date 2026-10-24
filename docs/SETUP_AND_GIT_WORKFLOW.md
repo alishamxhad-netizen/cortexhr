@@ -57,7 +57,7 @@ git status                            # 04_Validation_Vault and .venv must NOT b
 git add .gitignore .gitattributes requirements.txt cortexhr_helpers.py 03_Data api_skeleton mock_services notebooks/02_baselines.ipynb docs/templates .github
 git commit -m "chore: add kit data, starter code and Python 3.13 requirements"
 
-git remote add origin https://github.com/<your-username>/cortexhr.git
+git remote add origin https://github.com/alishamxhad-netizen/cortexhr.git
 git push -u origin main               # a browser login window may open the first time
 
 # One branch per task
@@ -117,4 +117,4 @@ Every later task follows the same loop: `git switch main && git pull` → `git s
 ## 9. Evidence for your report
 * Screenshot of the audit table: `reports/figures/cx01_audit_table.png` (or open `reports/cx01_audit_table.html` in a browser and take your own).
 * Class balance chart: `reports/figures/cx01_class_balance.png`.
-* Repository link: `https://github.com/<your-username>/cortexhr`.
+* Repository link: `https://github.com/alishamxhad-netizen/cortexhr`.
