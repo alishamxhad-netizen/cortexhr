@@ -1,0 +1,204 @@
+result_id,source_dataset,record_id,employee_id,period,anomaly_score,flagged,reason_code,reason_text,money_at_risk,model_version,scored_at
+PAY-0001,payroll_monthly_features,PI-002761,EMP-0011,2025-11-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0002,payroll_monthly_features,PI-006909,EMP-0031,2026-09-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0003,payroll_monthly_features,PI-005484,EMP-0543,2026-05-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0004,payroll_monthly_features,PI-003304,EMP-0304,2025-12-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0005,payroll_monthly_features,PI-007199,EMP-0590,2026-09-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0006,payroll_monthly_features,PI-002595,EMP-0453,2025-10-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0007,payroll_monthly_features,PI-002124,EMP-0331,2025-09-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0008,payroll_monthly_features,PI-001855,EMP-0526,2025-08-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0009,payroll_monthly_features,PI-003441,EMP-0533,2025-12-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0010,payroll_monthly_features,PI-005583,EMP-0660,2026-05-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0011,payroll_monthly_features,PI-003796,EMP-0459,2026-01-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0012,payroll_monthly_features,PI-005205,EMP-0691,2026-04-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0013,payroll_monthly_features,PI-005846,EMP-0458,2026-06-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0014,payroll_monthly_features,PI-002135,EMP-0349,2025-09-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0015,payroll_monthly_features,PI-006419,EMP-0669,2026-07-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0016,payroll_monthly_features,PI-006595,EMP-0283,2026-08-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0017,payroll_monthly_features,PI-006837,EMP-0666,2026-08-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0018,payroll_monthly_features,PI-000281,EMP-0485,2025-04-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0019,payroll_monthly_features,PI-003529,EMP-0635,2025-12-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0020,payroll_monthly_features,PI-002209,EMP-0464,2025-09-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0021,payroll_monthly_features,PI-000154,EMP-0302,2025-04-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0022,payroll_monthly_features,PI-004312,EMP-0613,2026-02-01,1.0,Y,GROSS_ABOVE_NORM,Gross pay is higher than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0023,payroll_monthly_features,PI-005057,EMP-0516,2026-04-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0024,payroll_monthly_features,PI-006815,EMP-0642,2026-08-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0025,payroll_monthly_features,PI-005869,EMP-0503,2026-06-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0026,payroll_monthly_features,PI-002777,EMP-0041,2025-11-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0027,payroll_monthly_features,PI-005556,EMP-0633,2026-05-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0028,payroll_monthly_features,PI-002360,EMP-0013,2025-10-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0029,payroll_monthly_features,PI-000741,EMP-0578,2025-05-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0030,payroll_monthly_features,PI-005225,EMP-0041,2026-05-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0031,payroll_monthly_features,PI-005640,EMP-0047,2026-06-01,1.0,Y,ZERO_PAY,Nothing is paid although the employee has payable days,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0032,payroll_monthly_features,PI-004865,EMP-0142,2026-04-01,1.0,Y,ZERO_PAY,Nothing is paid although the employee has payable days,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0033,payroll_monthly_features,PI-005048,EMP-0503,2026-04-01,1.0,Y,ZERO_PAY,Nothing is paid although the employee has payable days,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0034,payroll_monthly_features,PI-006886,EMP-0718,2026-08-01,1.0,Y,OVERTIME_ABOVE_CAP,Overtime hours paid are above the 50-hour monthly cap,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0035,payroll_monthly_features,PI-004053,EMP-0183,2026-02-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0036,payroll_monthly_features,PI-000701,EMP-0535,2025-05-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0037,payroll_monthly_features,PI-006161,EMP-0265,2026-07-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0038,payroll_monthly_features,PI-004983,EMP-0390,2026-04-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0039,payroll_monthly_features,PI-001866,EMP-0540,2025-08-01,1.0,Y,ZERO_PAY,Nothing is paid although the employee has payable days,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0040,payroll_monthly_features,PI-004734,EMP-0627,2026-03-01,1.0,Y,ZERO_PAY,Nothing is paid although the employee has payable days,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0041,payroll_monthly_features,PI-005587,EMP-0664,2026-05-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0042,payroll_monthly_features,PI-004972,EMP-0371,2026-04-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0043,payroll_monthly_features,PI-006888,EMP-0720,2026-08-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0044,payroll_monthly_features,PI-006067,EMP-0057,2026-07-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0045,payroll_monthly_features,PI-001058,EMP-0507,2025-06-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0046,payroll_monthly_features,PI-000696,EMP-0530,2025-05-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0047,payroll_monthly_features,PI-005151,EMP-0635,2026-04-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0048,payroll_monthly_features,PI-005443,EMP-0469,2026-05-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0049,payroll_monthly_features,PI-001298,EMP-0275,2025-07-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0050,payroll_monthly_features,PI-006297,EMP-0515,2026-07-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0051,payroll_monthly_features,PI-006362,EMP-0608,2026-07-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0052,payroll_monthly_features,PI-000493,EMP-0209,2025-05-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0053,payroll_monthly_features,PI-006858,EMP-0690,2026-08-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0054,payroll_monthly_features,PI-003094,EMP-0588,2025-11-01,1.0,Y,NEGATIVE_NET_PAY,Deductions exceed gross pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0055,payroll_monthly_features,PI-004111,EMP-0304,2026-02-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0056,payroll_monthly_features,PI-002046,EMP-0179,2025-09-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0057,payroll_monthly_features,PI-004686,EMP-0574,2026-03-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0058,payroll_monthly_features,PI-003474,EMP-0574,2025-12-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0059,payroll_monthly_features,PI-005821,EMP-0416,2026-06-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0060,payroll_monthly_features,PI-003112,EMP-0609,2025-11-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0061,payroll_monthly_features,PI-000953,EMP-0347,2025-06-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0062,payroll_monthly_features,PI-003073,EMP-0567,2025-11-01,1.0,Y,OVERTIME_PAY_MISMATCH,Overtime pay does not equal 2x the hourly rate for the hours paid,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0063,payroll_monthly_features,PI-006867,EMP-0699,2026-08-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0064,payroll_monthly_features,PI-005334,EMP-0275,2026-05-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0065,payroll_monthly_features,PI-004085,EMP-0254,2026-02-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0066,payroll_monthly_features,PI-004691,EMP-0579,2026-03-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0067,payroll_monthly_features,PI-004301,EMP-0599,2026-02-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0068,payroll_monthly_features,PI-005500,EMP-0569,2026-05-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0069,payroll_monthly_features,PI-007174,EMP-0554,2026-09-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0070,payroll_monthly_features,PI-004581,EMP-0409,2026-03-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0071,payroll_monthly_features,PI-000585,EMP-0375,2025-05-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0072,payroll_monthly_features,PI-006331,EMP-0571,2026-07-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0073,payroll_monthly_features,PI-001714,EMP-0309,2025-08-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0074,payroll_monthly_features,PI-002956,EMP-0398,2025-11-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0075,payroll_monthly_features,PI-000223,EMP-0412,2025-04-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0076,payroll_monthly_features,PI-005511,EMP-0580,2026-05-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0077,payroll_monthly_features,PI-004191,EMP-0441,2026-02-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0078,payroll_monthly_features,PI-003118,EMP-0617,2025-11-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0079,payroll_monthly_features,PI-000982,EMP-0403,2025-06-01,1.0,Y,PF_NOT_DEDUCTED,No provident fund deducted although this employee normally pays it,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0080,payroll_monthly_features,PI-006680,EMP-0441,2026-08-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0081,payroll_monthly_features,PI-000388,EMP-0004,2025-05-01,1.0,Y,FIXED_PAY_JUMP,Monthly fixed pay is far from this employee's usual fixed pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0082,payroll_monthly_features,PI-001481,EMP-0546,2025-07-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0083,payroll_monthly_features,PI-003431,EMP-0516,2025-12-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0084,payroll_monthly_features,PI-005994,EMP-0662,2026-06-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0085,payroll_monthly_features,PI-000840,EMP-0134,2025-06-01,1.0,Y,GROSS_BELOW_EXPECTED,Gross pay is lower than fixed pay for the days paid plus overtime and variable pay,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0086,payroll_monthly_features,PI-D00002,EMP-0112,2025-10-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0087,payroll_monthly_features,PI-D00003,EMP-0691,2026-07-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0088,payroll_monthly_features,PI-D00009,EMP-0590,2026-05-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0089,payroll_monthly_features,PI-D00015,EMP-0092,2026-06-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0090,payroll_monthly_features,PI-D00008,EMP-0218,2025-05-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0091,payroll_monthly_features,PI-D00004,EMP-0386,2026-03-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0092,payroll_monthly_features,PI-D00010,EMP-0408,2025-05-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0093,payroll_monthly_features,PI-D00012,EMP-0411,2025-07-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0094,payroll_monthly_features,PI-D00005,EMP-0579,2026-04-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0095,payroll_monthly_features,PI-D00001,EMP-0179,2026-02-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0096,payroll_monthly_features,PI-D00006,EMP-0430,2026-02-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0097,payroll_monthly_features,PI-D00014,EMP-0585,2025-06-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0098,payroll_monthly_features,PI-D00011,EMP-0622,2026-02-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0099,payroll_monthly_features,PI-D00007,EMP-0012,2026-02-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0100,payroll_monthly_features,PI-D00013,EMP-0250,2025-05-01,1.0,Y,DUPLICATE_PAYMENT,A second payslip for the same employee in the same month,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0101,payroll_monthly_features,PI-005873,EMP-0509,2026-06-01,0.994,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0102,payroll_monthly_features,PI-003969,EMP-0011,2026-02-01,0.994,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0103,payroll_monthly_features,PI-005670,EMP-0103,2026-06-01,0.994,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0104,payroll_monthly_features,PI-003036,EMP-0518,2025-11-01,0.994,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0105,payroll_monthly_features,PI-007146,EMP-0509,2026-09-01,0.994,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0106,payroll_monthly_features,PI-005085,EMP-0560,2026-04-01,0.994,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0107,payroll_monthly_features,PI-003963,EMP-0671,2026-01-01,0.993,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0108,payroll_monthly_features,PI-005937,EMP-0600,2026-06-01,0.993,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0109,payroll_monthly_features,PI-001952,EMP-0633,2025-08-01,0.993,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0110,payroll_monthly_features,PI-000004,EMP-0011,2025-04-01,0.993,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0111,payroll_monthly_features,PI-002125,EMP-0332,2025-09-01,0.993,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0112,payroll_monthly_features,PI-002240,EMP-0513,2025-09-01,0.993,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0113,payroll_monthly_features,PI-002358,EMP-0011,2025-10-01,0.992,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0114,payroll_monthly_features,PI-005022,EMP-0453,2026-04-01,0.992,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0115,payroll_monthly_features,PI-003322,EMP-0332,2025-12-01,0.992,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0116,payroll_monthly_features,PI-004173,EMP-0415,2026-02-01,0.992,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0117,payroll_monthly_features,PI-005206,EMP-0692,2026-04-01,0.992,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0118,payroll_monthly_features,PI-004643,EMP-0513,2026-03-01,0.992,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0119,payroll_monthly_features,PI-002923,EMP-0332,2025-11-01,0.991,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0120,payroll_monthly_features,PI-001064,EMP-0513,2025-06-01,0.991,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0121,payroll_monthly_features,PI-000904,EMP-0266,2025-06-01,0.991,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0122,payroll_monthly_features,PI-002639,EMP-0518,2025-10-01,0.991,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0123,payroll_monthly_features,PI-002086,EMP-0266,2025-09-01,0.991,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0124,payroll_monthly_features,PI-007300,EMP-0705,2026-09-01,0.991,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0125,payroll_monthly_features,PI-004758,EMP-0652,2026-03-01,0.99,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0126,payroll_monthly_features,PI-003429,EMP-0513,2025-12-01,0.99,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0127,payroll_monthly_features,PI-003554,EMP-0660,2025-12-01,0.99,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0128,payroll_monthly_features,PI-001333,EMP-0332,2025-07-01,0.99,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0129,payroll_monthly_features,PI-005839,EMP-0445,2026-06-01,0.99,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0130,payroll_monthly_features,PI-003284,EMP-0266,2025-12-01,0.99,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0131,payroll_monthly_features,PI-002521,EMP-0332,2025-10-01,0.989,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0132,payroll_monthly_features,PI-001478,EMP-0543,2025-07-01,0.989,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0133,payroll_monthly_features,PI-004553,EMP-0357,2026-03-01,0.989,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0134,payroll_monthly_features,PI-005052,EMP-0509,2026-04-01,0.989,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0135,payroll_monthly_features,PI-004863,EMP-0138,2026-04-01,0.989,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0136,payroll_monthly_features,PI-003723,EMP-0332,2026-01-01,0.988,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0137,payroll_monthly_features,PI-004023,EMP-0115,2026-02-01,0.988,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0138,payroll_monthly_features,PI-001727,EMP-0332,2025-08-01,0.988,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0139,payroll_monthly_features,PI-001955,EMP-0636,2025-08-01,0.988,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0140,payroll_monthly_features,PI-000943,EMP-0332,2025-06-01,0.988,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0141,payroll_monthly_features,PI-004682,EMP-0570,2026-03-01,0.987,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0142,payroll_monthly_features,PI-001090,EMP-0542,2025-06-01,0.987,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0143,payroll_monthly_features,PI-004887,EMP-0198,2026-04-01,0.987,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0144,payroll_monthly_features,PI-003239,EMP-0158,2025-12-01,0.987,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0145,payroll_monthly_features,PI-004885,EMP-0190,2026-04-01,0.987,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0146,payroll_monthly_features,PI-005825,EMP-0423,2026-06-01,0.986,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0147,payroll_monthly_features,PI-001115,EMP-0570,2025-06-01,0.986,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0148,payroll_monthly_features,PI-001168,EMP-0011,2025-07-01,0.986,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0149,payroll_monthly_features,PI-002286,EMP-0570,2025-09-01,0.986,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0150,payroll_monthly_features,PI-001382,EMP-0415,2025-07-01,0.986,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0151,payroll_monthly_features,PI-001456,EMP-0518,2025-07-01,0.986,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0152,payroll_monthly_features,PI-003563,EMP-0011,2026-01-01,0.985,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0153,payroll_monthly_features,PI-004383,EMP-0011,2026-03-01,0.985,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0154,payroll_monthly_features,PI-003846,EMP-0543,2026-01-01,0.985,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0155,payroll_monthly_features,PI-001869,EMP-0543,2025-08-01,0.984,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0156,payroll_monthly_features,PI-000135,EMP-0266,2025-04-01,0.984,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0157,payroll_monthly_features,PI-002413,EMP-0115,2025-10-01,0.984,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0158,payroll_monthly_features,PI-003389,EMP-0445,2025-12-01,0.984,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0159,payroll_monthly_features,PI-007098,EMP-0423,2026-09-01,0.983,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0160,payroll_monthly_features,PI-004820,EMP-0055,2026-04-01,0.983,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0161,payroll_monthly_features,PI-000998,EMP-0423,2025-06-01,0.983,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0162,payroll_monthly_features,PI-004923,EMP-0276,2026-04-01,0.983,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0163,payroll_monthly_features,PI-004372,EMP-0675,2026-02-01,0.983,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0164,payroll_monthly_features,PI-004504,EMP-0266,2026-03-01,0.982,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0165,payroll_monthly_features,PI-005352,EMP-0307,2026-05-01,0.982,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0166,payroll_monthly_features,PI-003617,EMP-0115,2026-01-01,0.982,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0167,payroll_monthly_features,PI-003373,EMP-0423,2025-12-01,0.982,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0168,payroll_monthly_features,PI-005760,EMP-0304,2026-06-01,0.982,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0169,payroll_monthly_features,PI-005808,EMP-0398,2026-06-01,0.982,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0170,payroll_monthly_features,PI-004881,EMP-0184,2026-04-01,0.981,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0171,payroll_monthly_features,PI-004429,EMP-0098,2026-03-01,0.981,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0172,payroll_monthly_features,PI-002008,EMP-0098,2025-09-01,0.981,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0173,payroll_monthly_features,PI-007215,EMP-0610,2026-09-01,0.981,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0174,payroll_monthly_features,PI-003053,EMP-0543,2025-11-01,0.98,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0175,payroll_monthly_features,PI-000823,EMP-0098,2025-06-01,0.98,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0176,payroll_monthly_features,PI-004870,EMP-0149,2026-04-01,0.98,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0177,payroll_monthly_features,PI-003207,EMP-0098,2025-12-01,0.98,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0178,payroll_monthly_features,PI-003558,EMP-0664,2025-12-01,0.98,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0179,payroll_monthly_features,PI-006004,EMP-0673,2026-06-01,0.98,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0180,payroll_monthly_features,PI-006906,EMP-0026,2026-09-01,0.979,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0181,payroll_monthly_features,PI-006709,EMP-0494,2026-08-01,0.979,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0182,payroll_monthly_features,PI-005629,EMP-0026,2026-06-01,0.979,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0183,payroll_monthly_features,PI-004950,EMP-0325,2026-04-01,0.979,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0184,payroll_monthly_features,PI-003222,EMP-0131,2025-12-01,0.978,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0185,payroll_monthly_features,PI-005011,EMP-0434,2026-04-01,0.978,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0186,payroll_monthly_features,PI-004908,EMP-0246,2026-04-01,0.978,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0187,payroll_monthly_features,PI-001558,EMP-0628,2025-07-01,0.978,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0188,payroll_monthly_features,PI-005013,EMP-0436,2026-04-01,0.978,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0189,payroll_monthly_features,PI-005984,EMP-0652,2026-06-01,0.978,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0190,payroll_monthly_features,PI-007112,EMP-0445,2026-09-01,0.977,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0191,payroll_monthly_features,PI-004590,EMP-0423,2026-03-01,0.977,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0192,payroll_monthly_features,PI-003470,EMP-0570,2025-12-01,0.977,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0193,payroll_monthly_features,PI-001954,EMP-0635,2025-08-01,0.977,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0194,payroll_monthly_features,PI-003280,EMP-0256,2025-12-01,0.977,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0195,payroll_monthly_features,PI-004714,EMP-0605,2026-03-01,0.977,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0196,payroll_monthly_features,PI-004606,EMP-0445,2026-03-01,0.976,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0197,payroll_monthly_features,PI-004781,EMP-0675,2026-03-01,0.976,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0198,payroll_monthly_features,PI-001737,EMP-0349,2025-08-01,0.976,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0199,payroll_monthly_features,PI-007118,EMP-0457,2026-09-01,0.976,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0200,payroll_monthly_features,PI-000571,EMP-0349,2025-05-01,0.976,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0201,payroll_monthly_features,PI-005103,EMP-0581,2026-04-01,0.976,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0202,payroll_monthly_features,PI-004954,EMP-0331,2026-04-01,0.975,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00
+PAY-0203,payroll_monthly_features,PI-004793,EMP-0687,2026-03-01,0.975,Y,STATISTICAL_OUTLIER,Unusual combination of pay ratios versus all other payslips,,iforest-payroll-1.0,2026-10-26 09:00:00

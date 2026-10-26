@@ -21,7 +21,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | | **CX-03** | Attrition baselines | ✅ Done | [report](reports/CX-03_baselines_report.md) · [comparison](reports/cx03_benchmark_comparison.md) · [notebook](notebooks/03_baselines.ipynb) |
 | | **CX-04** | Honest evaluation & risk bands | ✅ Done | [report](reports/CX-04_evaluation_report.md) · [manager note](reports/CX-04_manager_note.md) · [notebook](notebooks/04_evaluation_risk_bands.ipynb) |
 | | **CX-05** | Attendance anomaly detector | ✅ Done | [report](reports/CX-05_attendance_anomaly_report.md) · [metrics](reports/cx05_metrics.md) · [notebook](notebooks/05_attendance_anomalies.ipynb) |
-| 2 · Core features | CX-06 … CX-10 | Payroll outliers, reason codes, anomaly API, chatbot, dialogue | ⏳ | |
+| 2 · Core features | **CX-06** | Payroll outlier detector | ✅ Done | [report](reports/CX-06_payroll_anomaly_report.md) · [per-type metrics](reports/cx06_metrics.md) · [notebook](notebooks/06_payroll_anomalies.ipynb) |
+| | CX-07 … CX-10 | Reason codes, anomaly API, chatbot, dialogue | ⏳ | |
 | 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
 | 4 · Go-live | CX-16 … CX-20 | Forecasting, unified API, monitoring, console, model cards | ⏳ | |
 
@@ -71,7 +72,20 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 
 * Built and frozen **without labels**; the vault was opened only to measure.
 * Approved leave counts as explained, so the 35 maternity-style months are not flagged.
-* The forest misses one-column anomalies (impossible hours, lateness) and rules miss sudden drops versus own history, so the two cover each other. **81 tests pass.**
+* The forest misses one-column anomalies (impossible hours, lateness) and rules miss sudden drops versus own history, so the two cover each other.
+
+### CX-06 headline results
+| Payroll detector (measured with `catch_rate()` vs hidden labels) | Precision | Recall |
+|---|---|---|
+| Benchmark `anomaly_baselines` (IsolationForest 2.5% on 6 columns) | 0.22 | 0.40 |
+| IsolationForest 2.5% on my 9 ratios (model alone) | 0.44 | 0.81 |
+| Payroll rules only (incl. re-calculating each payslip) | 1.00 | 1.00 |
+| **Rules OR model (final)** | **0.49** | **1.00** |
+
+* **All 8 error types caught**, each by its own reason code. [Per-type table](reports/cx06_metrics.md)
+* More than 99% of payslips add up to the rupee, so re-calculating each payslip from its own inputs is the strongest check.
+* **Hardest type: DOUBLE_PAYMENT.** Both forests caught 0 of 15, because a copy of a normal payslip looks normal. One rule (`employee + month` seen twice) catches all 15.
+* The rules' 100% is a best case on synthetic data and was shaped by knowing the type list. The label-blind benchmark forest is the honest reference. **102 tests pass.**
 
 ## Tech stack
 Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
@@ -90,13 +104,14 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements.txt`
-5. Run the tests: `pytest`, which should print **81 passed** (about 30 seconds).
+5. Run the tests: `pytest`, which should print **102 passed** (about 30 seconds).
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
    * `notebooks/03_baselines.ipynb` (CX-03, about 1 minute)
    * `notebooks/04_evaluation_risk_bands.ipynb` (CX-04, about 30 seconds; also writes the manager note)
    * `notebooks/05_attendance_anomalies.ipynb` (CX-05, about 15 seconds; its measuring step needs the vault folder)
+   * `notebooks/06_payroll_anomalies.ipynb` (CX-06, about 15 seconds; its measuring step needs the vault folder)
 7. Use the pipeline in your own code:
    ```python
    from cortexhr.features import build_pipeline, load_training_data
@@ -116,13 +131,15 @@ cortexhr/
 │   ├── features.py           #   CX-02 build_pipeline(): raw rows -> model-ready numbers
 │   ├── evaluation.py         #   CX-03 make_cv(), baseline_models(), calibrated_logistic(), leakage alarm
 │   ├── risk.py               #   CX-04 band_summary(), lift_table(), calibration_table()
-│   └── anomaly.py            #   CX-05 attendance detector: IsolationForest + rules, review queue
+│   ├── anomaly.py            #   CX-05 attendance detector: IsolationForest + rules, review queue
+│   └── payroll.py            #   CX-06 payroll detector: payslip re-calculation, ratios, rules + IsolationForest
 ├── notebooks/
 │   ├── 01_data_audit.ipynb       # CX-01 (done)
 │   ├── 02_feature_pipeline.ipynb # CX-02 (done)
 │   ├── 03_baselines.ipynb        # CX-03 (done)
 │   ├── 04_evaluation_risk_bands.ipynb # CX-04 (done)
-│   └── 05_attendance_anomalies.ipynb  # CX-05 (done)
+│   ├── 05_attendance_anomalies.ipynb  # CX-05 (done)
+│   └── 06_payroll_anomalies.ipynb     # CX-06 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
 ├── tests/                    # pytest suite
 ├── api_skeleton/             # FastAPI starter (CX-08, CX-17)
@@ -148,7 +165,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 81 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate) and the attendance detector (rules fire on the right rows, ranking order, label columns change nothing).
+* `pytest`: 102 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) and the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -165,4 +182,5 @@ flowchart LR
 * On the 383 real snapshot rows alone the baseline scores 0.68 (95% interval 0.60-0.76), a little below the overall 0.71, so snapshot results are reported separately.
 * The baseline's raw scores are inflated by class weighting. Show HR the band (or a calibrated probability), never the raw number.
 * The attendance rules were written knowing the five injected types (from the kit's answer-key notes), so recall on new kinds of anomaly will be lower. The label-blind forest is the honest reference.
-* Next: **CX-06**, payroll outlier detector (8 injected error types), measured per type.
+* The payroll rules rely on payslips adding up exactly. Real payroll has arrears and manual adjustments, so it would need a "known exceptions" list, and "usual pay" should use earlier months only when checking live.
+* Next: **CX-07**, a reason sentence and money at risk for every flag, in the official output format.

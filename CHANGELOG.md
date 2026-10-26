@@ -1,6 +1,19 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.6.0] · CX-06 Payroll Outlier Detector
+### Added
+- `cortexhr/payroll.py`: payslip re-calculation (gross, overtime pay, deductions, net), 9 ratio features (`gross_vs_earned`, `gross_miss`, `ded_ratio`, `net_ratio`, `net_miss`, `fixed_vs_own`, `pf_drop`, `overtime_hours_paid`, `ot_pay_miss`), `employee_reference()` (usual pay per person, ready to save for the API), 10 rules (`DUPLICATE_PAYMENT`, `NEGATIVE_NET_PAY`, `ZERO_PAY`, `FIXED_PAY_JUMP`, `GROSS_ABOVE_NORM`, `GROSS_BELOW_EXPECTED`, `OVERTIME_ABOVE_CAP`, `OVERTIME_PAY_MISMATCH`, `PF_NOT_DEDUCTED`, `TOTALS_DO_NOT_ADD_UP`), IsolationForest (2.5%, no labels), `detect()`, `model_only_flags()`, `to_sample_format()`, `measure_against_labels()`, `precision_by_reason()`.
+- `notebooks/06_payroll_anomalies.ipynb`: column guide, payslip arithmetic, ratios, rules (with a threshold sensitivity check), forest, freeze (`cx06_flags_before_labels.csv`), then per-type measurement against `unlock_CX-06`.
+- `reports/CX-06_payroll_anomaly_report.md`, `cx06_metrics.md/.csv` (per-type table), `cx06_per_type_results.csv`, `cx06_rule_examples.md/.csv`, `cx06_column_guide.md/.csv`, `cx06_payroll_flags.csv` (sample format), 3 charts.
+- `tests/test_payroll.py`: 21 tests (102 in total), including "label columns change nothing" and "duplicates are found by employee + month, not by id".
+
+### Changed
+- `.gitignore`: `04_Validation_Vault/` and `unlock_*` files are excluded, so answer keys can never be committed.
+
+### Results
+- Benchmark reproduced (0.223 / 0.41 vs 0.217 / 0.40); my forest alone 0.440 / 0.810; rules 1.000 / 1.000; final rules OR model 0.493 / 1.000. All 8 error types caught; each rule reason has precision 1.00 for its type. Rules caught what the forest missed: 15 DOUBLE_PAYMENT + 4 STALE_SALARY.
+
 ## [0.5.0] · CX-05 Attendance Anomaly Detector
 ### Added
 - `cortexhr/anomaly.py`: attendance features (ratios, hours per day present, change vs own history), IsolationForest (3%, no labels), 4 HR rules (`NO_ATTENDANCE`, `IMPOSSIBLE_HOURS`, `LONG_UNPAID_ABSENCE`, `FREQUENT_LATE`), `detect()`, `review_queue()`, `to_sample_format()`, `measure_against_labels()`.
