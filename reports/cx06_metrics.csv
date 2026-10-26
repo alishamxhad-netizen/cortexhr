@@ -1,0 +1,6 @@
+detector,flagged,real,caught,precision,recall
+"A · benchmark forest (kit's 6 columns, 2.5%)",184,100,41,0.223,0.41
+"B · my forest alone (9 ratios, 2.5%)",184,100,81,0.44,0.81
+C · the 3 required rules only,28,100,28,1.0,0.28
+D · all rules only,100,100,100,1.0,1.0
+E · rules OR my forest (final),203,100,100,0.493,1.0
