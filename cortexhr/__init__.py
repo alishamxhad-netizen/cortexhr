@@ -9,6 +9,7 @@ features  build_pipeline(): raw rows in, model-ready numbers out (CX-02)
 evaluation make_cv(), baseline_models(), calibrated_logistic(), CV scores, leakage alarm (CX-03/04)
 risk      band_summary(), lift_table(), calibration_table(): honest evaluation tables (CX-04)
 anomaly   attendance anomaly detector: IsolationForest + HR rules, ranked review queue (CX-05)
+payroll   payroll outlier detector: payslip re-calculation, ratios, rules + IsolationForest (CX-06)
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
