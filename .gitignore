@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CortexHR: answer keys are opened only after each task and never committed
+04_Validation_Vault/
+*04_Validation_Vault*/
+unlock_*
