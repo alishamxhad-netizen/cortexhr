@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 6 · Week 2 (CX-06) · *26/10/2026*
+**Done today:** Built a payroll outlier detector without labels: re-calculated every payslip from its own inputs, made 9 ratio features, wrote 10 payroll rules (incl. duplicate payment, negative and zero net pay) and fitted an IsolationForest (2.5%). Froze the flags, then measured each of the 8 error types against unlock_CX-06: final precision 0.49, recall 1.00 (benchmark 0.22 / 0.40); model alone 0.44 / 0.81.
+**Doing next:** CX-07, a plain reason sentence and money at risk for every flag, in the sample_anomaly_results format.
+**Blocked by:** nothing
+**One thing I learned:** a duplicate payslip is invisible to a model that scores one row at a time (both forests caught 0 of 15), but one groupby on employee + month catches all of them. A model learns what is rare; a person knows what is wrong.
+
+---
 **Date:** Day 5 · Week 1 (CX-05) · *23/10/2026*
 **Done today:** Built an attendance anomaly detector without labels: IsolationForest (3%) on fairer features plus 4 HR rules. Froze the flags, then measured with catch_rate against unlock_CX-05: final precision 0.60, recall 1.00 (benchmark 0.40 / 0.59). Ranked flags (rules first, then model score); 10 reviews a month finds 90% at 79% precision.
 **Doing next:** CX-06, payroll outlier detector, measured per error type.
