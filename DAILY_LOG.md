@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 7 · Week 2 (CX-07) · *27/10/2026*
+**Done today:** Gave every one of the 451 attendance and payroll flags a reason code, one plain sentence with the real numbers and (for payroll) money at risk. Output uses exactly the sample_anomaly_results columns, ranked by money at risk. For model-only flags I name the most unusual signal instead of "the model said so". The money estimate is within 0.2% of the answer key's total; ranking by money finds 62% of the error money in the first 10 reviews.
+**Doing next:** CX-08, save both detectors and serve them through a FastAPI anomaly service.
+**Blocked by:** nothing (pytest is blocked by Smart App Control on my laptop; `python -m pytest` or turning it off fixes it)
+**One thing I learned:** ranking only by money puts big legitimate bonuses ahead of small proven mistakes. Proven errors first, each list ranked by money, finds the rupees fastest.
+
+---
 **Date:** Day 6 · Week 2 (CX-06) · *26/10/2026*
 **Done today:** Built a payroll outlier detector without labels: re-calculated every payslip from its own inputs, made 9 ratio features, wrote 10 payroll rules (incl. duplicate payment, negative and zero net pay) and fitted an IsolationForest (2.5%). Froze the flags, then measured each of the 8 error types against unlock_CX-06: final precision 0.49, recall 1.00 (benchmark 0.22 / 0.40); model alone 0.44 / 0.81.
 **Doing next:** CX-07, a plain reason sentence and money at risk for every flag, in the sample_anomaly_results format.
