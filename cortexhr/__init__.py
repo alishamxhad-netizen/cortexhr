@@ -10,6 +10,7 @@ evaluation make_cv(), baseline_models(), calibrated_logistic(), CV scores, leaka
 risk      band_summary(), lift_table(), calibration_table(): honest evaluation tables (CX-04)
 anomaly   attendance anomaly detector: IsolationForest + HR rules, ranked review queue (CX-05)
 payroll   payroll outlier detector: payslip re-calculation, ratios, rules + IsolationForest (CX-06)
+reasons   reason codes, plain sentences, money at risk and the official output format (CX-07)
 """
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"

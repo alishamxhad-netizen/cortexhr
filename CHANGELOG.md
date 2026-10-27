@@ -1,6 +1,26 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.7.0] · CX-07 Reason Codes & Money at Risk
+### Added
+- `cortexhr/reasons.py`:
+  - `explain_payroll()` and `explain_attendance()`: a reason code and one plain sentence with the real numbers for every flag (Indian rupee format, months spelled out).
+  - `MONEY_RULES` / `payroll_money()`: money at risk for each payroll reason.
+  - `strongest_signal()`: maps a model-only flag to its most unusual feature, so the sentence names what to check.
+  - `rank_flags()` with `RANK_ORDER`, `official_table()` (exact `sample_anomaly_results` columns), `explain_all()`, `friend_test_sample()`, `sentence_problems()`.
+- `notebooks/07_reason_codes.ipynb`:
+  - studies the sample sheet;
+  - builds the reason catalog;
+  - checks money at risk against the CX-06 answer key (measuring only);
+  - builds the official table, the tie-breakers, the review-order comparison and the 20-row / friend test.
+- `reports/CX-07_reason_codes_report.md`, `cx07_flags_official.csv` (451 flags), `cx07_top20.md/.csv`, `cx07_reason_catalog.md/.csv`, `cx07_money_check.md/.csv`, `cx07_friend_test.md/.csv`, 2 charts.
+- `tests/test_reasons.py`: 22 tests (124 in total), including the 20-row test.
+
+### Results
+- 451 flags (248 attendance, 203 payroll) in the official columns and types, ranked by money at risk. All sentences pass the clerk checks (longest 24 words).
+- Money at risk vs answer key: Rs 2,14,75,737 vs Rs 2,15,21,684 (−0.2%). Exact for duplicates, decimal slips and stale salaries; overtime is a lower bound (−61%).
+- Real error money found in the first 10 reviews: 62% by money vs 48% by anomaly score.
+
 ## [0.6.0] · CX-06 Payroll Outlier Detector
 ### Added
 - `cortexhr/payroll.py`: payslip re-calculation (gross, overtime pay, deductions, net), 9 ratio features (`gross_vs_earned`, `gross_miss`, `ded_ratio`, `net_ratio`, `net_miss`, `fixed_vs_own`, `pf_drop`, `overtime_hours_paid`, `ot_pay_miss`), `employee_reference()` (usual pay per person, ready to save for the API), 10 rules (`DUPLICATE_PAYMENT`, `NEGATIVE_NET_PAY`, `ZERO_PAY`, `FIXED_PAY_JUMP`, `GROSS_ABOVE_NORM`, `GROSS_BELOW_EXPECTED`, `OVERTIME_ABOVE_CAP`, `OVERTIME_PAY_MISMATCH`, `PF_NOT_DEDUCTED`, `TOTALS_DO_NOT_ADD_UP`), IsolationForest (2.5%, no labels), `detect()`, `model_only_flags()`, `to_sample_format()`, `measure_against_labels()`, `precision_by_reason()`.
