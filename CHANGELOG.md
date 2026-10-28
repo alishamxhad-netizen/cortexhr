@@ -1,6 +1,31 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.8.0] · CX-08 Anomaly API
+### Added
+- `cortexhr/scoring.py`: model bundles for both detectors.
+  - A bundle holds: forest, feature list, training scores, per-employee usual values, feature stats, known payslips, `model_version`, training data md5 and library versions.
+  - Functions: `save_bundles()` (`python -m cortexhr.scoring`), `load_bundles()` (counted), `score_attendance()`, `score_payroll()`, `to_official()`.
+- `models/`: `anomaly_attendance_v1.joblib`, `anomaly_payroll_v1.joblib`, `reason_codes_v1.json` (the reason-code logic as data), `models_info.json`.
+- `api_skeleton/app/main.py`:
+  - models loaded once in the lifespan;
+  - `POST /v1/anomaly/attendance`, `POST /v1/anomaly/payroll`, `POST /v1/anomaly/{kind}/batch` (1-1,000 rows, ranked by money), `/v1/health`;
+  - a readable 422 handler and a 2 MB request limit (413).
+- `api_skeleton/app/schemas.py`:
+  - `AttendanceIn` (extended with the fields the detector needs), `PayrollIn` (new);
+  - `AnomalyOut` = the 12 `sample_anomaly_results` columns;
+  - batch models.
+- `api_skeleton/examples/`: request bodies for the curl commands.
+- `tests/test_api.py`: 23 tests (147 in total), including "scores do not depend on the last digits" (models built on Linux, used on Windows).
+- `reports/CX-08_anomaly_api_report.md`, `cx08_curl_session.txt`, `cx08_test_results.txt`; README section "Run the anomaly API".
+
+### Changed (no change in results)
+- `anomaly.py`, `payroll.py`: `detect()` now = fit + `apply_detector()`. Also added `attendance_reference()`, `known_payslips()`, `score_percentile()`.
+- `reasons.py`: the explain functions accept the saved values (`bundle=`) and can return normal rows (`only_flagged=False`).
+- The CX-05/06/07 outputs are identical to before (checked against saved copies and `cx07_flags_official.csv`).
+- `.gitattributes`: `*.joblib binary`, `*.json text eol=lf`.
+- `anomaly.score_percentile()`: a 1e-9 tolerance, so a payslip gets the same 0-1 score on any computer (found when `models/` built on Linux was tested on Windows).
+
 ## [0.7.0] · CX-07 Reason Codes & Money at Risk
 ### Added
 - `cortexhr/reasons.py`:

@@ -1,0 +1,265 @@
+# CX-08 · curl session against the running service
+# Server: python -m uvicorn api_skeleton.app.main:app --port 8000   (run from the repo folder)
+# On Windows PowerShell write curl.exe instead of curl; everything else is the same.
+
+$ curl -s http://127.0.0.1:8000/v1/health
+{
+    "status": "ok",
+    "service": "cortexhr",
+    "api_version": "0.8.0",
+    "models_loaded_times": 1,
+    "models": {
+        "attendance": {
+            "model_version": "iforest-attendance-1.0",
+            "trained_at": "2026-10-28 03:24:04 UTC",
+            "trained_on": {
+                "sheet": "attendance_monthly_features",
+                "rows": 7339,
+                "employees": 528,
+                "first_month": "2025-04-01",
+                "last_month": "2026-09-01",
+                "csv_md5": "b1835af857cd7400fc2c3099ce571fc7"
+            },
+            "loaded_at": "2026-10-28 03:24:53 UTC",
+            "same_library_versions": true
+        },
+        "payroll": {
+            "model_version": "iforest-payroll-1.0",
+            "trained_at": "2026-10-28 03:24:04 UTC",
+            "trained_on": {
+                "sheet": "payroll_monthly_features",
+                "rows": 7355,
+                "employees": 528,
+                "first_month": "2025-04-01",
+                "last_month": "2026-09-01",
+                "csv_md5": "87f9af6b73bfbe557bd5b1325ca4159f"
+            },
+            "loaded_at": "2026-10-28 03:24:53 UTC",
+            "same_library_versions": true
+        }
+    },
+    "limits": {
+        "batch_rows": 1000,
+        "request_bytes": 2000000
+    }
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_decimal_slip.json"
+{
+    "result_id": "AN-0001",
+    "source_dataset": "payroll_monthly_features",
+    "record_id": "PI-001855",
+    "employee_id": "EMP-0526",
+    "period": "2025-08-01",
+    "anomaly_score": 1.0,
+    "flagged": "Y",
+    "reason_code": "GROSS_ABOVE_NORM",
+    "reason_text": "Gross pay of Rs 5,65,882 is 10 times what fixed pay, overtime and bonus add up to (Rs 56,588).",
+    "money_at_risk": 509293.44,
+    "model_version": "iforest-payroll-1.0",
+    "scored_at": "2026-10-28 03:24:54"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_second_payment.json"
+{
+    "result_id": "AN-0001",
+    "source_dataset": "payroll_monthly_features",
+    "record_id": "PI-NEW-0001",
+    "employee_id": "EMP-0004",
+    "period": "2025-04-01",
+    "anomaly_score": 1.0,
+    "flagged": "Y",
+    "reason_code": "DUPLICATE_PAYMENT",
+    "reason_text": "This is a second payslip for EMP-0004 for April 2025, so net pay of Rs 1,28,547 would be paid twice.",
+    "money_at_risk": 128546.7,
+    "model_version": "iforest-payroll-1.0",
+    "scored_at": "2026-10-28 03:24:54"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_normal.json"
+{
+    "result_id": "AN-0001",
+    "source_dataset": "payroll_monthly_features",
+    "record_id": "PI-000002",
+    "employee_id": "EMP-0004",
+    "period": "2025-04-01",
+    "anomaly_score": 0.859,
+    "flagged": "N",
+    "reason_code": null,
+    "reason_text": "Nothing unusual was found.",
+    "money_at_risk": null,
+    "model_version": "iforest-payroll-1.0",
+    "scored_at": "2026-10-28 03:24:54"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/attendance -H "Content-Type: application/json" --data "@api_skeleton/examples/attendance_impossible_hours.json"
+{
+    "result_id": "AN-0001",
+    "source_dataset": "attendance_monthly_features",
+    "record_id": "AF-03346",
+    "employee_id": "EMP-0374",
+    "period": "2026-01-01",
+    "anomaly_score": 1.0,
+    "flagged": "Y",
+    "reason_code": "IMPOSSIBLE_HOURS",
+    "reason_text": "An average of 18.9 hours a day for every day present in January 2026 is not humanly possible.",
+    "money_at_risk": null,
+    "model_version": "iforest-attendance-1.0",
+    "scored_at": "2026-10-28 03:24:54"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/attendance -H "Content-Type: application/json" --data "@api_skeleton/examples/attendance_normal.json"
+{
+    "result_id": "AN-0001",
+    "source_dataset": "attendance_monthly_features",
+    "record_id": "AF-00001",
+    "employee_id": "EMP-0002",
+    "period": "2025-04-01",
+    "anomaly_score": 0.209,
+    "flagged": "N",
+    "reason_code": null,
+    "reason_text": "Nothing unusual was found.",
+    "money_at_risk": null,
+    "model_version": "iforest-attendance-1.0",
+    "scored_at": "2026-10-28 03:24:54"
+}
+
+$ curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8000/v1/anomaly/attendance -H "Content-Type: application/json" --data "@api_skeleton/examples/attendance_bad_input.json"
+422
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/attendance -H "Content-Type: application/json" --data "@api_skeleton/examples/attendance_bad_input.json"
+{
+    "error": "invalid_input",
+    "message": "The request has 3 problems. Fix them and send it again.",
+    "problems": [
+        {
+            "field": "month",
+            "problem": "month must be the first day of the month, e.g. 2026-09-01",
+            "you_sent": "2026-09-15"
+        },
+        {
+            "field": "scheduled_days",
+            "problem": "Field required",
+            "you_sent": "(missing)"
+        },
+        {
+            "field": "present_days",
+            "problem": "Input should be less than or equal to 31",
+            "you_sent": 45
+        }
+    ]
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll/batch -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_run_2026_02.json"   (418 payslips; first 3 of 14 results shown)
+{
+    "model_version": "iforest-payroll-1.0",
+    "scored_at": "2026-10-28 03:24:54",
+    "rows_scored": 418,
+    "rows_flagged": 14,
+    "money_at_risk_total": 975239.26,
+    "results": [
+        {
+            "result_id": "AN-0001",
+            "source_dataset": "payroll_monthly_features",
+            "record_id": "PI-004312",
+            "employee_id": "EMP-0613",
+            "period": "2026-02-01",
+            "anomaly_score": 1.0,
+            "flagged": "Y",
+            "reason_code": "GROSS_ABOVE_NORM",
+            "reason_text": "Gross pay of Rs 6,25,455 is 10 times what fixed pay, overtime and bonus add up to (Rs 62,546).",
+            "money_at_risk": 562909.5,
+            "model_version": "iforest-payroll-1.0",
+            "scored_at": "2026-10-28 03:24:54"
+        },
+        {
+            "result_id": "AN-0002",
+            "source_dataset": "payroll_monthly_features",
+            "record_id": "PI-004191",
+            "employee_id": "EMP-0441",
+            "period": "2026-02-01",
+            "anomaly_score": 1.0,
+            "flagged": "Y",
+            "reason_code": "FIXED_PAY_JUMP",
+            "reason_text": "Fixed pay of Rs 2,23,054 is 3.1 times this employee's usual Rs 71,953.",
+            "money_at_risk": 151101.3,
+            "model_version": "iforest-payroll-1.0",
+            "scored_at": "2026-10-28 03:24:54"
+        },
+        {
+            "result_id": "AN-0003",
+            "source_dataset": "payroll_monthly_features",
+            "record_id": "PI-D00001",
+            "employee_id": "EMP-0179",
+            "period": "2026-02-01",
+            "anomaly_score": 1.0,
+            "flagged": "Y",
+            "reason_code": "DUPLICATE_PAYMENT",
+            "reason_text": "This is a second payslip for EMP-0179 for February 2026, so net pay of Rs 86,641 would be paid twice.",
+            "money_at_risk": 86641.0,
+            "model_version": "iforest-payroll-1.0",
+            "scored_at": "2026-10-28 03:24:54"
+        },
+        "... 11 more"
+    ]
+}
+
+$ time of the batch call (418 payslips):
+real	0m0.146s
+
+$ curl -s http://127.0.0.1:8000/v1/health
+{
+    "status": "ok",
+    "service": "cortexhr",
+    "api_version": "0.8.0",
+    "models_loaded_times": 1,
+    "models": {
+        "attendance": {
+            "model_version": "iforest-attendance-1.0",
+            "trained_at": "2026-10-28 03:24:04 UTC",
+            "trained_on": {
+                "sheet": "attendance_monthly_features",
+                "rows": 7339,
+                "employees": 528,
+                "first_month": "2025-04-01",
+                "last_month": "2026-09-01",
+                "csv_md5": "b1835af857cd7400fc2c3099ce571fc7"
+            },
+            "loaded_at": "2026-10-28 03:24:53 UTC",
+            "same_library_versions": true
+        },
+        "payroll": {
+            "model_version": "iforest-payroll-1.0",
+            "trained_at": "2026-10-28 03:24:04 UTC",
+            "trained_on": {
+                "sheet": "payroll_monthly_features",
+                "rows": 7355,
+                "employees": 528,
+                "first_month": "2025-04-01",
+                "last_month": "2026-09-01",
+                "csv_md5": "87f9af6b73bfbe557bd5b1325ca4159f"
+            },
+            "loaded_at": "2026-10-28 03:24:53 UTC",
+            "same_library_versions": true
+        }
+    },
+    "limits": {
+        "batch_rows": 1000,
+        "request_bytes": 2000000
+    }
+}
+
+--- server log (models loaded once at start-up, then only requests):
+INFO:     Started server process [pid]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60728 - "POST /v1/anomaly/payroll HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60744 - "POST /v1/anomaly/payroll HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60746 - "POST /v1/anomaly/payroll HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60756 - "POST /v1/anomaly/attendance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60772 - "POST /v1/anomaly/attendance HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60786 - "POST /v1/anomaly/attendance HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:60792 - "POST /v1/anomaly/attendance HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:60794 - "POST /v1/anomaly/payroll/batch HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60800 - "POST /v1/anomaly/payroll/batch HTTP/1.1" 200 OK
