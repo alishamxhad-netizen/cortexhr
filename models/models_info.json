@@ -1,0 +1,48 @@
+{
+  "attendance": {
+    "model_version": "iforest-attendance-1.0",
+    "contamination": 0.03,
+    "seed": 42,
+    "trained_at": "2026-10-28 03:24:04 UTC",
+    "trained_on": {
+      "sheet": "attendance_monthly_features",
+      "rows": 7339,
+      "employees": 528,
+      "first_month": "2025-04-01",
+      "last_month": "2026-09-01",
+      "csv_md5": "b1835af857cd7400fc2c3099ce571fc7"
+    },
+    "library_versions": {
+      "python": "3.13.16",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "joblib": "1.6.0"
+    },
+    "file": "anomaly_attendance_v1.joblib",
+    "size_kb": 591
+  },
+  "payroll": {
+    "model_version": "iforest-payroll-1.0",
+    "contamination": 0.025,
+    "seed": 42,
+    "trained_at": "2026-10-28 03:24:04 UTC",
+    "trained_on": {
+      "sheet": "payroll_monthly_features",
+      "rows": 7355,
+      "employees": 528,
+      "first_month": "2025-04-01",
+      "last_month": "2026-09-01",
+      "csv_md5": "87f9af6b73bfbe557bd5b1325ca4159f"
+    },
+    "library_versions": {
+      "python": "3.13.16",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "joblib": "1.6.0"
+    },
+    "file": "anomaly_payroll_v1.joblib",
+    "size_kb": 560
+  }
+}

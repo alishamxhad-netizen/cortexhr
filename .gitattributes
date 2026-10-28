@@ -6,3 +6,5 @@
 *.ipynb text eol=lf
 *.png binary
 *.xlsx binary
+*.json text eol=lf
+*.joblib binary

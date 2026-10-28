@@ -1,0 +1,139 @@
+{
+  "version": "reasons-1.0",
+  "attendance": {
+    "NO_ATTENDANCE": {
+      "kind": "proven",
+      "text": "No presence recorded for the whole month and it is not covered by paid leave"
+    },
+    "IMPOSSIBLE_HOURS": {
+      "kind": "proven",
+      "text": "Average hours per day present is not physically plausible"
+    },
+    "LONG_UNPAID_ABSENCE": {
+      "kind": "proven",
+      "text": "A working week or more of unpaid absence in a row"
+    },
+    "FREQUENT_LATE": {
+      "kind": "proven",
+      "text": "Late on about half of the month's working days"
+    },
+    "PATTERN_SHIFT": {
+      "kind": "please check",
+      "text": "Attendance pattern differs sharply from peers and from the person's own history"
+    }
+  },
+  "payroll": {
+    "DUPLICATE_PAYMENT": {
+      "kind": "proven",
+      "text": "A second payslip for the same employee in the same month",
+      "money_at_risk": "the whole net pay of the second payslip",
+      "who_would_lose_it": "company"
+    },
+    "NEGATIVE_NET_PAY": {
+      "kind": "proven",
+      "text": "Deductions exceed gross pay",
+      "money_at_risk": "tax deducted above this employee's usual tax rate",
+      "who_would_lose_it": "employee"
+    },
+    "ZERO_PAY": {
+      "kind": "proven",
+      "text": "Nothing is paid although the employee has payable days",
+      "money_at_risk": "the take-home the employee should have got (re-calculated gross less usual deductions)",
+      "who_would_lose_it": "employee"
+    },
+    "FIXED_PAY_JUMP": {
+      "kind": "proven",
+      "text": "Monthly fixed pay is far from this employee's usual fixed pay",
+      "money_at_risk": "the difference from the usual fixed pay, for the days paid",
+      "who_would_lose_it": "company"
+    },
+    "GROSS_ABOVE_NORM": {
+      "kind": "proven",
+      "text": "Gross pay is higher than fixed pay for the days paid plus overtime and variable pay",
+      "money_at_risk": "gross paid minus re-calculated gross",
+      "who_would_lose_it": "company"
+    },
+    "GROSS_BELOW_EXPECTED": {
+      "kind": "proven",
+      "text": "Gross pay is lower than fixed pay for the days paid plus overtime and variable pay",
+      "money_at_risk": "re-calculated gross minus gross paid",
+      "who_would_lose_it": "employee"
+    },
+    "OVERTIME_ABOVE_CAP": {
+      "kind": "proven",
+      "text": "Overtime hours paid are above the 50-hour monthly cap",
+      "money_at_risk": "overtime pay above what 50 hours at double rate allow",
+      "who_would_lose_it": "company"
+    },
+    "OVERTIME_PAY_MISMATCH": {
+      "kind": "proven",
+      "text": "Overtime pay does not equal 2x the hourly rate for the hours paid",
+      "money_at_risk": "overtime paid minus 2 x hourly rate x hours",
+      "who_would_lose_it": "company"
+    },
+    "PF_NOT_DEDUCTED": {
+      "kind": "proven",
+      "text": "No provident fund deducted although this employee normally pays it",
+      "money_at_risk": "the provident fund that should have been deducted",
+      "who_would_lose_it": "PF account / compliance"
+    },
+    "TOTALS_DO_NOT_ADD_UP": {
+      "kind": "proven",
+      "text": "Net pay is not gross minus deductions, or deductions do not add up",
+      "money_at_risk": "net pay minus (gross pay - deductions)",
+      "who_would_lose_it": "company"
+    },
+    "STATISTICAL_OUTLIER": {
+      "kind": "please check",
+      "text": "Unusual combination of pay ratios versus all other payslips",
+      "money_at_risk": "the rupee amount behind the unusual signal (e.g. the bonus), to verify",
+      "who_would_lose_it": "to verify"
+    }
+  },
+  "rank_order": [
+    {
+      "sort_by": "money_at_risk",
+      "highest_first": true
+    },
+    {
+      "sort_by": "share_of_usual_pay",
+      "highest_first": true
+    },
+    {
+      "sort_by": "rule_flag",
+      "highest_first": true
+    },
+    {
+      "sort_by": "anomaly_score",
+      "highest_first": true
+    },
+    {
+      "sort_by": "period",
+      "highest_first": true
+    },
+    {
+      "sort_by": "record_id",
+      "highest_first": false
+    }
+  ],
+  "not_flagged_text": "Nothing unusual was found.",
+  "signal_family": {
+    "gross_vs_earned": "extra pay",
+    "ded_ratio": "deductions",
+    "net_ratio": "deductions",
+    "fixed_vs_own": "fixed pay",
+    "overtime_hours_paid": "overtime",
+    "pf_drop": "provident fund",
+    "hours_per_present_day": "hours",
+    "hours_shift_vs_own": "hours",
+    "half_days_unpaid": "half days",
+    "overtime_hours": "overtime",
+    "presence_ratio": "presence",
+    "covered_ratio": "presence",
+    "covered_drop_vs_own": "presence",
+    "unpaid_ratio": "unpaid days",
+    "longest_unpaid_streak_days": "unpaid days",
+    "late_per_present_day": "late",
+    "late_jump_vs_own": "late"
+  }
+}
