@@ -9,6 +9,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 ## Live demo
 | What | Link | Status |
 |---|---|---|
+| Anomaly API (`/v1/anomaly/...`) | runs locally, see [Run the anomaly API](#run-the-anomaly-api-cx-08) | local (CX-08); public URL in CX-17 |
 | Unified API (`/v1`) | *added in CX-17* | not yet live |
 | Insights console | *added in CX-19* | not yet live |
 
@@ -23,7 +24,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | | **CX-05** | Attendance anomaly detector | ✅ Done | [report](reports/CX-05_attendance_anomaly_report.md) · [metrics](reports/cx05_metrics.md) · [notebook](notebooks/05_attendance_anomalies.ipynb) |
 | 2 · Core features | **CX-06** | Payroll outlier detector | ✅ Done | [report](reports/CX-06_payroll_anomaly_report.md) · [per-type metrics](reports/cx06_metrics.md) · [notebook](notebooks/06_payroll_anomalies.ipynb) |
 | | **CX-07** | Reason codes & money at risk | ✅ Done | [report](reports/CX-07_reason_codes_report.md) · [top 20 flags](reports/cx07_top20.md) · [notebook](notebooks/07_reason_codes.ipynb) |
-| | CX-08 … CX-10 | Anomaly API, chatbot, dialogue | ⏳ | |
+| | **CX-08** | Anomaly API (FastAPI) | ✅ Done | [report](reports/CX-08_anomaly_api_report.md) · [curl session](reports/cx08_curl_session.txt) · [`main.py`](api_skeleton/app/main.py) |
+| | CX-09 … CX-10 | HR chatbot, dialogue | ⏳ | |
 | 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
 | 4 · Go-live | CX-16 … CX-20 | Forecasting, unified API, monitoring, console, model cards | ⏳ | |
 
@@ -95,7 +97,15 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
   * money at risk for payroll.
 * Model-only flags no longer say "unusual combination". The sentence names what is unusual and what to check (*"A sales incentive of Rs 4,51,937 makes gross pay 2.6 times fixed pay; please confirm it was approved."*).
 * Money at risk estimate vs the answer key: **Rs 2,14,75,737 vs Rs 2,15,21,684 (−0.2%)**.
-* Ranking by money finds **62% of the real error money in the first 10 reviews** (48% by anomaly score). **124 tests pass.**
+* Ranking by money finds **62% of the real error money in the first 10 reviews** (48% by anomaly score).
+
+### CX-08 headline results
+* **Anomaly service:** `POST /v1/anomaly/attendance` and `POST /v1/anomaly/payroll` each return one row in the exact `sample_anomaly_results` format.
+* **Batch:** batch versions take up to 1,000 rows (a whole payroll run of 418 payslips takes about 0.15 s).
+* **Health:** `/v1/health` shows the model versions.
+* **Models load once:** both detectors and the reason-code logic are saved in `models/` (versioned, about 0.6 MB each) and loaded **once** at start-up.
+* **Validation:** bad input gets a clear 422 that names every problem. Real payroll mistakes (negative net, 10x gross) pass validation and get flagged.
+* **Same answers as the audit:** all 451 CX-07 flags re-scored through the API give the identical reason, sentence and money. **147 tests pass.**
 
 ## Tech stack
 Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
@@ -114,7 +124,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements.txt`
-5. Run the tests: `python -m pytest` (or `pytest`), which should print **124 passed** (about 30 seconds). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
+5. Run the tests: `python -m pytest` (or `pytest`), which should print **147 passed** (about 30 seconds). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
@@ -131,6 +141,41 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    numbers = pipe.transform(X.head(3))    # model-ready DataFrame, 139 columns
    ```
 
+## Run the anomaly API (CX-08)
+1. **Start the service** from the repo folder and leave this terminal open:
+   ```
+   python -m uvicorn api_skeleton.app.main:app --port 8000
+   ```
+   It prints `Application startup complete.` once the models in `models/` are loaded. (If `models/` is missing or you changed the data, rebuild it first with `python -m cortexhr.scoring`, about 3 seconds.)
+2. **Try it in the browser:** http://127.0.0.1:8000/docs lists every endpoint with a *Try it out* button.
+3. **Call it with curl** from a second terminal in the repo folder. On **Windows PowerShell write `curl.exe`** (plain `curl` there is a different command); the rest is identical. Add `| python -m json.tool` to pretty-print.
+   ```
+   curl.exe -s http://127.0.0.1:8000/v1/health
+
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_decimal_slip.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_second_payment.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_normal.json"
+
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/anomaly/attendance -H "Content-Type: application/json" --data "@api_skeleton/examples/attendance_impossible_hours.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/anomaly/attendance -H "Content-Type: application/json" --data "@api_skeleton/examples/attendance_bad_input.json"
+
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/anomaly/payroll/batch -H "Content-Type: application/json" --data "@api_skeleton/examples/payroll_run_2026_02.json"
+   ```
+   **What comes back:**
+   * The decimal slip returns `"flagged": "Y"`, `"reason_code": "GROSS_ABOVE_NORM"`, `"money_at_risk": 509293.44` and a plain sentence.
+   * The bad input returns **422** listing its 3 problems.
+   * The February 2026 run returns 14 flags ranked by money at risk.
+
+   All responses are in [reports/cx08_curl_session.txt](reports/cx08_curl_session.txt).
+4. **Stop the service** with **Ctrl+C** in the first terminal.
+
+| Endpoint | Body | Returns |
+|---|---|---|
+| `GET /v1/health` | | model versions, when they were trained and loaded, `models_loaded_times`, limits |
+| `POST /v1/anomaly/attendance` | one employee-month | one row, official format |
+| `POST /v1/anomaly/payroll` | one payslip | one row, official format (money at risk if flagged) |
+| `POST /v1/anomaly/{attendance,payroll}/batch` | `{"rows": [...]}`, 1-1,000 rows, ids unique | flags ranked by money at risk (`?include_unflagged=true` for all rows) |
+
 ## Repository layout
 ```
 cortexhr/
@@ -144,7 +189,9 @@ cortexhr/
 │   ├── risk.py               #   CX-04 band_summary(), lift_table(), calibration_table()
 │   ├── anomaly.py            #   CX-05 attendance detector: IsolationForest + rules, review queue
 │   ├── payroll.py            #   CX-06 payroll detector: payslip re-calculation, ratios, rules + IsolationForest
-│   └── reasons.py            #   CX-07 reason sentences, money at risk, ranking, official output format
+│   ├── reasons.py            #   CX-07 reason sentences, money at risk, ranking, official output format
+│   └── scoring.py            #   CX-08 build / save / load model bundles, score new rows
+├── models/                   # CX-08 saved detectors (joblib), reason_codes_v1.json, models_info.json
 ├── notebooks/
 │   ├── 01_data_audit.ipynb       # CX-01 (done)
 │   ├── 02_feature_pipeline.ipynb # CX-02 (done)
@@ -155,7 +202,7 @@ cortexhr/
 │   └── 07_reason_codes.ipynb          # CX-07 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
 ├── tests/                    # pytest suite
-├── api_skeleton/             # FastAPI starter (CX-08, CX-17)
+├── api_skeleton/             # FastAPI service: app/main.py (endpoints), app/schemas.py (validation), examples/ (curl bodies)
 ├── mock_services/            # mock HR back-end for the chatbot (CX-10)
 ├── cortexhr_helpers.py       # kit helpers: binary_report, risk_bands, catch_rate, psi …
 ├── docs/                     # setup & Git workflow, PR descriptions, kit templates
@@ -178,7 +225,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 124 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test).
+* `pytest`: 147 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -197,4 +244,5 @@ flowchart LR
 * The attendance rules were written knowing the five injected types (from the kit's answer-key notes), so recall on new kinds of anomaly will be lower. The label-blind forest is the honest reference.
 * The payroll rules rely on payslips adding up exactly. Real payroll has arrears and manual adjustments, so it would need a "known exceptions" list, and "usual pay" should use earlier months only when checking live.
 * Money at risk for overtime is an "at least" figure: it counts only pay beyond what the 50-hour policy allows, while the answer key shows the hours themselves were inflated.
-* Next: **CX-08**, an anomaly API that returns these rows, with models and the per-employee "usual" values saved in `models/`.
+* The API has no memory of new payslips: a second payment is caught if the first is in the saved history or in the same batch call. Saved models are tied to library versions; rebuild with `python -m cortexhr.scoring` after upgrading.
+* Next: **CX-09**, an HR FAQ chatbot (TF-IDF intent classifier with a safe fallback) behind `/v1/chat`.

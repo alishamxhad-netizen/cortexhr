@@ -46,8 +46,11 @@ REASONS = {
 
 
 # ------------------------------------------------------------------ features
-def attendance_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Add the MODEL_FEATURES columns. Uses no labels; 'own' = the employee's median over all their months."""
+ALL_EMPLOYEES = "__ALL__"   # reference row with company-wide medians, for people with no history yet
+
+
+def _ratios(df: pd.DataFrame) -> pd.DataFrame:
+    """The per-month ratios (no comparison with the person's history yet)."""
     out = df.copy()
     sched = out["scheduled_days"].clip(lower=1)
     present = out["present_days"]
@@ -59,13 +62,43 @@ def attendance_features(df: pd.DataFrame) -> pd.DataFrame:
     # so leave months look like "short days". Hours per day actually present removes that effect.
     recorded = present + out["paid_leave_days"]
     out["hours_per_present_day"] = np.where(present > 0, out["avg_hours_worked"] * recorded / present.clip(lower=1), np.nan)
-    by_emp = out.groupby("employee_id")
-    own_cov = by_emp["covered_ratio"].transform("median")
-    # (an employee whose only months have zero presence has no hours at all -> NaN, without a warning)
-    own_hours = by_emp["hours_per_present_day"].transform(lambda s: s.median() if s.notna().any() else np.nan)
-    own_late = by_emp["late_per_present_day"].transform("median")
+    return out
+
+
+def attendance_reference(df: pd.DataFrame) -> pd.DataFrame:
+    """Each employee's usual month (median over all their months), plus a row ALL_EMPLOYEES with the
+    company medians for people with no history. Saved next to the model so the API (CX-08) can compare
+    one new month with the person's usual month. Uses no labels."""
+    base = _ratios(df)
+    by_emp = base.groupby("employee_id")
+    ref = pd.DataFrame({
+        "own_covered": by_emp["covered_ratio"].median(),
+        # (an employee whose only months have zero presence has no hours at all -> NaN)
+        "own_hours": by_emp["hours_per_present_day"].median(),
+        "own_late": by_emp["late_per_present_day"].median(),
+    })
+    hours = base["hours_per_present_day"]
+    ref.loc[ALL_EMPLOYEES] = [base["covered_ratio"].median(),
+                              hours.median() if hours.notna().any() else np.nan,
+                              base["late_per_present_day"].median()]
+    return ref
+
+
+def attendance_features(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Add the MODEL_FEATURES columns. Uses no labels.
+
+    'own' = the employee's usual month from `reference`. Without a reference (batch audit) it is built
+    from df itself, i.e. the median over all the person's months in df.
+    """
+    out = _ratios(df)
+    ref = attendance_reference(df) if reference is None else reference
+    company = ref.loc[ALL_EMPLOYEES]
+    own = out[["employee_id"]].join(ref, on="employee_id")
+    own_cov = own["own_covered"].fillna(company["own_covered"])
+    own_hours = own["own_hours"]
+    own_late = own["own_late"].fillna(company["own_late"])
+    company_median = company["own_hours"]
     hours = out["hours_per_present_day"]
-    company_median = hours.median() if hours.notna().any() else np.nan
     out["hours_per_present_day"] = hours.fillna(own_hours).fillna(company_median)
     out["covered_drop_vs_own"] = own_cov - out["covered_ratio"]
     out["hours_shift_vs_own"] = (out["hours_per_present_day"] - own_hours.fillna(company_median)).abs()
@@ -90,6 +123,23 @@ def isolation_forest(contamination: float = 0.03, seed: int = 42) -> IsolationFo
     return IsolationForest(n_estimators=300, contamination=contamination, random_state=seed)
 
 
+SCORE_TOLERANCE = 1e-9    # far below any real difference between two scores (about 1e-5)
+
+
+def score_percentile(raw: np.ndarray, index, train_scores: np.ndarray | None = None) -> pd.Series:
+    """Turn raw forest scores into 0-1 (share of rows that are less unusual).
+
+    Batch: rank among the rows being scored. API: compare with the saved training scores, so one row
+    gets the same number it would get inside the full batch."""
+    if train_scores is None:
+        return pd.Series(raw, index=index).rank(pct=True)
+    # SCORE_TOLERANCE: another computer can compute the same score with different last digits (1e-16).
+    # Many ordinary payslips share exactly the same score, so without the tolerance one row could drop
+    # below its whole group and its percentile would move by up to 0.01.
+    position = np.searchsorted(train_scores, raw + SCORE_TOLERANCE, side="right")
+    return pd.Series(position / len(train_scores), index=index)
+
+
 def detect(df: pd.DataFrame, contamination: float = 0.03, features: list[str] | None = None,
            seed: int = 42) -> pd.DataFrame:
     """Fit IsolationForest on the rows (no labels), apply the rules, and combine.
@@ -101,9 +151,18 @@ def detect(df: pd.DataFrame, contamination: float = 0.03, features: list[str] | 
     feats = attendance_features(df)
     cols = features or MODEL_FEATURES
     forest = isolation_forest(contamination, seed).fit(feats[cols])
+    return apply_detector(df, forest, cols, feats=feats)
+
+
+def apply_detector(df: pd.DataFrame, forest: IsolationForest, features: list[str] | None = None,
+                   reference: pd.DataFrame | None = None, train_scores: np.ndarray | None = None,
+                   feats: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Score rows with an already-fitted forest + the rules (CX-08: the API loads the forest once)."""
+    feats = attendance_features(df, reference) if feats is None else feats
+    cols = features or MODEL_FEATURES
     raw = -forest.score_samples(feats[cols])                       # higher = easier to isolate = odder
     out = df[["attendance_feature_id", "employee_id", "month"]].copy()
-    out["model_score"] = pd.Series(raw, index=df.index).rank(pct=True).round(4)
+    out["model_score"] = score_percentile(raw, df.index, train_scores).round(4)
     out["model_flag"] = forest.predict(feats[cols]) == -1
     rules = attendance_rules(feats)
     out = out.join(rules)

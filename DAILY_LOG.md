@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 8 · Week 2 (CX-08) · *28/10/2026*
+**Done today:** Saved both detectors and the reason-code logic in models/ (versioned joblib bundles with each employee's usual values and the payslips already on file). Filled in the FastAPI skeleton: POST /v1/anomaly/attendance and /payroll return the official 12-column format, batch endpoints score up to 1,000 rows ranked by money, models load once at start-up, bad input gets a clear 422. Ran the service and called it with curl; 23 API tests, 147 in total.
+**Doing next:** CX-09, an intent classifier for HR questions with a safe fallback, behind /v1/chat.
+**Blocked by:** nothing
+**One thing I learned:** a model file pickled with pandas 3 cannot be opened by pandas 2, so I save the lookup tables as plain lists. Saved models are tied to library versions, which is why every result carries its model_version. Also: the same score can differ in the 15th decimal on another computer, so comparisons need a tiny tolerance.
+
+---
 **Date:** Day 7 · Week 2 (CX-07) · *27/10/2026*
 **Done today:** Gave every one of the 451 attendance and payroll flags a reason code, one plain sentence with the real numbers and (for payroll) money at risk. Output uses exactly the sample_anomaly_results columns, ranked by money at risk. For model-only flags I name the most unusual signal instead of "the model said so". The money estimate is within 0.2% of the answer key's total; ranking by money finds 62% of the error money in the first 10 reviews.
 **Doing next:** CX-08, save both detectors and serve them through a FastAPI anomaly service.

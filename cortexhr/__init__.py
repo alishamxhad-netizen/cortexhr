@@ -11,6 +11,7 @@ risk      band_summary(), lift_table(), calibration_table(): honest evaluation t
 anomaly   attendance anomaly detector: IsolationForest + HR rules, ranked review queue (CX-05)
 payroll   payroll outlier detector: payslip re-calculation, ratios, rules + IsolationForest (CX-06)
 reasons   reason codes, plain sentences, money at risk and the official output format (CX-07)
+scoring   build, save and load the detector bundles in models/, score new rows for the API (CX-08)
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

@@ -1,0 +1,18 @@
+{
+  "attendance_feature_id": "AF-03346",
+  "employee_id": "EMP-0374",
+  "month": "2026-01-01",
+  "department_id": "D06",
+  "job_level": 1,
+  "scheduled_days": 19,
+  "present_days": 19,
+  "wfh_days": 0,
+  "half_days_unpaid": 0,
+  "paid_leave_days": 0,
+  "unpaid_absence_days": 0,
+  "longest_unpaid_streak_days": 0,
+  "late_arrivals": 1,
+  "avg_hours_worked": 18.94,
+  "overtime_hours": 10.0,
+  "attendance_rate": 1.0
+}

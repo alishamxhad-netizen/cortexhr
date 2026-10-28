@@ -21,6 +21,8 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
+from cortexhr.anomaly import score_percentile
+
 MODEL_VERSION = "iforest-payroll-1.0"
 KEY = "payroll_item_id"
 
@@ -111,9 +113,20 @@ def employee_reference(df: pd.DataFrame) -> pd.DataFrame:
     return ref
 
 
+def known_payslips(df: pd.DataFrame) -> pd.Series:
+    """The first payslip id for every (employee, month) already on file. The API (CX-08) uses it to see
+    that a new payslip is a second payment for a month that was already paid."""
+    first_copy = df[~df.duplicated(["employee_id", "month"], keep="first")]
+    return first_copy.set_index(["employee_id", "month"])[KEY]
+
+
 # ------------------------------------------------------------------ features
-def payroll_features(df: pd.DataFrame, reference: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Add re-calculated amounts and the ratio features. Uses no labels."""
+def payroll_features(df: pd.DataFrame, reference: pd.DataFrame | None = None,
+                     known: pd.Series | None = None) -> pd.DataFrame:
+    """Add re-calculated amounts and the ratio features. Uses no labels.
+
+    reference = usual pay per employee (employee_reference); known = payslips already on file
+    (known_payslips). Both default to "built from df itself" (batch audit)."""
     out = df.copy()
     month = pd.to_datetime(out["month"])
     days_in_month = month.dt.days_in_month
@@ -131,6 +144,10 @@ def payroll_features(df: pd.DataFrame, reference: pd.DataFrame | None = None) ->
 
     # copies: the 2nd, 3rd ... payslip for the same employee and month, in the order of the run file
     out["copy_number"] = out.groupby(["employee_id", "month"]).cumcount() + 1
+    if known is not None:   # a month already paid under a different payslip id is a copy too
+        first_id = known.reindex(pd.MultiIndex.from_frame(out[["employee_id", "month"]])).to_numpy()
+        already_paid = pd.notna(first_id) & (first_id != out[KEY].to_numpy())
+        out["copy_number"] += already_paid.astype(int)
     out["dup_flag"] = (out["copy_number"] > 1).astype(int)
 
     # ratio features
@@ -197,9 +214,18 @@ def detect(df: pd.DataFrame, contamination: float = BASELINE_CONTAMINATION, feat
     feats = payroll_features(df, reference)
     cols = features or MODEL_FEATURES
     forest = isolation_forest(contamination, seed).fit(feats[cols])
+    return apply_detector(df, forest, cols, feats=feats)
+
+
+def apply_detector(df: pd.DataFrame, forest: IsolationForest, features: list[str] | None = None,
+                   reference: pd.DataFrame | None = None, train_scores: np.ndarray | None = None,
+                   known: pd.Series | None = None, feats: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Score payslips with an already-fitted forest + the rules (CX-08: the API loads the forest once)."""
+    feats = payroll_features(df, reference, known) if feats is None else feats
+    cols = features or MODEL_FEATURES
     raw = -forest.score_samples(feats[cols])                       # higher = easier to isolate = odder
     out = df[[KEY, "employee_id", "month"]].copy()
-    out["model_score"] = pd.Series(raw, index=df.index).rank(pct=True).round(4)
+    out["model_score"] = score_percentile(raw, df.index, train_scores).round(4)
     out["model_flag"] = forest.predict(feats[cols]) == -1
     rules = payroll_rules(feats)
     out = out.join(rules)

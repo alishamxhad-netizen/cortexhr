@@ -74,31 +74,60 @@ def _count(n: float, word: str, plural: str | None = None) -> str:
 
 
 # ------------------------------------------------------------------ which signal made a row unusual?
-def strongest_signal(frame: pd.DataFrame, cols: list[str]) -> pd.Series:
-    """For each row, the feature furthest from normal (robust z-score: distance from the median in
-    units of the typical spread). This maps the forest's 'unusual' into a nameable reason."""
+def signal_stats(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """What 'normal' looks like for each feature: its median and typical spread over all rows.
+    Saved next to the model (CX-08) so one new row can be compared with the whole population."""
     med = frame[cols].median()
     q1, q3 = frame[cols].quantile(0.25), frame[cols].quantile(0.75)
     mad = (frame[cols] - med).abs().median() * 1.4826
     spread = pd.concat([(q3 - q1) / 1.349, mad], axis=1).max(axis=1)
     spread = spread.where(spread > 0, frame[cols].std()).replace(0, 1.0)
-    z = (frame[cols] - med).abs() / spread
+    return pd.DataFrame({"median": med, "spread": spread})
+
+
+def strongest_signal(frame: pd.DataFrame, cols: list[str], stats: pd.DataFrame | None = None) -> pd.Series:
+    """For each row, the feature furthest from normal (robust z-score: distance from the median in
+    units of the typical spread). This maps the forest's 'unusual' into a nameable reason."""
+    stats = signal_stats(frame, cols) if stats is None else stats
+    z = (frame[cols] - stats["median"]).abs() / stats["spread"]
     return z.idxmax(axis=1)
 
 
-def _usual(frame: pd.DataFrame, col: str) -> pd.Series:
-    """The employee's usual (median) value of a column, over all their months."""
-    return frame.groupby("employee_id")[col].transform("median")
+def usual_values(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """Each employee's usual (median) value of cols over all their months, as usual_<col>, plus a row
+    an.ALL_EMPLOYEES with the company medians for people with no history (saved for the API)."""
+    table = frame.groupby("employee_id")[cols].median().add_prefix("usual_")
+    table.loc[an.ALL_EMPLOYEES] = frame[cols].median().add_prefix("usual_")
+    return table
+
+
+def _with_usual(f: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+    """Add the usual_* columns to every row (company medians for employees not in the table)."""
+    joined = f[["employee_id"]].join(table, on="employee_id").drop(columns="employee_id")
+    unknown = ~f["employee_id"].isin(table.index)
+    joined.loc[unknown, :] = table.loc[[an.ALL_EMPLOYEES] * int(unknown.sum())].to_numpy()
+    return f.join(joined)
 
 
 # ------------------------------------------------------------------ payroll
-def _payroll_context(pay: pd.DataFrame) -> pd.DataFrame:
-    f = pr.payroll_features(pay)
-    paid = f["gross_pay"] > 0
-    f["tds_rate"] = (f["tds"] / f["gross_pay"]).where(paid)
-    f["usual_tds_rate"] = _usual(f, "tds_rate").fillna(0.0)
-    f["usual_ded_ratio"] = _usual(f.assign(ded_ratio=f["ded_ratio"].where(paid)), "ded_ratio").fillna(0.0)
-    f["usual_net"] = _usual(f, "net_pay")
+def payroll_usual(pay: pd.DataFrame) -> pd.DataFrame:
+    """Each employee's usual tax rate, deduction share and take-home (used for money at risk)."""
+    paid = pay["gross_pay"] > 0
+    frame = pd.DataFrame({"employee_id": pay["employee_id"],
+                          "tds_rate": (pay["tds"] / pay["gross_pay"]).where(paid),
+                          "ded_ratio": (pay["total_deductions"] / pay["gross_pay"]).where(paid),
+                          "net": pay["net_pay"]})
+    return usual_values(frame, ["tds_rate", "ded_ratio", "net"])
+
+
+def _payroll_context(pay: pd.DataFrame, bundle: dict | None = None) -> pd.DataFrame:
+    """Payslips + features + usual values. bundle = values saved at training time (API); None = batch."""
+    if bundle is None:
+        f = _with_usual(pr.payroll_features(pay), payroll_usual(pay))
+    else:
+        f = _with_usual(pr.payroll_features(pay, bundle["reference"], bundle["known_payslips"]), bundle["usual"])
+    f["usual_tds_rate"] = f["usual_tds_rate"].fillna(0.0)
+    f["usual_ded_ratio"] = f["usual_ded_ratio"].fillna(0.0)
     f["period"] = f["month"].astype(str).str[:10]
     return f
 
@@ -189,7 +218,8 @@ def payroll_sentence(r: pd.Series) -> str:
     if driver == "gross_vs_earned":
         times = gross / r["earned_fixed"] if r["earned_fixed"] > 0 else np.inf
         if r["variable_pay"] >= r["overtime_pay"] and r["variable_pay"] > 0:
-            what = f"A {str(r['variable_pay_type']).lower()} of {inr(r['variable_pay'])}"
+            kind = r["variable_pay_type"] if isinstance(r["variable_pay_type"], str) and r["variable_pay_type"] else "variable pay"
+            what = f"A {kind.lower()} of {inr(r['variable_pay'])}"
             check = "please confirm it was approved"
         else:
             what = f"Overtime of {inr(r['overtime_pay'])}"
@@ -214,12 +244,19 @@ def payroll_sentence(r: pd.Series) -> str:
             f"please check this payslip.")
 
 
-def explain_payroll(pay: pd.DataFrame, results: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Every flagged payslip with reason_code, reason_text, money_at_risk and ranking helpers."""
+NOT_FLAGGED_TEXT = "Nothing unusual was found."
+
+
+def explain_payroll(pay: pd.DataFrame, results: pd.DataFrame | None = None, bundle: dict | None = None,
+                    only_flagged: bool = True) -> pd.DataFrame:
+    """Every flagged payslip with reason_code, reason_text, money_at_risk and ranking helpers.
+
+    bundle: values saved at training time (CX-08 API); only_flagged=False also returns the normal rows."""
     results = pr.detect(pay) if results is None else results
-    f = _payroll_context(pay).join(results[["model_score", "rule_flag", "flagged", "reason_code"]])
-    f["driver"] = strongest_signal(f, pr.MODEL_FEATURES).where(f["reason_code"] == "STATISTICAL_OUTLIER")
-    f = f[f["flagged"]].copy()
+    f = _payroll_context(pay, bundle).join(results[["model_score", "rule_flag", "flagged", "reason_code"]])
+    stats = None if bundle is None else bundle["signal_stats"]
+    f["driver"] = strongest_signal(f, pr.MODEL_FEATURES, stats).where(f["reason_code"] == "STATISTICAL_OUTLIER")
+    f = f[f["flagged"]].copy() if only_flagged else f.copy()
     f["money_at_risk"] = np.nan
     for code, idx in f.groupby("reason_code").groups.items():
         if code == "STATISTICAL_OUTLIER":
@@ -228,12 +265,15 @@ def explain_payroll(pay: pd.DataFrame, results: pd.DataFrame | None = None) -> p
         else:
             f.loc[idx, "money_at_risk"] = payroll_money(f.loc[idx], code)
     f["money_at_risk"] = f["money_at_risk"].round(2)
-    f["reason_text"] = f.apply(payroll_sentence, axis=1)
+    f["reason_text"] = NOT_FLAGGED_TEXT
+    if f["flagged"].any():
+        f.loc[f["flagged"], "reason_text"] = f[f["flagged"]].apply(payroll_sentence, axis=1)
     f["who_loses"] = f["reason_code"].map({k: v[1] for k, v in MONEY_RULES.items()})
     usual_pay = f["usual_fixed_gross"].where(f["usual_fixed_gross"] > 0)
     f["share_of_usual_pay"] = (f["money_at_risk"] / usual_pay).round(4)
     return pd.DataFrame({
         "source_dataset": "payroll_monthly_features", "record_id": f[pr.KEY], "employee_id": f["employee_id"],
+        "flagged": f["flagged"],
         "period": f["period"], "anomaly_score": f["model_score"].where(~f["rule_flag"], 1.0).round(3),
         "reason_code": f["reason_code"], "reason_text": f["reason_text"], "money_at_risk": f["money_at_risk"],
         "model_version": pr.MODEL_VERSION, "rule_flag": f["rule_flag"], "model_score": f["model_score"],
@@ -242,10 +282,21 @@ def explain_payroll(pay: pd.DataFrame, results: pd.DataFrame | None = None) -> p
 
 
 # ------------------------------------------------------------------ attendance
-def _attendance_context(att: pd.DataFrame) -> pd.DataFrame:
-    f = an.attendance_features(att)
-    for col in ("hours_per_present_day", "half_days_unpaid", "overtime_hours", "covered_ratio", "late_per_present_day"):
-        f[f"usual_{col}"] = _usual(f, col)
+ATTENDANCE_USUAL = ["hours_per_present_day", "half_days_unpaid", "overtime_hours", "covered_ratio", "late_per_present_day"]
+
+
+def attendance_usual(att: pd.DataFrame) -> pd.DataFrame:
+    """Each employee's usual hours, unpaid half days, overtime, presence and lateness (for the sentences)."""
+    return usual_values(an.attendance_features(att), ATTENDANCE_USUAL)
+
+
+def _attendance_context(att: pd.DataFrame, bundle: dict | None = None) -> pd.DataFrame:
+    """Months + features + usual values. bundle = values saved at training time (API); None = batch."""
+    if bundle is None:
+        f = an.attendance_features(att)
+        f = _with_usual(f, usual_values(f, ATTENDANCE_USUAL))
+    else:
+        f = _with_usual(an.attendance_features(att, bundle["reference"]), bundle["usual"])
     f["period"] = f["month"].astype(str).str[:10]
     return f
 
@@ -289,16 +340,22 @@ def attendance_sentence(r: pd.Series) -> str:
     return f"Attendance in {month} is very different from this employee's usual month; please check the records."
 
 
-def explain_attendance(att: pd.DataFrame, results: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Every flagged employee-month with reason_code and reason_text (no money: attendance rows)."""
+def explain_attendance(att: pd.DataFrame, results: pd.DataFrame | None = None, bundle: dict | None = None,
+                       only_flagged: bool = True) -> pd.DataFrame:
+    """Every flagged employee-month with reason_code and reason_text (no money: attendance rows).
+
+    bundle: values saved at training time (CX-08 API); only_flagged=False also returns the normal rows."""
     results = an.detect(att) if results is None else results
-    f = _attendance_context(att).join(results[["model_score", "rule_flag", "flagged", "reason_code"]])
-    f["driver"] = strongest_signal(f, an.MODEL_FEATURES).where(f["reason_code"] == "PATTERN_SHIFT")
-    f = f[f["flagged"]].copy()
-    f["reason_text"] = f.apply(attendance_sentence, axis=1)
+    f = _attendance_context(att, bundle).join(results[["model_score", "rule_flag", "flagged", "reason_code"]])
+    stats = None if bundle is None else bundle["signal_stats"]
+    f["driver"] = strongest_signal(f, an.MODEL_FEATURES, stats).where(f["reason_code"] == "PATTERN_SHIFT")
+    f = f[f["flagged"]].copy() if only_flagged else f.copy()
+    f["reason_text"] = NOT_FLAGGED_TEXT
+    if f["flagged"].any():
+        f.loc[f["flagged"], "reason_text"] = f[f["flagged"]].apply(attendance_sentence, axis=1)
     return pd.DataFrame({
         "source_dataset": "attendance_monthly_features", "record_id": f["attendance_feature_id"],
-        "employee_id": f["employee_id"], "period": f["period"],
+        "employee_id": f["employee_id"], "flagged": f["flagged"], "period": f["period"],
         "anomaly_score": f["model_score"].where(~f["rule_flag"], 1.0).round(3),
         "reason_code": f["reason_code"], "reason_text": f["reason_text"], "money_at_risk": np.nan,
         "model_version": an.MODEL_VERSION, "rule_flag": f["rule_flag"], "model_score": f["model_score"],
@@ -329,10 +386,12 @@ RANK_ORDER = [  # (column, descending?)  money first; the rest only break ties
 
 
 def rank_flags(explained: pd.DataFrame) -> pd.DataFrame:
-    """Sort by money at risk (blank money last), breaking ties with RANK_ORDER, and number the rows."""
-    cols = [c for c, _ in RANK_ORDER]
+    """Sort by money at risk (blank money last), breaking ties with RANK_ORDER, and number the rows.
+    When normal (not flagged) rows are included, as in the API, they come after every flag."""
+    order = ([("flagged", True)] if "flagged" in explained else []) + RANK_ORDER
     ranked = explained.drop(columns="rank", errors="ignore")
-    ranked = ranked.sort_values(cols, ascending=[not d for _, d in RANK_ORDER], na_position="last", kind="stable")
+    ranked = ranked.sort_values([c for c, _ in order], ascending=[not d for _, d in order],
+                                na_position="last", kind="stable")
     ranked = ranked.reset_index(drop=True)
     ranked.insert(0, "rank", np.arange(1, len(ranked) + 1))
     return ranked
@@ -341,7 +400,8 @@ def rank_flags(explained: pd.DataFrame) -> pd.DataFrame:
 def official_table(explained: pd.DataFrame, scored_at: str) -> pd.DataFrame:
     """Exactly the sample_anomaly_results columns, ranked by money at risk."""
     ranked = rank_flags(explained)
-    out = ranked.assign(result_id=[f"AN-{i:04d}" for i in ranked["rank"]], flagged="Y", scored_at=scored_at)
+    flagged = ranked["flagged"].map({True: "Y", False: "N"}) if "flagged" in ranked else "Y"
+    out = ranked.assign(result_id=[f"AN-{i:04d}" for i in ranked["rank"]], flagged=flagged, scored_at=scored_at)
     return out[OFFICIAL_COLUMNS]
 
 

@@ -1,23 +1,179 @@
-"""CortexHR API skeleton. Every endpoint is a promise: replace the 501 with your real model call.
-Response shapes copy the sample_* sheets. Run:  uvicorn app.main:app --reload   then open /docs"""
-from fastapi import FastAPI, HTTPException
+"""CortexHR API. Every endpoint is a promise: the 501s are filled in task by task.
+
+CX-08: the anomaly service.
+* POST /v1/anomaly/attendance        one employee-month  -> one row in the official format
+* POST /v1/anomaly/payroll           one payslip         -> one row in the official format
+* POST /v1/anomaly/{kind}/batch      up to 1,000 rows    -> flags ranked by money at risk
+* GET  /v1/health                    which models are loaded, when, and how many times
+
+Models are read from models/ ONCE, when the app starts (lifespan), never per request.
+Run from the repo folder:   python -m uvicorn api_skeleton.app.main:app --port 8000      then open /docs
+"""
+from __future__ import annotations
+
+import sys
+from contextlib import asynccontextmanager
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-app = FastAPI(title="CortexHR API", version="0.1.0")
-class RiskOut(BaseModel):
-    employee_id: str; risk_score_12m: float = Field(ge=0, le=1); risk_band: str; top_reason_1: str; top_reason_2: str; top_reason_3: str; model_version: str
-class AttendanceIn(BaseModel):
-    employee_id: str; scheduled_days: int; present_days: int; wfh_days: int = 0; late_arrivals: int = 0; avg_hours_worked: float; overtime_hours: float = 0
-class AnomalyOut(BaseModel):
-    anomaly_score: float; flagged: bool; reason_code: str; reason_text: str; money_at_risk: float | None = None; model_version: str
-class ChatIn(BaseModel):
-    message: str; session_id: str; user_role: str = "EMPLOYEE"
-class ChatOut(BaseModel):
-    intent: str; reply: str; slots: dict = {}
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # the repo folder, so `cortexhr` imports
+
+from cortexhr import scoring  # noqa: E402
+
+from .schemas import (MAX_BATCH_ROWS, AnomalyOut, AttendanceBatchIn, AttendanceIn, BatchOut,  # noqa: E402
+                      PayrollBatchIn, PayrollIn)
+
+API_VERSION = "0.8.0"
+MAX_BODY_BYTES = 2_000_000          # 2 MB: a full 1,000-row batch is about 0.6 MB
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.bundles = scoring.load_bundles()       # the only place models are read from disk
+    yield
+    app.state.bundles = None
+
+
+app = FastAPI(title="CortexHR API", version=API_VERSION, lifespan=lifespan,
+              description="Fictional training project for Zenith Nova Technologies. Every output is a support "
+                          "signal for human review, never a decision.")
+
+
+# ------------------------------------------------------------------ clear 422 messages
+@app.exception_handler(RequestValidationError)
+async def explain_bad_input(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Turn Pydantic's error list into a message a person can act on."""
+    problems = []
+    for err in exc.errors():
+        where = [str(p) for p in err["loc"] if p != "body"]
+        problems.append({"field": ".".join(where) or "(whole request)",
+                         "problem": err["msg"].removeprefix("Value error, "),
+                         "you_sent": _short(err)})
+    n = len(problems)
+    return JSONResponse(status_code=422, content={
+        "error": "invalid_input",
+        "message": f"The request has {n} problem{'s' if n != 1 else ''}. Fix {'them' if n != 1 else 'it'} and send it again.",
+        "problems": problems,
+    })
+
+
+def _short(err: dict):
+    """What the caller sent, kept short: never echo a whole row or a 1,000-row list back."""
+    if err["type"] == "missing":
+        return "(missing)"
+    sent = err.get("input")
+    if isinstance(sent, dict):
+        return "(the whole row)"
+    if isinstance(sent, list):
+        return f"(a list of {len(sent)} items)"
+    if isinstance(sent, str) and len(sent) > 60:
+        return sent[:60] + "..."
+    return sent
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    """Refuse oversized requests before reading them (a full 1,000-row batch is about 0.6 MB)."""
+    size = request.headers.get("content-length")
+    if size and size.isdigit() and int(size) > MAX_BODY_BYTES:
+        return JSONResponse(status_code=413, content={
+            "error": "request_too_large",
+            "message": f"Requests are limited to {MAX_BODY_BYTES // 1_000_000} MB. Split the batch into smaller calls."})
+    return await call_next(request)
+
+
+# ------------------------------------------------------------------ helpers
+def _now() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _frame(rows: list[BaseModel]) -> pd.DataFrame:
+    """Validated request rows -> the same columns the detectors read from the CSV sheets."""
+    df = pd.DataFrame([r.model_dump() for r in rows])
+    df["month"] = df["month"].map(lambda d: d.isoformat())
+    return df
+
+
+def _score(kind: str, rows: list[BaseModel]) -> pd.DataFrame:
+    bundle = app.state.bundles[kind]
+    df = _frame(rows)
+    return scoring.score_attendance(df, bundle) if kind == "attendance" else scoring.score_payroll(df, bundle)
+
+
+def _batch(kind: str, rows: list[BaseModel], include_unflagged: bool) -> BatchOut:
+    explained = _score(kind, rows)
+    scored_at = _now()
+    shown = explained if include_unflagged else explained[explained["flagged"]]
+    return BatchOut(
+        model_version=app.state.bundles[kind]["model_version"], scored_at=scored_at,
+        rows_scored=len(explained), rows_flagged=int(explained["flagged"].sum()),
+        money_at_risk_total=round(float(explained["money_at_risk"].fillna(0).sum()), 2),
+        results=scoring.to_official(shown, scored_at) if len(shown) else [],
+    )
+
+
+# ------------------------------------------------------------------ endpoints
 @app.get("/v1/health")
-def health(): return {"status": "ok", "service": "cortexhr"}
+def health():
+    bundles = app.state.bundles
+    return {
+        "status": "ok", "service": "cortexhr", "api_version": API_VERSION, "models_loaded_times": scoring.LOAD_COUNT,
+        "models": {kind: {"model_version": b["model_version"], "trained_at": b["trained_at"],
+                          "trained_on": b["trained_on"], "loaded_at": b["loaded_at"],
+                          "same_library_versions": b["same_library_versions"]} for kind, b in bundles.items()},
+        "limits": {"batch_rows": MAX_BATCH_ROWS, "request_bytes": MAX_BODY_BYTES},
+    }
+
+
+@app.post("/v1/anomaly/attendance", response_model=AnomalyOut, tags=["anomaly"])
+def anomaly_attendance(row: AttendanceIn):
+    """Score one employee-month. Returns one row in the official sample_anomaly_results format."""
+    return scoring.to_official(_score("attendance", [row]), _now())[0]
+
+
+@app.post("/v1/anomaly/payroll", response_model=AnomalyOut, tags=["anomaly"])
+def anomaly_payroll(row: PayrollIn):
+    """Score one payslip. Returns one row in the official format, with money at risk if it is flagged."""
+    return scoring.to_official(_score("payroll", [row]), _now())[0]
+
+
+@app.post("/v1/anomaly/attendance/batch", response_model=BatchOut, tags=["anomaly"])
+def anomaly_attendance_batch(batch: AttendanceBatchIn, include_unflagged: bool = False):
+    """Score up to 1,000 employee-months in one call; flags come back ranked."""
+    return _batch("attendance", batch.rows, include_unflagged)
+
+
+@app.post("/v1/anomaly/payroll/batch", response_model=BatchOut, tags=["anomaly"])
+def anomaly_payroll_batch(batch: PayrollBatchIn, include_unflagged: bool = False):
+    """Score up to 1,000 payslips (a whole monthly run) in one call. Flags come back ranked by money at
+    risk, and a second payslip for the same person and month inside the batch is caught too."""
+    return _batch("payroll", batch.rows, include_unflagged)
+
+
+# ------------------------------------------------------------------ promises for later tasks
+class RiskOut(BaseModel):
+    employee_id: str; risk_score_12m: float = Field(ge=0, le=1); risk_band: str; top_reason_1: str; top_reason_2: str; top_reason_3: str; model_version: str  # noqa: E702
+
+
+class ChatIn(BaseModel):
+    message: str; session_id: str; user_role: str = "EMPLOYEE"  # noqa: E702
+
+
+class ChatOut(BaseModel):
+    intent: str; reply: str; slots: dict = {}  # noqa: E702
+
+
 @app.get("/v1/attrition/risk/{employee_id}", response_model=RiskOut)
-def attrition(employee_id: str): raise HTTPException(501, "CX-14: load your saved model and explain the score")
-@app.post("/v1/anomaly/attendance", response_model=AnomalyOut)
-def anomaly_attendance(row: AttendanceIn): raise HTTPException(501, "CX-08: call your attendance detector")
+def attrition(employee_id: str):
+    raise HTTPException(501, "CX-14: load your saved model and explain the score")
+
+
 @app.post("/v1/chat", response_model=ChatOut)
-def chat(msg: ChatIn): raise HTTPException(501, "CX-10: classify intent, fill slots, call the mock services")
+def chat(msg: ChatIn):
+    raise HTTPException(501, "CX-10: classify intent, fill slots, call the mock services")
