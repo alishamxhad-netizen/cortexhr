@@ -1,0 +1,18 @@
+{
+  "attendance_feature_id": "AF-00001",
+  "employee_id": "EMP-0002",
+  "month": "2025-04-01",
+  "department_id": "D08",
+  "job_level": 4,
+  "scheduled_days": 20,
+  "present_days": 20,
+  "wfh_days": 18,
+  "half_days_unpaid": 0,
+  "paid_leave_days": 0,
+  "unpaid_absence_days": 0,
+  "longest_unpaid_streak_days": 0,
+  "late_arrivals": 1,
+  "avg_hours_worked": 8.5,
+  "overtime_hours": 0.0,
+  "attendance_rate": 1.0
+}
