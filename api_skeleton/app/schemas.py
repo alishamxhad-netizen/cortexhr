@@ -146,3 +146,36 @@ class BatchOut(BaseModel):
     rows_flagged: int
     money_at_risk_total: float
     results: list[AnomalyOut] = Field(description="Flags ranked by money at risk (plus normal rows if include_unflagged=true)")
+
+
+class ChatIn(BaseModel):
+    """One chat message. session_id is kept for CX-10 (memory across turns)."""
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(min_length=1, max_length=500, examples=["how many sick leaves do I get"])
+    session_id: str = Field(pattern=ID, examples=["demo-001"])
+    user_role: Literal["EMPLOYEE", "HR", "ADMIN"] = "EMPLOYEE"
+
+    @field_validator("message")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("message cannot be empty or only spaces")
+        return value.strip()
+
+    @field_validator("user_role", mode="before")
+    @classmethod
+    def upper_case_role(cls, value):
+        return value.strip().upper() if isinstance(value, str) else value
+
+
+class ChatOut(BaseModel):
+    """The skeleton's fields (intent, reply, slots) plus what makes the answer traceable."""
+    intent: str = Field(description='The understood intent, or "fallback" when the bot is not sure')
+    reply: str
+    slots: dict = Field(default_factory=dict, description="Filled in CX-10 (month, employee name ...)")
+    confidence: float = Field(ge=0, le=1, description="The model's probability for the intent")
+    source: str = Field(description='Where the reply came from: "faq:FAQ-02", "policy_summary", "template", '
+                                    '"needs_lookup", "not_allowed", "refused" or "fallback"')
+    fallback: bool
+    model_version: str

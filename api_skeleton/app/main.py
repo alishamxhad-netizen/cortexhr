@@ -1,6 +1,6 @@
 """CortexHR API. Every endpoint is a promise: the 501s are filled in task by task.
 
-CX-08: the anomaly service.
+CX-08: the anomaly service.  CX-09: POST /v1/chat (intent + reply, safe fallback).
 * POST /v1/anomaly/attendance        one employee-month  -> one row in the official format
 * POST /v1/anomaly/payroll           one payslip         -> one row in the official format
 * POST /v1/anomaly/{kind}/batch      up to 1,000 rows    -> flags ranked by money at risk
@@ -24,20 +24,21 @@ from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # the repo folder, so `cortexhr` imports
 
-from cortexhr import scoring  # noqa: E402
+from cortexhr import chat, scoring  # noqa: E402
 
 from .schemas import (MAX_BATCH_ROWS, AnomalyOut, AttendanceBatchIn, AttendanceIn, BatchOut,  # noqa: E402
-                      PayrollBatchIn, PayrollIn)
+                      ChatIn, ChatOut, PayrollBatchIn, PayrollIn)
 
-API_VERSION = "0.8.0"
+API_VERSION = "0.9.0"
 MAX_BODY_BYTES = 2_000_000          # 2 MB: a full 1,000-row batch is about 0.6 MB
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.bundles = scoring.load_bundles()       # the only place models are read from disk
+    app.state.chatbot = chat.load_chatbot()          # CX-09: the intent model, also loaded once
     yield
-    app.state.bundles = None
+    app.state.bundles = app.state.chatbot = None
 
 
 app = FastAPI(title="CortexHR API", version=API_VERSION, lifespan=lifespan,
@@ -127,6 +128,11 @@ def health():
         "models": {kind: {"model_version": b["model_version"], "trained_at": b["trained_at"],
                           "trained_on": b["trained_on"], "loaded_at": b["loaded_at"],
                           "same_library_versions": b["same_library_versions"]} for kind, b in bundles.items()},
+        "chat": {"model_version": app.state.chatbot.version, "loaded_times": chat.LOAD_COUNT,
+                 "confidence_threshold": app.state.chatbot.threshold,
+                 "trained_on": app.state.chatbot.bundle["trained_on"], "loaded_at": app.state.chatbot.bundle["loaded_at"],
+                 "same_library_versions": app.state.chatbot.bundle["same_library_versions"],
+                 "rebuilt_on_load": app.state.chatbot.bundle["rebuilt_on_load"]},
         "limits": {"batch_rows": MAX_BATCH_ROWS, "request_bytes": MAX_BODY_BYTES},
     }
 
@@ -161,19 +167,13 @@ class RiskOut(BaseModel):
     employee_id: str; risk_score_12m: float = Field(ge=0, le=1); risk_band: str; top_reason_1: str; top_reason_2: str; top_reason_3: str; model_version: str  # noqa: E702
 
 
-class ChatIn(BaseModel):
-    message: str; session_id: str; user_role: str = "EMPLOYEE"  # noqa: E702
-
-
-class ChatOut(BaseModel):
-    intent: str; reply: str; slots: dict = {}  # noqa: E702
-
-
 @app.get("/v1/attrition/risk/{employee_id}", response_model=RiskOut)
 def attrition(employee_id: str):
     raise HTTPException(501, "CX-14: load your saved model and explain the score")
 
 
-@app.post("/v1/chat", response_model=ChatOut)
-def chat(msg: ChatIn):
-    raise HTTPException(501, "CX-10: classify intent, fill slots, call the mock services")
+@app.post("/v1/chat", response_model=ChatOut, tags=["chat"])
+def chat_message(msg: ChatIn):
+    """Understand one HR question and reply: an FAQ answer, a polite refusal, or "not sure" + HR contact.
+    CX-10 adds slots, memory across turns and look-ups in the mock HR service."""
+    return app.state.chatbot.reply(msg.message, msg.user_role)
