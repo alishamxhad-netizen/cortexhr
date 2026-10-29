@@ -1,0 +1,33 @@
+test_basic_clean PASSED
+test_typo_fixer_fixes_swapped_letters_only PASSED
+test_typo_fixer_only_learns_from_what_it_was_fitted_on PASSED
+test_test_accuracy_tripwire PASSED
+test_confident_answers_are_mostly_right PASSED
+test_unsure_messages_get_a_polite_fallback_with_hr_contact[asdf qwerty zxcv] PASSED
+test_unsure_messages_get_a_polite_fallback_with_hr_contact[will it rain tomorrow] PASSED
+test_unsure_messages_get_a_polite_fallback_with_hr_contact[!!!] PASSED
+test_unsure_messages_get_a_polite_fallback_with_hr_contact[1234] PASSED
+test_faq_questions_are_answered_from_hr_faq[how many sick leaves do I get-FAQ-02] PASSED
+test_faq_questions_are_answered_from_hr_faq[what is the notice period for L3-FAQ-18] PASSED
+test_faq_questions_are_answered_from_hr_faq[how is pf calculated-FAQ-13] PASSED
+test_faq_questions_are_answered_from_hr_faq[when do I get form 16-FAQ-17] PASSED
+test_every_faq_question_gets_its_own_answer PASSED
+test_salary_of_other_is_always_refused[EMPLOYEE] PASSED
+test_salary_of_other_is_always_refused[HR] PASSED
+test_salary_of_other_is_always_refused[ADMIN] PASSED
+test_roles_are_respected PASSED
+test_small_talk_never_triggers_a_data_lookup PASSED
+test_no_reply_contains_an_unfilled_placeholder PASSED
+test_one_word_small_talk_works PASSED
+test_chat_endpoint_returns_intent_and_reply PASSED
+test_bad_chat_input_returns_a_clear_422[body0-message] PASSED
+test_bad_chat_input_returns_a_clear_422[body1-session_id] PASSED
+test_bad_chat_input_returns_a_clear_422[body2-user_role] PASSED
+test_bad_chat_input_returns_a_clear_422[body3-message] PASSED
+test_bad_chat_input_returns_a_clear_422[body4-mood] PASSED
+test_roles_can_be_sent_in_any_case PASSED
+test_chat_model_loads_once PASSED
+test_saved_chat_model_is_up_to_date PASSED
+test_model_is_retrained_when_scikit_learn_version_differs PASSED
+whole suite (python -m pytest): 178 passed in 36.64s
+pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0: 176 passed, 2 skipped in 35.93s

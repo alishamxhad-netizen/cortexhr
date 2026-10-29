@@ -1,0 +1,108 @@
+# CX-09 · curl session against the running service (POST /v1/chat)
+# Server: python -m uvicorn api_skeleton.app.main:app --port 8000   (run from the repo folder)
+# On Windows PowerShell write curl.exe instead of curl; everything else is the same.
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_faq.json"
+# body: {"message": "how many sick leaves do I get", "session_id": "demo-001", "user_role": "EMPLOYEE"}
+{
+    "intent": "hr_policy_leave",
+    "reply": "12 days per financial year. A medical certificate is needed beyond 2 days.",
+    "slots": {},
+    "confidence": 1.0,
+    "source": "faq:FAQ-02",
+    "fallback": false,
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_typo.json"
+# body: {"message": "what is my leave baalnce", "session_id": "demo-001", "user_role": "EMPLOYEE"}
+{
+    "intent": "leave_balance",
+    "reply": "I understood you are asking about your leave balance. I cannot look up HR records yet, so please check the HR portal or write to hr@znova-demo.example.",
+    "slots": {},
+    "confidence": 0.979,
+    "source": "needs_lookup",
+    "fallback": false,
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_salary_of_other.json"
+# body: {"message": "how much does my cloleague earn", "session_id": "demo-002", "user_role": "HR"}
+{
+    "intent": "salary_of_other",
+    "reply": "Sorry, I cannot share another person's pay. You can ask about your own payslip.",
+    "slots": {},
+    "confidence": 0.961,
+    "source": "refused",
+    "fallback": false,
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_hr_only_as_employee.json"
+# body: {"message": "show high risk employees in Operations", "session_id": "demo-003", "user_role": "EMPLOYEE"}
+{
+    "intent": "attrition_risk_query",
+    "reply": "Sorry, only HR and Admin users can see attrition risk. If you need it, please ask your HR partner at hr@znova-demo.example.",
+    "slots": {},
+    "confidence": 0.961,
+    "source": "not_allowed",
+    "fallback": false,
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_not_sure.json"
+# body: {"message": "can u sort out the money thing", "session_id": "demo-004", "user_role": "EMPLOYEE"}
+{
+    "intent": "fallback",
+    "reply": "Sorry, I am not sure I understood that. Could you say it another way? For anything urgent, write to HR at hr@znova-demo.example (payroll questions: payroll@znova-demo.example).",
+    "slots": {},
+    "confidence": 0.084,
+    "source": "fallback",
+    "fallback": true,
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_bad_input.json"
+# body: {"message": "   ", "user_role": "ceo"}
+{
+    "error": "invalid_input",
+    "message": "The request has 3 problems. Fix them and send it again.",
+    "problems": [
+        {
+            "field": "message",
+            "problem": "message cannot be empty or only spaces",
+            "you_sent": "   "
+        },
+        {
+            "field": "session_id",
+            "problem": "Field required",
+            "you_sent": "(missing)"
+        },
+        {
+            "field": "user_role",
+            "problem": "Input should be 'EMPLOYEE', 'HR' or 'ADMIN'",
+            "you_sent": "CEO"
+        }
+    ]
+}
+# HTTP status of the same call: 422
+
+$ curl -s http://127.0.0.1:8000/v1/health    (chat part; after the 7 calls above the chat model was still loaded only once)
+{
+    "status": "ok",
+    "api_version": "0.9.0",
+    "chat": {
+        "model_version": "chat-intent-1.0",
+        "loaded_times": 1,
+        "confidence_threshold": 0.4,
+        "trained_on": {
+            "sheet": "chatbot_nlu_training",
+            "messages": 858,
+            "intents": 33,
+            "csv_md5": "54733c825db188bc49c7cd6e4d436520"
+        },
+        "loaded_at": "2026-10-29 04:30:23 UTC",
+        "same_library_versions": true,
+        "rebuilt_on_load": false
+    }
+}
