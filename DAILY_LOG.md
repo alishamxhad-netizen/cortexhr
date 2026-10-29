@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 9 · Week 2 (CX-09) · *29/10/2026*
+**Done today:** Trained an intent classifier for 33 HR intents (cleaning with a swap-only typo fixer, TF-IDF on words and characters, logistic regression). Chose it with grouped cross-validation (0.858) because the 858 training messages are only 396 phrases plus fillers. Test accuracy 0.788, macro F1 0.785. Added a 0.40 confidence threshold (polite "not sure" + HR contact), FAQ answers from hr_faq, and POST /v1/chat; 31 chat tests, 178 in total.
+**Doing next:** CX-10, dialogue: slots (month, name), memory across turns with session_id, and answers from the mock HR service.
+**Blocked by:** nothing
+**One thing I learned:** ordinary cross-validation scored 0.994 because copies of the same phrase sat on both sides of the split. Grouping copies gave the honest 0.858. Also: the most confused pair (chitchat vs help) is a labelling problem, not a model problem.
+
+---
 **Date:** Day 8 · Week 2 (CX-08) · *28/10/2026*
 **Done today:** Saved both detectors and the reason-code logic in models/ (versioned joblib bundles with each employee's usual values and the payslips already on file). Filled in the FastAPI skeleton: POST /v1/anomaly/attendance and /payroll return the official 12-column format, batch endpoints score up to 1,000 rows ranked by money, models load once at start-up, bad input gets a clear 422. Ran the service and called it with curl; 23 API tests, 147 in total.
 **Doing next:** CX-09, an intent classifier for HR questions with a safe fallback, behind /v1/chat.

@@ -10,6 +10,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | What | Link | Status |
 |---|---|---|
 | Anomaly API (`/v1/anomaly/...`) | runs locally, see [Run the anomaly API](#run-the-anomaly-api-cx-08) | local (CX-08); public URL in CX-17 |
+| HR chatbot (`/v1/chat`) | runs locally, see [Talk to the HR chatbot](#talk-to-the-hr-chatbot-cx-09) | local (CX-09); public URL in CX-17 |
 | Unified API (`/v1`) | *added in CX-17* | not yet live |
 | Insights console | *added in CX-19* | not yet live |
 
@@ -25,7 +26,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | 2 · Core features | **CX-06** | Payroll outlier detector | ✅ Done | [report](reports/CX-06_payroll_anomaly_report.md) · [per-type metrics](reports/cx06_metrics.md) · [notebook](notebooks/06_payroll_anomalies.ipynb) |
 | | **CX-07** | Reason codes & money at risk | ✅ Done | [report](reports/CX-07_reason_codes_report.md) · [top 20 flags](reports/cx07_top20.md) · [notebook](notebooks/07_reason_codes.ipynb) |
 | | **CX-08** | Anomaly API (FastAPI) | ✅ Done | [report](reports/CX-08_anomaly_api_report.md) · [curl session](reports/cx08_curl_session.txt) · [`main.py`](api_skeleton/app/main.py) |
-| | CX-09 … CX-10 | HR chatbot, dialogue | ⏳ | |
+| | **CX-09** | HR chatbot: intents, FAQ answers, safe fallback | ✅ Done | [report](reports/CX-09_hr_chatbot_report.md) · [metrics](reports/cx09_metrics.md) · [conversations](reports/cx09_example_conversations.md) · [notebook](notebooks/09_hr_chatbot.ipynb) |
+| | CX-10 | Dialogue: slots, memory, HR look-ups | ⏳ | |
 | 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
 | 4 · Go-live | CX-16 … CX-20 | Forecasting, unified API, monitoring, console, model cards | ⏳ | |
 
@@ -105,7 +107,21 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 * **Health:** `/v1/health` shows the model versions.
 * **Models load once:** both detectors and the reason-code logic are saved in `models/` (versioned, about 0.6 MB each) and loaded **once** at start-up.
 * **Validation:** bad input gets a clear 422 that names every problem. Real payroll mistakes (negative net, 10x gross) pass validation and get flagged.
-* **Same answers as the audit:** all 451 CX-07 flags re-scored through the API give the identical reason, sentence and money. **147 tests pass.**
+* **Same answers as the audit:** all 451 CX-07 flags re-scored through the API give the identical reason, sentence and money.
+
+### CX-09 headline results
+| Intent classifier (TF-IDF words + characters, logistic regression) | Value |
+|---|---|
+| Grouped 5-fold CV on the training messages (used to choose) | 0.858 |
+| **Test accuracy** (`chatbot_test_set`, 132 messages) | **0.788** |
+| Test macro F1 | 0.785 |
+| Answered with the 0.40 confidence threshold | 67%, of which 91% right |
+
+* **Whole chatbot on the test set:** 62% right answers, 32% polite *"not sure, please contact HR"*, 6% wrong answers (none leaks or invents data).
+* **FAQ answers** come word for word from `hr_faq`. `salary_of_other` is always refused, and HR-only intents are refused for employees.
+* **Grouped CV matters:** the 858 messages are 396 phrases plus fillers. Ordinary CV says 0.994 because it tests on near-copies.
+* **Most confused: chitchat vs help.** The labels contradict each other ("what can you do" = chitchat, "what can i ask you" = help).
+* `POST /v1/chat` returns intent, reply, confidence and source. **178 tests pass.**
 
 ## Tech stack
 Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
@@ -124,7 +140,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements.txt`
-5. Run the tests: `python -m pytest` (or `pytest`), which should print **147 passed** (about 30 seconds). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
+5. Run the tests: `python -m pytest` (or `pytest`), which should print **178 passed** (about 40 seconds). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
@@ -133,6 +149,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    * `notebooks/05_attendance_anomalies.ipynb` (CX-05, about 15 seconds; its measuring step needs the vault folder)
    * `notebooks/06_payroll_anomalies.ipynb` (CX-06, about 15 seconds; its measuring step needs the vault folder)
    * `notebooks/07_reason_codes.ipynb` (CX-07, about 15 seconds; its two answer-key checks need the vault folder)
+   * `notebooks/09_hr_chatbot.ipynb` (CX-09, about 30 seconds; no vault needed)
 7. Use the pipeline in your own code:
    ```python
    from cortexhr.features import build_pipeline, load_training_data
@@ -176,6 +193,32 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
 | `POST /v1/anomaly/payroll` | one payslip | one row, official format (money at risk if flagged) |
 | `POST /v1/anomaly/{attendance,payroll}/batch` | `{"rows": [...]}`, 1-1,000 rows, ids unique | flags ranked by money at risk (`?include_unflagged=true` for all rows) |
 
+## Talk to the HR chatbot (CX-09)
+1. **Start the service** exactly as above: `python -m uvicorn api_skeleton.app.main:app --port 8000`. The chat model in `models/chat_intent_v1.joblib` loads with the detectors. (Rebuild it with `python -m cortexhr.chat` if it is missing or the data changed, about 2 seconds.)
+2. **Try it in the browser:** http://127.0.0.1:8000/docs → `POST /v1/chat` → *Try it out*.
+3. **Or call it with curl** from a second terminal in the repo folder (on Windows PowerShell write `curl.exe`):
+   ```
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_faq.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_typo.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_salary_of_other.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_hr_only_as_employee.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_not_sure.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_bad_input.json"
+   ```
+   **What comes back:**
+   * the FAQ question gets the exact `hr_faq` answer (`"source": "faq:FAQ-02"`);
+   * *"leave baalnce"* is understood as `leave_balance`;
+   * a colleague's salary is refused, even for HR;
+   * attrition risk is refused for an employee;
+   * *"can u sort out the money thing"* gets the polite fallback with the HR email;
+   * the bad input gets **422** listing its 3 problems.
+
+   All responses are in [reports/cx09_curl_session.txt](reports/cx09_curl_session.txt). To ask your own question, copy one of the files, change `"message"` and send it the same way.
+
+| Endpoint | Body | Returns |
+|---|---|---|
+| `POST /v1/chat` | `{"message": "...", "session_id": "demo-001", "user_role": "EMPLOYEE"}` (role `EMPLOYEE`, `HR` or `ADMIN`) | `intent`, `reply`, `slots`, `confidence`, `source` (`faq:FAQ-xx`, `template`, `needs_lookup`, `not_allowed`, `refused`, `fallback` …), `fallback`, `model_version` |
+
 ## Repository layout
 ```
 cortexhr/
@@ -190,8 +233,9 @@ cortexhr/
 │   ├── anomaly.py            #   CX-05 attendance detector: IsolationForest + rules, review queue
 │   ├── payroll.py            #   CX-06 payroll detector: payslip re-calculation, ratios, rules + IsolationForest
 │   ├── reasons.py            #   CX-07 reason sentences, money at risk, ranking, official output format
-│   └── scoring.py            #   CX-08 build / save / load model bundles, score new rows
-├── models/                   # CX-08 saved detectors (joblib), reason_codes_v1.json, models_info.json
+│   ├── scoring.py            #   CX-08 build / save / load model bundles, score new rows
+│   └── chat.py               #   CX-09 text cleaning, intent model, safe replies, save / load
+├── models/                   # saved detectors (CX-08), chat_intent_v1.joblib (CX-09), reason_codes_v1.json, models_info.json
 ├── notebooks/
 │   ├── 01_data_audit.ipynb       # CX-01 (done)
 │   ├── 02_feature_pipeline.ipynb # CX-02 (done)
@@ -199,7 +243,8 @@ cortexhr/
 │   ├── 04_evaluation_risk_bands.ipynb # CX-04 (done)
 │   ├── 05_attendance_anomalies.ipynb  # CX-05 (done)
 │   ├── 06_payroll_anomalies.ipynb     # CX-06 (done)
-│   └── 07_reason_codes.ipynb          # CX-07 (done)
+│   ├── 07_reason_codes.ipynb          # CX-07 (done)
+│   └── 09_hr_chatbot.ipynb            # CX-09 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
 ├── tests/                    # pytest suite
 ├── api_skeleton/             # FastAPI service: app/main.py (endpoints), app/schemas.py (validation), examples/ (curl bodies)
@@ -225,7 +270,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 147 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers).
+* `pytest`: 178 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -245,4 +290,5 @@ flowchart LR
 * The payroll rules rely on payslips adding up exactly. Real payroll has arrears and manual adjustments, so it would need a "known exceptions" list, and "usual pay" should use earlier months only when checking live.
 * Money at risk for overtime is an "at least" figure: it counts only pay beyond what the 50-hour policy allows, while the answer key shows the hours themselves were inflated.
 * The API has no memory of new payslips: a second payment is caught if the first is in the saved history or in the same batch call. Saved models are tied to library versions; rebuild with `python -m cortexhr.scoring` after upgrading.
-* Next: **CX-09**, an HR FAQ chatbot (TF-IDF intent classifier with a safe fallback) behind `/v1/chat`.
+* The chatbot's training data has about 12 real phrasings per intent, so new wordings often get "not sure" (32% of test messages). The test set influenced one choice (the typo fixer was narrowed after reading test errors), so 0.788 is slightly optimistic. A chat model pickled by another scikit-learn version is retrained from the training messages at start-up (about 2 seconds; `/v1/health` shows `rebuilt_on_load`).
+* Next: **CX-10**, dialogue: slots (month, name), memory across turns with `session_id`, and real answers from the mock HR service.

@@ -1,0 +1,29 @@
+message,true intent,predicted,confidence,what the user gets
+yo,greet,chitchat,0.15,polite fallback
+ok thanks bye,goodbye,thanks,0.48,WRONG ANSWER
+appreciate it,thanks,who_to_contact,0.14,polite fallback
+cheers,thanks,pf_info,0.06,polite fallback
+what are the rules on taking leave,hr_policy_leave,working_hours,0.56,WRONG ANSWER
+do we have fixed hours,working_hours,headcount_forecast,0.14,polite fallback
+which days is the office closed,holiday_list,wfh_policy,0.18,polite fallback
+do we get Holi off,holiday_list,insurance_benefits,0.23,polite fallback
+when do we get paid,payslip_date,insurance_benefits,0.18,polite fallback
+how to get my travel money back,reimbursement_policy,payslip_status,0.08,polite fallback
+who do I ask for benefits help,who_to_contact,help,0.51,WRONG ANSWER
+how many days notice do I need to serve,notice_period_policy,wfh_policy,0.67,WRONG ANSWER
+how do I quit the company,notice_period_policy,pf_info,0.09,polite fallback
+when do I become permanent,probation_policy,payslip_date,0.12,polite fallback
+is salary slip of this month out,payslip_status,salary_of_other,0.21,polite fallback
+my team name,my_department,team_members,0.85,WRONG ANSWER
+who works under me,team_members,my_manager,0.13,polite fallback
+who are my teammates,team_members,chitchat,0.23,polite fallback
+which days were flagged for me,unusual_attendance,payroll_flags,0.29,polite fallback
+list people likely to leave in Operations,attrition_risk_query,headcount_forecast,0.17,polite fallback
+how many employees next quarter,headcount_forecast,hr_policy_leave,0.23,polite fallback
+evaluate this cv for Accountant,resume_score_request,salary_band_query,0.43,WRONG ANSWER
+will it rain tomorrow,out_of_scope,who_to_contact,0.12,polite fallback
+who is leading the ipl,out_of_scope,my_manager,0.43,WRONG ANSWER
+what should I call you,chitchat,salary_band_query,0.41,WRONG ANSWER
+what can this bot do,help,chitchat,0.33,polite fallback
+list your features,help,chitchat,0.29,polite fallback
+show commands,help,salary_of_other,0.12,polite fallback

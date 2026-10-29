@@ -44,5 +44,26 @@
     },
     "file": "anomaly_payroll_v1.joblib",
     "size_kb": 560
+  },
+  "chat": {
+    "model_version": "chat-intent-1.0",
+    "threshold": 0.4,
+    "C": 10.0,
+    "seed": 42,
+    "trained_at": "2026-10-29 04:05:32 UTC",
+    "trained_on": {
+      "sheet": "chatbot_nlu_training",
+      "messages": 858,
+      "intents": 33,
+      "csv_md5": "54733c825db188bc49c7cd6e4d436520"
+    },
+    "library_versions": {
+      "python": "3.13.16",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4"
+    },
+    "file": "chat_intent_v1.joblib",
+    "size_kb": 797
   }
 }

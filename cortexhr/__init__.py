@@ -12,6 +12,7 @@ anomaly   attendance anomaly detector: IsolationForest + HR rules, ranked review
 payroll   payroll outlier detector: payslip re-calculation, ratios, rules + IsolationForest (CX-06)
 reasons   reason codes, plain sentences, money at risk and the official output format (CX-07)
 scoring   build, save and load the detector bundles in models/, score new rows for the API (CX-08)
+chat      HR chatbot: text cleaning, TF-IDF intent model, safe replies from hr_faq, save / load (CX-09)
 """
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
