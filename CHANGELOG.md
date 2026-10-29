@@ -1,6 +1,27 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.9.0] · CX-09 HR Chatbot: Intents, FAQ Answers, Safe Fallback
+### Added
+- `cortexhr/chat.py`:
+  - `basic_clean()` and `TextCleaner` (vocabulary learned in `fit`; fixes only typos made of two swapped neighbouring letters).
+  - `build_model()`: TF-IDF word 1-2 grams + character 2-5 grams, logistic regression (C = 10).
+  - `message_core()` / `cv_groups()` for grouped cross-validation.
+  - `HRChatbot`: `classify()`, `best_faq()`, `reply()` with small-talk shortcuts, `salary_of_other` always refused, direct FAQ match (≥ 0.70), fallback below 0.40 confidence with the HR contact, role check, `hr_faq` answers.
+  - `build_bundle()`, `save_bundle()` (`python -m cortexhr.chat`), `load_chatbot()` (counted; retrains the model from the training messages when the saved one was pickled by another scikit-learn version, because a LogisticRegression from 1.9 fails in 1.7).
+- `models/chat_intent_v1.joblib` and a `chat` entry in `models_info.json`.
+- `POST /v1/chat` in `api_skeleton/app/main.py` (model loaded once in the lifespan; `/v1/health` shows it); `ChatIn` / `ChatOut` in `schemas.py` with validation (blank message, missing `session_id`, unknown role or field → 422). `API_VERSION` 0.9.0.
+- `api_skeleton/examples/chat_*.json` (curl bodies).
+- `notebooks/09_hr_chatbot.ipynb`: data, cleaning, grouped-CV model choice, threshold, test evaluation, confusion matrix, errors, most confused pair, 3 example conversations.
+- `tests/test_chat.py`: 31 tests (178 in total).
+- `reports/CX-09_hr_chatbot_report.md`, `cx09_metrics.md`, `cx09_test_errors.csv`, `cx09_per_intent.csv`, `cx09_example_conversations.md`, `cx09_curl_session.txt`, `cx09_test_results.txt`, `figures/cx09_confusion_matrix.png`, `figures/cx09_threshold.png`; README section "Talk to the HR chatbot".
+
+### Results
+- Test accuracy 0.788, macro F1 0.785 (grouped CV on training 0.858). With the 0.40 threshold: 67% answered, 91% of those right. Whole chatbot: 62% right, 32% polite fallback, 6% wrong.
+
+### Changed
+- The `ChatIn` / `ChatOut` stubs moved from `main.py` to `schemas.py`.
+
 ## [0.8.0] · CX-08 Anomaly API
 ### Added
 - `cortexhr/scoring.py`: model bundles for both detectors.
