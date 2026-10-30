@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 10 · Week 2 (CX-10) · *30/10/2026*
+**Done today:** Made the chatbot conversational. Slots (month, leave type, department, job title, period, employee), session memory and follow-ups ("and sick leave?", "why is it high"), clarifying questions for missing slots, and look-ups in the mock HR service as the signed-in user (X-Demo-User). Permissions come from the login only; someone else's pay is refused by the model AND a pay-words-plus-person rule. All 12 sample dialogues pass (28/28 turns), the refusal test is 48/48 with 0 data calls, and 540 small-talk / FAQ messages make 0 data calls. Fixed a mock-service crash (34 users) and two CX-09 answers. 135 new tests, 313 in total.
+**Doing next:** Phase 2 wrap-up: tag phase-2, the Friday demo and the Phase 2 report; then CX-11, the resume screener.
+**Blocked by:** nothing
+**One thing I learned:** the request body is not a login. CX-09 let anyone send "user_role": "hr"; permissions must come from who is signed in, and a role in the request can only lower access. Also: two people can share a name, so the bot must ask, never guess.
+
+---
 **Date:** Day 9 · Week 2 (CX-09) · *29/10/2026*
 **Done today:** Trained an intent classifier for 33 HR intents (cleaning with a swap-only typo fixer, TF-IDF on words and characters, logistic regression). Chose it with grouped cross-validation (0.858) because the 858 training messages are only 396 phrases plus fillers. Test accuracy 0.788, macro F1 0.785. Added a 0.40 confidence threshold (polite "not sure" + HR contact), FAQ answers from hr_faq, and POST /v1/chat; 31 chat tests, 178 in total.
 **Doing next:** CX-10, dialogue: slots (month, name), memory across turns with session_id, and answers from the mock HR service.

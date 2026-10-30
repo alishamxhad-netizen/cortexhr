@@ -1,6 +1,32 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.10.0] · CX-10 Chatbot Dialogue: Slots, Memory and Permissions
+### Added
+- `cortexhr/slots.py`: month (`extract_month`: names, typos, *last month*, `YYYY-MM`; *"may I"* is not May), leave type, department (*IT* / *HR* only in capitals), job title (longest first), forecast period (*next quarter*, *Q1*, *next 3 months*); `Directory` (id, name, department, city, manager; **all** ids for a shared name); `mentions_someone_else()`; `SlotExtractor`.
+- `cortexhr/hr_services.py`:
+  - `load_users()`: the login, from `demo_users.csv`.
+  - `HRClient`: the mock HR service over HTTP as the user (`X-Demo-User`), with a call log; `ServiceError` / `NotFound`; `mock_app()` and `in_process_mock()` for tests and notebooks.
+  - `AIServices`: payroll flags and unusual attendance from the CX-08 detectors; attrition risk and headcount forecast from the kit's sample outputs; salary band from the 2026 band table.
+- `cortexhr/dialogue.py`:
+  - `Session` / `SessionStore`: per (user, session_id), 30-minute expiry, at most 1,000 sessions.
+  - `DialogueManager.handle()`, in this order: role from the login (a body role only lowers it) → `salary_of_other` and *pay words + another person* refused → answer to a pending question / follow-up / new intent → permission → own records only / HR directory with same-name disambiguation → confirm unsure data guesses (< 0.50) → clarifying question for a missing slot → service call → template reply.
+- `/v1/chat`: header `X-Demo-User` (unknown id → 401); `ChatIn.user_role` is optional and can only lower access; `ChatOut` adds `turn_type`, `role`, `data_calls`; `/v1/health` shows the HR service, open sessions and today. `API_VERSION` 0.10.0.
+- `api_skeleton/examples/chat10_*.json` (curl bodies).
+- `notebooks/10_dialogue.ipynb`: the mock service, permissions, slots, memory, the refusal test, the 12 dialogues, 2 multi-turn chats, the checklist measured, the same-name design.
+- `tests/test_dialogue.py`: 135 tests (313 in total), including all 12 sample dialogues checked against the mock data.
+- `reports/CX-10_dialogue_report.md`, `cx10_multi_turn_chats.md`, `cx10_refusal_test.md` / `.csv`, `cx10_sample_dialogues.md`, `cx10_permissions.md`, `cx10_curl_session.txt`, `cx10_test_results.txt`; README section "Talk to the HR chatbot".
+
+### Fixed
+- `mock_services/mock_server.py`: empty cells crashed 34 users' calls with 500 (NaN is not JSON): pending leave requests and the employee without a manager. They are now sent as `null`.
+- `chat.HRChatbot`: a direct FAQ match no longer overrides a confident personal-data intent (*"how many casual leaves do I have left"*), and a question with no specific words gets the policy summary (*"what is the leave policy"* got the maternity FAQ). CX-09 test results are unchanged.
+- `/v1/chat` no longer trusts `user_role` from the request body (CX-09 let anyone send `"hr"`).
+
+### Changed
+- `HRChatbot.reply()` = `understand()` + `respond()`; new `needs_login()`, `refuse_access()` and the `ANONYMOUS` role (*"Please sign in first"*).
+- `tests/test_chat.py`: the body-role test now checks that the body can only lower access.
+- `notebooks/09_hr_chatbot.ipynb`: a note explains that two of its not-signed-in replies now say *"Please sign in first"* (outputs unchanged).
+
 ## [0.9.0] · CX-09 HR Chatbot: Intents, FAQ Answers, Safe Fallback
 ### Added
 - `cortexhr/chat.py`:
