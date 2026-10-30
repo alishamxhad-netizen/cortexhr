@@ -5,7 +5,9 @@ import pandas as pd
 from pathlib import Path
 from fastapi import FastAPI, Header, HTTPException
 D = Path(__file__).parent / "mock_data"
-emp, bal, lv, pay, hol, att, usr = (pd.read_csv(D / f"{n}.csv") for n in ["employees","leave_balances","leave_requests","payslips","holidays","attendance_monthly","demo_users"])
+# CX-10 fix: empty cells become None (null in JSON). As NaN they made 34 users' calls crash with a 500
+# (pending leave requests have no decision date yet, and one employee has no manager).
+emp, bal, lv, pay, hol, att, usr = (pd.read_csv(D / f"{n}.csv").pipe(lambda d: d.astype(object).where(d.notna(), None)) for n in ["employees","leave_balances","leave_requests","payslips","holidays","attendance_monthly","demo_users"])
 app = FastAPI(title="Zenith Nova mock HR services")
 def me(x_demo_user: str | None):
     r = usr[usr.employee_id == x_demo_user]
