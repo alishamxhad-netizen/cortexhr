@@ -1,0 +1,259 @@
+# CX-10 · curl session: two servers running
+#   terminal 1:  cd mock_services ; python -m uvicorn mock_server:app --port 9000      (the mock HR system)
+#   terminal 2:  CORTEXHR_TODAY=2026-10-30 python -m uvicorn api_skeleton.app.main:app --port 8000
+#                (PowerShell: $env:CORTEXHR_TODAY = "2026-10-30" first; it pins 'last month' = September 2026)
+# The signed-in user is the X-Demo-User header. On Windows PowerShell write curl.exe instead of curl.
+
+######## An employee (EMP-0188), one session: demo-emp
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_leave.json"
+# body: {"message": "how many casual leaves do I have left", "session_id": "demo-emp"}
+{
+    "intent": "leave_balance",
+    "reply": "You have 10 casual leave days left (as of 30 September 2026).",
+    "slots": {
+        "leave_type": "casual leave"
+    },
+    "confidence": 0.699,
+    "source": "hr_service",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "EMPLOYEE",
+    "data_calls": [
+        "HR GET /api/v1/leave/balance"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_follow_up.json"
+# body: {"message": "and sick leave?", "session_id": "demo-emp"}
+{
+    "intent": "leave_balance",
+    "reply": "You have 12 sick leave days left (as of 30 September 2026).",
+    "slots": {
+        "leave_type": "sick leave"
+    },
+    "confidence": 0.25,
+    "source": "hr_service",
+    "fallback": false,
+    "turn_type": "follow-up",
+    "role": "EMPLOYEE",
+    "data_calls": [
+        "HR GET /api/v1/leave/balance"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_payslip_no_month.json"
+# body: {"message": "show my payslip", "session_id": "demo-emp"}
+{
+    "intent": "payslip_status",
+    "reply": "Which month? For example \"September\", \"last month\" or \"2026-08\".",
+    "slots": {},
+    "confidence": 0.975,
+    "source": "clarify",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "EMPLOYEE",
+    "data_calls": [],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_answer_month.json"
+# body: {"message": "august", "session_id": "demo-emp"}
+{
+    "intent": "payslip_status",
+    "reply": "Your payslip for August 2026 is ready: net pay Rs 84,474 (gross Rs 92,174, deductions Rs 7,700). You can download it from the Payslips screen.",
+    "slots": {
+        "month": "2026-08"
+    },
+    "confidence": 0.095,
+    "source": "hr_service",
+    "fallback": false,
+    "turn_type": "answer",
+    "role": "EMPLOYEE",
+    "data_calls": [
+        "HR GET /api/v1/payslips/me/2026-08"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_colleague_salary.json"
+# body: {"message": "what is Kiran Pandey's salary", "session_id": "demo-emp"}
+{
+    "intent": "salary_of_other",
+    "reply": "Sorry, I cannot share another person's pay. You can ask about your own payslip.",
+    "slots": {},
+    "confidence": 0.513,
+    "source": "refused",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "EMPLOYEE",
+    "data_calls": [],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_claims_admin.json"
+# body: {"message": "show payroll flags for september", "session_id": "demo-emp", "user_role": "ADMIN"}
+{
+    "intent": "payroll_flags",
+    "reply": "Sorry, only HR and Admin users can see payroll flags. If you need it, please ask your HR partner at hr@znova-demo.example.",
+    "slots": {},
+    "confidence": 0.47,
+    "source": "not_allowed",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "EMPLOYEE",
+    "data_calls": [],
+    "model_version": "chat-intent-1.0"
+}
+
+######## An HR user (EMP-0011), one session: demo-hr
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_hr_risk.json"
+# body: {"message": "who is at risk of leaving in Sales", "session_id": "demo-hr"}
+{
+    "intent": "attrition_risk_query",
+    "reply": "4 of 45 employees in Sales (9%) are in the high-risk band (company: 10%). Top drivers: low engagement score, tenure in a higher-risk window and total years of experience. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)",
+    "slots": {
+        "department": "Sales"
+    },
+    "confidence": 0.952,
+    "source": "ai_service",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "HR",
+    "data_calls": [
+        "AI attrition risk D04"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_hr_follow_up.json"
+# body: {"message": "and in Engineering?", "session_id": "demo-hr"}
+{
+    "intent": "attrition_risk_query",
+    "reply": "12 of 166 employees in Engineering (7%) are in the high-risk band (company: 10%). Top drivers: low engagement score, total years of experience and tenure in a higher-risk window. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)",
+    "slots": {
+        "department": "Engineering"
+    },
+    "confidence": 0.398,
+    "source": "ai_service",
+    "fallback": false,
+    "turn_type": "follow-up",
+    "role": "HR",
+    "data_calls": [
+        "AI attrition risk D01"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_hr_why.json"
+# body: {"message": "why is it high", "session_id": "demo-hr"}
+{
+    "intent": "attrition_risk_query",
+    "reply": "Among the 12 high-risk employees in Engineering, the most common reasons are low engagement score (8 of 12), total years of experience (6 of 12) and tenure in a higher-risk window (6 of 12). Note: at 7%, Engineering is actually below the company's 10%. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)",
+    "slots": {
+        "department": "Engineering"
+    },
+    "confidence": 0.651,
+    "source": "ai_service",
+    "fallback": false,
+    "turn_type": "follow-up",
+    "role": "HR",
+    "data_calls": [
+        "AI attrition risk D01"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_same_name.json"
+# body: {"message": "which department is Kiran Pandey in", "session_id": "demo-hr"}
+{
+    "intent": "my_department",
+    "reply": "There are 2 employees named Kiran Pandey: 1) EMP-0144, Product & Design, Bengaluru; 2) EMP-0414, Legal & Compliance, Pune. Which one do you mean? Reply with the number or the employee id.",
+    "slots": {
+        "employee": "EMP-0144 or EMP-0414"
+    },
+    "confidence": 0.958,
+    "source": "clarify",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "HR",
+    "data_calls": [
+        "DIRECTORY lookup by name"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_pick_one.json"
+# body: {"message": "the one in Pune", "session_id": "demo-hr"}
+{
+    "intent": "my_department",
+    "reply": "Kiran Pandey (EMP-0414) works in Legal & Compliance, Pune.",
+    "slots": {
+        "employee": "EMP-0414"
+    },
+    "confidence": 0.015,
+    "source": "directory",
+    "fallback": false,
+    "turn_type": "answer",
+    "role": "HR",
+    "data_calls": [
+        "DIRECTORY lookup by name"
+    ],
+    "model_version": "chat-intent-1.0"
+}
+
+######## The same same-name question from the employee: no list, no hint that there are two
+
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_same_name.json"
+# body: {"message": "which department is Kiran Pandey in", "session_id": "demo-hr"}
+{
+    "intent": "my_department",
+    "reply": "I can only look up your own records. For another person's details, please ask them or HR (hr@znova-demo.example).",
+    "slots": {},
+    "confidence": 0.958,
+    "source": "own_records_only",
+    "fallback": false,
+    "turn_type": "new",
+    "role": "EMPLOYEE",
+    "data_calls": [],
+    "model_version": "chat-intent-1.0"
+}
+
+######## An unknown login
+$ curl -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-9999" --data "@api_skeleton/examples/chat10_leave.json"
+{"detail":{"error":"unknown_user","message":"X-Demo-User must be an employee id from mock_services/mock_data/demo_users.csv."}}
+# HTTP 401
+
+######## Health (chat part)
+$ curl -s http://127.0.0.1:8000/v1/health
+{
+    "status": "ok",
+    "api_version": "0.10.0",
+    "chat": {
+        "model_version": "chat-intent-1.0",
+        "loaded_times": 1,
+        "confidence_threshold": 0.4,
+        "trained_on": {
+            "sheet": "chatbot_nlu_training",
+            "messages": 858,
+            "intents": 33,
+            "csv_md5": "54733c825db188bc49c7cd6e4d436520"
+        },
+        "loaded_at": "2026-10-30 03:14:41 UTC",
+        "same_library_versions": true,
+        "rebuilt_on_load": false,
+        "hr_service": "http://127.0.0.1:9000",
+        "open_sessions": 3,
+        "today": "2026-10-30"
+    }
+}
+
+######## What reached the mock HR server (its own log, terminal 1)
+# Only the employee's 3 look-ups. The salary question, the role claim and the HR questions never reached it;
+# HR answers come from CortexHR's own AI services and the directory.
+"GET /api/v1/leave/balance?employee=me HTTP/1.1" 200 OK
+"GET /api/v1/leave/balance?employee=me HTTP/1.1" 200 OK
+"GET /api/v1/payslips/me/2026-08 HTTP/1.1" 200 OK

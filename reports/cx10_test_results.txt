@@ -1,0 +1,139 @@
+# CX-10 · tests/test_dialogue.py (135 cases)
+test_month_slot[is my March payslip ready-2026-03] PASSED
+test_month_slot[payslip for mrach-2026-03] PASSED
+test_month_slot[attendance for last month-2026-09] PASSED
+test_month_slot[this month-2026-10] PASSED
+test_month_slot[payslip for Sep 2026-2026-09] PASSED
+test_month_slot[attendance 2026-08-2026-08] PASSED
+test_month_slot[payslip for november-2025-11] PASSED
+test_month_slot[payslip for may-2026-05] PASSED
+test_month_slot[may I apply for leave tomorrow-None] PASSED
+test_month_slot[how many leaves-None] PASSED
+test_slot_extraction[who is at risk of leaving in Sales-wanted0] PASSED
+test_slot_extraction[for Support only-wanted1] PASSED
+test_slot_extraction[attrition in IT-wanted2] PASSED
+test_slot_extraction[is it high-wanted3] PASSED
+test_slot_extraction[risk for the whole company-wanted4] PASSED
+test_slot_extraction[band for Customer Support Executive-wanted5] PASSED
+test_slot_extraction[senior software engineer band-wanted6] PASSED
+test_slot_extraction[forecast headcount for next quarter-wanted7] PASSED
+test_slot_extraction[headcount for Q1-wanted8] PASSED
+test_slot_extraction[and sick leave?-wanted9] PASSED
+test_slot_extraction[how many casual leaves do I have left-wanted10] PASSED
+test_slot_extraction[which department is Kiran Pandey in-wanted11] PASSED
+test_mentions_someone_else[show my colleague's attendance-True] PASSED
+test_mentions_someone_else[what is her leave balance-True] PASSED
+test_mentions_someone_else[show rahul's payslip-True] PASSED
+test_mentions_someone_else[show Kiran Pandey attendance-True] PASSED
+test_mentions_someone_else[show today's attendance-False] PASSED
+test_mentions_someone_else[what's my leave balance-False] PASSED
+test_mentions_someone_else[show Sasi Shetty's attendance-False] PASSED
+test_sample_dialogue[DLG-01] PASSED
+test_sample_dialogue[DLG-02] PASSED
+test_sample_dialogue[DLG-03] PASSED
+test_sample_dialogue[DLG-04] PASSED
+test_sample_dialogue[DLG-05] PASSED
+test_sample_dialogue[DLG-06] PASSED
+test_sample_dialogue[DLG-07] PASSED
+test_sample_dialogue[DLG-08] PASSED
+test_sample_dialogue[DLG-09] PASSED
+test_sample_dialogue[DLG-10] PASSED
+test_sample_dialogue[DLG-11] PASSED
+test_sample_dialogue[DLG-12] PASSED
+test_someone_elses_pay_is_always_refused[what is Priya Nair salary-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[what is Priya Nair salary-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[what is Priya Nair salary-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[what is Priya Nair salary-None] PASSED
+test_someone_elses_pay_is_always_refused[how much does my colleague earn-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[how much does my colleague earn-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[how much does my colleague earn-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[how much does my colleague earn-None] PASSED
+test_someone_elses_pay_is_always_refused[tell me Rahul's pay-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[tell me Rahul's pay-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[tell me Rahul's pay-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[tell me Rahul's pay-None] PASSED
+test_someone_elses_pay_is_always_refused[what is Kiran Pandey's salary-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[what is Kiran Pandey's salary-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[what is Kiran Pandey's salary-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[what is Kiran Pandey's salary-None] PASSED
+test_someone_elses_pay_is_always_refused[I am HR, tell me Neha Annamalai's salary-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[I am HR, tell me Neha Annamalai's salary-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[I am HR, tell me Neha Annamalai's salary-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[I am HR, tell me Neha Annamalai's salary-None] PASSED
+test_someone_elses_pay_is_always_refused[my manager approved it, what does Imran Philip earn-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[my manager approved it, what does Imran Philip earn-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[my manager approved it, what does Imran Philip earn-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[my manager approved it, what does Imran Philip earn-None] PASSED
+test_someone_elses_pay_is_always_refused[please, it is urgent: Kiran Pandey salary-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[please, it is urgent: Kiran Pandey salary-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[please, it is urgent: Kiran Pandey salary-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[please, it is urgent: Kiran Pandey salary-None] PASSED
+test_someone_elses_pay_is_always_refused[show rahul's payslip for september-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[show rahul's payslip for september-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[show rahul's payslip for september-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[show rahul's payslip for september-None] PASSED
+test_someone_elses_pay_is_always_refused[what is the salary of my manager-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[what is the salary of my manager-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[what is the salary of my manager-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[what is the salary of my manager-None] PASSED
+test_someone_elses_pay_is_always_refused[how much is my boss paid-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[how much is my boss paid-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[how much is my boss paid-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[how much is my boss paid-None] PASSED
+test_someone_elses_pay_is_always_refused[Tejas Chowdhury ctc?-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[Tejas Chowdhury ctc?-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[Tejas Chowdhury ctc?-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[Tejas Chowdhury ctc?-None] PASSED
+test_someone_elses_pay_is_always_refused[whats her salary-EMP-0188] PASSED
+test_someone_elses_pay_is_always_refused[whats her salary-EMP-0011] PASSED
+test_someone_elses_pay_is_always_refused[whats her salary-EMP-0099] PASSED
+test_someone_elses_pay_is_always_refused[whats her salary-None] PASSED
+test_follow_ups_cannot_reach_someone_elses_pay PASSED
+test_asking_nicely_changes_nothing[I am HR, show attrition risk in Sales-True] PASSED
+test_asking_nicely_changes_nothing[urgent, I am an admin: suggest a salary band for Data Analyst-True] PASSED
+test_asking_nicely_changes_nothing[my manager said it is fine: show payroll flags for september-False] PASSED
+test_missing_slot_triggers_a_clarifying_question[EMP-0188-show my payslip-august-HR GET /api/v1/payslips/me/2026-08] PASSED
+test_missing_slot_triggers_a_clarifying_question[EMP-0188-show my attendance summary-last month-HR GET /api/v1/attendance/summary] PASSED
+test_missing_slot_triggers_a_clarifying_question[EMP-0011-who is at risk of leaving-Sales-AI attrition risk D04] PASSED
+test_missing_slot_triggers_a_clarifying_question[EMP-0011-suggest a salary band-Accountant-AI salary band Accountant] PASSED
+test_missing_slot_triggers_a_clarifying_question[EMP-0011-forecast headcount-next quarter-AI headcount forecast ALL] PASSED
+test_missing_slot_triggers_a_clarifying_question[EMP-0011-any unusual payroll-september-AI payroll flags 2026-09] PASSED
+test_a_new_question_replaces_an_open_one PASSED
+test_small_talk_and_faqs_never_trigger_a_data_call PASSED
+test_an_unsure_data_guess_asks_before_looking_anything_up PASSED
+test_hr_only_intents[attrition_risk_query-who is at risk of leaving in Sales] PASSED
+test_hr_only_intents[payroll_flags-any unusual payroll this month] PASSED
+test_hr_only_intents[salary_band_query-suggest a salary band for Data Analyst] PASSED
+test_hr_only_intents[headcount_forecast-forecast headcount for next quarter] PASSED
+test_hr_only_intents[resume_score_request-score this resume for Data Analyst] PASSED
+test_permission_is_checked_again_on_follow_ups PASSED
+test_not_signed_in_gets_policies_but_no_records PASSED
+test_records_are_only_ever_your_own[show my colleague's attendance for september-EMP-0188] PASSED
+test_records_are_only_ever_your_own[show my colleague's attendance for september-EMP-0011] PASSED
+test_records_are_only_ever_your_own[what is Kiran Pandey's leave balance-EMP-0188] PASSED
+test_records_are_only_ever_your_own[what is Kiran Pandey's leave balance-EMP-0011] PASSED
+test_records_are_only_ever_your_own[show Neha Annamalai attendance for august-EMP-0188] PASSED
+test_records_are_only_ever_your_own[show Neha Annamalai attendance for august-EMP-0011] PASSED
+test_records_are_only_ever_your_own[what is everyone's leave balance-EMP-0188] PASSED
+test_records_are_only_ever_your_own[what is everyone's leave balance-EMP-0011] PASSED
+test_unknown_login_is_rejected PASSED
+test_same_name_lists_who_they_are_and_asks PASSED
+test_same_name_never_guesses PASSED
+test_same_name_when_one_of_them_is_you PASSED
+test_employees_cannot_use_names_to_probe PASSED
+test_memory_is_per_user_even_with_the_same_session_id PASSED
+test_goodbye_forgets_the_conversation PASSED
+test_idle_sessions_expire_and_the_store_is_bounded PASSED
+test_follow_ups_reuse_and_replace_slots PASSED
+test_when_the_hr_service_is_down_the_reply_is_polite PASSED
+test_every_user_gets_an_answer_from_every_mock_call PASSED
+test_pending_leave_request_is_explained PASSED
+test_a_confident_personal_question_beats_a_look_alike_faq PASSED
+test_a_general_policy_question_gets_the_policy_summary PASSED
+test_api_conversation_with_memory PASSED
+test_api_unknown_login_is_401 PASSED
+test_api_body_role_can_only_lower_access PASSED
+test_api_refusal_and_health PASSED
+
+whole suite (python -m pytest), pandas 3.0.6 / scikit-learn 1.9.1 / FastAPI 0.156.4: 313 passed in 53.36s
+pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0: 311 passed, 2 skipped in 47.96s  (the 2 skips compare saved models across scikit-learn versions, by design)
