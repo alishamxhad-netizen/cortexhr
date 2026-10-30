@@ -149,12 +149,14 @@ class BatchOut(BaseModel):
 
 
 class ChatIn(BaseModel):
-    """One chat message. session_id is kept for CX-10 (memory across turns)."""
+    """One chat message. WHO is asking comes from the X-Demo-User header (the login), never from this body."""
     model_config = ConfigDict(extra="forbid")
 
-    message: str = Field(min_length=1, max_length=500, examples=["how many sick leaves do I get"])
-    session_id: str = Field(pattern=ID, examples=["demo-001"])
-    user_role: Literal["EMPLOYEE", "HR", "ADMIN"] = "EMPLOYEE"
+    message: str = Field(min_length=1, max_length=500, examples=["how many casual leaves do I have left"])
+    session_id: str = Field(pattern=ID, examples=["demo-001"],
+                            description="Keep the same id for a whole conversation: the bot remembers slots per session")
+    user_role: Literal["EMPLOYEE", "HR", "ADMIN"] | None = Field(
+        None, description="Optional. Can only LOWER your access (an HR user may ask as EMPLOYEE), never raise it")
 
     @field_validator("message")
     @classmethod
@@ -173,9 +175,16 @@ class ChatOut(BaseModel):
     """The skeleton's fields (intent, reply, slots) plus what makes the answer traceable."""
     intent: str = Field(description='The understood intent, or "fallback" when the bot is not sure')
     reply: str
-    slots: dict = Field(default_factory=dict, description="Filled in CX-10 (month, employee name ...)")
-    confidence: float = Field(ge=0, le=1, description="The model's probability for the intent")
-    source: str = Field(description='Where the reply came from: "faq:FAQ-02", "policy_summary", "template", '
-                                    '"needs_lookup", "not_allowed", "refused" or "fallback"')
+    slots: dict = Field(default_factory=dict, description="The details used: month, leave type, department, job title, "
+                                                          "period, employee (remembered across the session)")
+    confidence: float = Field(ge=0, le=1, description="The model's probability for the intent on this message alone")
+    source: str = Field(description='Where the reply came from: "hr_service", "ai_service", "directory", "faq:FAQ-02", '
+                                    '"policy_summary", "template", "clarify" (the bot asks a question), "refused", '
+                                    '"not_allowed", "login_required", "own_records_only", "not_found", '
+                                    '"service_error", "not_available_yet" or "fallback"')
     fallback: bool
+    turn_type: str = Field(description='"new", "follow-up" (uses the last topic), "answer" (to the bot\'s question) '
+                                       'or "shortcut" (hi / thanks / bye)')
+    role: str = Field(description="The role used for permissions: from the login, or ANONYMOUS without one")
+    data_calls: list[str] = Field(description="Every data call made for this reply (empty for small talk and FAQs)")
     model_version: str

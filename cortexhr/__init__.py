@@ -13,6 +13,9 @@ payroll   payroll outlier detector: payslip re-calculation, ratios, rules + Isol
 reasons   reason codes, plain sentences, money at risk and the official output format (CX-07)
 scoring   build, save and load the detector bundles in models/, score new rows for the API (CX-08)
 chat      HR chatbot: text cleaning, TF-IDF intent model, safe replies from hr_faq, save / load (CX-09)
+slots     month, leave type, department, job title, period and employee slots; the employee directory (CX-10)
+hr_services  the login (demo users), the mock HR service client (X-Demo-User) and CortexHR's AI answers (CX-10)
+dialogue  conversations: sessions, follow-ups, clarifying questions, permissions, safe refusals (CX-10)
 """
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"

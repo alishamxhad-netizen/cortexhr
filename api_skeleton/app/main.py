@@ -1,13 +1,17 @@
 """CortexHR API. Every endpoint is a promise: the 501s are filled in task by task.
 
 CX-08: the anomaly service.  CX-09: POST /v1/chat (intent + reply, safe fallback).
+CX-10: /v1/chat remembers each conversation (session_id), fills slots, looks up the signed-in user's records in the
+mock HR service (header X-Demo-User) and enforces who may ask what.
 * POST /v1/anomaly/attendance        one employee-month  -> one row in the official format
 * POST /v1/anomaly/payroll           one payslip         -> one row in the official format
 * POST /v1/anomaly/{kind}/batch      up to 1,000 rows    -> flags ranked by money at risk
+* POST /v1/chat                      one chat turn (header X-Demo-User = the signed-in employee id)
 * GET  /v1/health                    which models are loaded, when, and how many times
 
 Models are read from models/ ONCE, when the app starts (lifespan), never per request.
 Run from the repo folder:   python -m uvicorn api_skeleton.app.main:app --port 8000      then open /docs
+The chat needs the mock HR service too:   cd mock_services   then   python -m uvicorn mock_server:app --port 9000
 """
 from __future__ import annotations
 
@@ -17,19 +21,19 @@ from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # the repo folder, so `cortexhr` imports
 
-from cortexhr import chat, scoring  # noqa: E402
+from cortexhr import chat, dialogue, hr_services, scoring  # noqa: E402
 
 from .schemas import (MAX_BATCH_ROWS, AnomalyOut, AttendanceBatchIn, AttendanceIn, BatchOut,  # noqa: E402
                       ChatIn, ChatOut, PayrollBatchIn, PayrollIn)
 
-API_VERSION = "0.9.0"
+API_VERSION = "0.10.0"
 MAX_BODY_BYTES = 2_000_000          # 2 MB: a full 1,000-row batch is about 0.6 MB
 
 
@@ -37,8 +41,12 @@ MAX_BODY_BYTES = 2_000_000          # 2 MB: a full 1,000-row batch is about 0.6 
 async def lifespan(app: FastAPI):
     app.state.bundles = scoring.load_bundles()       # the only place models are read from disk
     app.state.chatbot = chat.load_chatbot()          # CX-09: the intent model, also loaded once
+    # CX-10: conversations. HR records come from the mock HR service (CORTEXHR_HR_URL, default port 9000).
+    app.state.dialogue = dialogue.DialogueManager(app.state.chatbot, hr=hr_services.HRClient(),
+                                                  ai=hr_services.AIServices(app.state.bundles))
     yield
-    app.state.bundles = app.state.chatbot = None
+    app.state.dialogue.hr.http.close()
+    app.state.bundles = app.state.chatbot = app.state.dialogue = None
 
 
 app = FastAPI(title="CortexHR API", version=API_VERSION, lifespan=lifespan,
@@ -132,7 +140,9 @@ def health():
                  "confidence_threshold": app.state.chatbot.threshold,
                  "trained_on": app.state.chatbot.bundle["trained_on"], "loaded_at": app.state.chatbot.bundle["loaded_at"],
                  "same_library_versions": app.state.chatbot.bundle["same_library_versions"],
-                 "rebuilt_on_load": app.state.chatbot.bundle["rebuilt_on_load"]},
+                 "rebuilt_on_load": app.state.chatbot.bundle["rebuilt_on_load"],
+                 "hr_service": app.state.dialogue.hr.base_url, "open_sessions": len(app.state.dialogue.store.sessions),
+                 "today": app.state.dialogue.today().isoformat()},
         "limits": {"batch_rows": MAX_BATCH_ROWS, "request_bytes": MAX_BODY_BYTES},
     }
 
@@ -173,7 +183,12 @@ def attrition(employee_id: str):
 
 
 @app.post("/v1/chat", response_model=ChatOut, tags=["chat"])
-def chat_message(msg: ChatIn):
-    """Understand one HR question and reply: an FAQ answer, a polite refusal, or "not sure" + HR contact.
-    CX-10 adds slots, memory across turns and look-ups in the mock HR service."""
-    return app.state.chatbot.reply(msg.message, msg.user_role)
+def chat_message(msg: ChatIn, x_demo_user: str | None = Header(None, description="The signed-in employee id, "
+                                                                                  "e.g. EMP-0188 (see demo_users.csv)")):
+    """One turn of a conversation. Keep the same session_id for follow-ups ("and sick leave?").
+    Without X-Demo-User you are not signed in: policies and small talk only."""
+    try:
+        return app.state.dialogue.handle(msg.message, msg.session_id, x_demo_user, msg.user_role)
+    except dialogue.UnknownUser:
+        raise HTTPException(401, {"error": "unknown_user",
+                                  "message": "X-Demo-User must be an employee id from mock_services/mock_data/demo_users.csv."})

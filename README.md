@@ -10,7 +10,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | What | Link | Status |
 |---|---|---|
 | Anomaly API (`/v1/anomaly/...`) | runs locally, see [Run the anomaly API](#run-the-anomaly-api-cx-08) | local (CX-08); public URL in CX-17 |
-| HR chatbot (`/v1/chat`) | runs locally, see [Talk to the HR chatbot](#talk-to-the-hr-chatbot-cx-09) | local (CX-09); public URL in CX-17 |
+| HR chatbot (`/v1/chat`) | runs locally with the mock HR service, see [Talk to the HR chatbot](#talk-to-the-hr-chatbot-cx-09-cx-10) | local (CX-09, CX-10); public URL in CX-17 |
 | Unified API (`/v1`) | *added in CX-17* | not yet live |
 | Insights console | *added in CX-19* | not yet live |
 
@@ -27,7 +27,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | | **CX-07** | Reason codes & money at risk | ✅ Done | [report](reports/CX-07_reason_codes_report.md) · [top 20 flags](reports/cx07_top20.md) · [notebook](notebooks/07_reason_codes.ipynb) |
 | | **CX-08** | Anomaly API (FastAPI) | ✅ Done | [report](reports/CX-08_anomaly_api_report.md) · [curl session](reports/cx08_curl_session.txt) · [`main.py`](api_skeleton/app/main.py) |
 | | **CX-09** | HR chatbot: intents, FAQ answers, safe fallback | ✅ Done | [report](reports/CX-09_hr_chatbot_report.md) · [metrics](reports/cx09_metrics.md) · [conversations](reports/cx09_example_conversations.md) · [notebook](notebooks/09_hr_chatbot.ipynb) |
-| | CX-10 | Dialogue: slots, memory, HR look-ups | ⏳ | |
+| | **CX-10** | Chatbot dialogue: slots, memory, permissions | ✅ Done | [report](reports/CX-10_dialogue_report.md) · [2 multi-turn chats](reports/cx10_multi_turn_chats.md) · [refusal test](reports/cx10_refusal_test.md) · [notebook](notebooks/10_dialogue.ipynb) |
 | 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
 | 4 · Go-live | CX-16 … CX-20 | Forecasting, unified API, monitoring, console, model cards | ⏳ | |
 
@@ -121,7 +121,25 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 * **FAQ answers** come word for word from `hr_faq`. `salary_of_other` is always refused, and HR-only intents are refused for employees.
 * **Grouped CV matters:** the 858 messages are 396 phrases plus fillers. Ordinary CV says 0.994 because it tests on near-copies.
 * **Most confused: chitchat vs help.** The labels contradict each other ("what can you do" = chitchat, "what can i ask you" = help).
-* `POST /v1/chat` returns intent, reply, confidence and source. **178 tests pass.**
+* `POST /v1/chat` returns intent, reply, confidence and source.
+
+### CX-10 headline results
+| Checklist | Result |
+|---|---|
+| 12 sample dialogues behave correctly | **28 of 28 turns** right; **6 of 6 follow-ups** use the remembered topic and slots |
+| Someone else's salary is always refused | **48 of 48** (12 phrasings × employee / HR / admin / not signed in), **0 data calls** |
+| Missing slots trigger a clarifying question | **6 of 6** (month, department, job title, period) |
+| Chit-chat never triggers a data call | **0 calls** over 540 small-talk and FAQ messages, each asked after a data question |
+
+* **Slots and memory:** months (*"last month"*, *"mrach"*), leave types, departments, job titles, periods and names are remembered per conversation. *"and sick leave?"*, *"why is it high"* and *"show details"* are follow-ups.
+* **Real answers:** the signed-in user's records come from the mock HR service (`X-Demo-User`); payroll flags and unusual attendance from the CX-08 detectors.
+* **Permissions:** the role comes from the login, never from the message; a role in the request can only lower access. Records are always your own; HR gets aggregate views only.
+* **Two people with the same name** (6 pairs in the data): HR is asked *"which one?"* with id, department and city; employees learn nothing.
+* **Fixed on the way:**
+  * the mock service crashed for 34 users (empty cells);
+  * two CX-09 answers were wrong (CX-09 test numbers unchanged);
+  * CX-09 trusted the role in the request body.
+* **313 tests pass.**
 
 ## Tech stack
 Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
@@ -140,7 +158,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements.txt`
-5. Run the tests: `python -m pytest` (or `pytest`), which should print **178 passed** (about 40 seconds). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
+5. Run the tests: `python -m pytest` (or `pytest`), which should print **313 passed** (about 1 minute). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
@@ -150,6 +168,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    * `notebooks/06_payroll_anomalies.ipynb` (CX-06, about 15 seconds; its measuring step needs the vault folder)
    * `notebooks/07_reason_codes.ipynb` (CX-07, about 15 seconds; its two answer-key checks need the vault folder)
    * `notebooks/09_hr_chatbot.ipynb` (CX-09, about 30 seconds; no vault needed)
+   * `notebooks/10_dialogue.ipynb` (CX-10, about 30 seconds; runs the mock HR service in-process, no server needed)
 7. Use the pipeline in your own code:
    ```python
    from cortexhr.features import build_pipeline, load_training_data
@@ -193,31 +212,52 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
 | `POST /v1/anomaly/payroll` | one payslip | one row, official format (money at risk if flagged) |
 | `POST /v1/anomaly/{attendance,payroll}/batch` | `{"rows": [...]}`, 1-1,000 rows, ids unique | flags ranked by money at risk (`?include_unflagged=true` for all rows) |
 
-## Talk to the HR chatbot (CX-09)
-1. **Start the service** exactly as above: `python -m uvicorn api_skeleton.app.main:app --port 8000`. The chat model in `models/chat_intent_v1.joblib` loads with the detectors. (Rebuild it with `python -m cortexhr.chat` if it is missing or the data changed, about 2 seconds.)
-2. **Try it in the browser:** http://127.0.0.1:8000/docs → `POST /v1/chat` → *Try it out*.
-3. **Or call it with curl** from a second terminal in the repo folder (on Windows PowerShell write `curl.exe`):
+## Talk to the HR chatbot (CX-09, CX-10)
+The chatbot needs **two servers**: the mock HR system (it holds the employees' records) and the CortexHR API.
+
+1. **Terminal 1, the mock HR system** (leave it open):
    ```
-   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_faq.json"
-   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_typo.json"
-   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_salary_of_other.json"
-   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_hr_only_as_employee.json"
-   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_not_sure.json"
-   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" --data "@api_skeleton/examples/chat_bad_input.json"
+   cd mock_services
+   python -m uvicorn mock_server:app --port 9000
+   ```
+2. **Terminal 2, the CortexHR API** (leave it open). The mock data ends in September 2026, so pin "today" for the demo; then "last month" means September 2026:
+   ```
+   $env:CORTEXHR_TODAY = "2026-10-30"          # PowerShell   (macOS / Linux: export CORTEXHR_TODAY=2026-10-30)
+   python -m uvicorn api_skeleton.app.main:app --port 8000
+   ```
+   (Rebuild the chat model with `python -m cortexhr.chat` if `models/chat_intent_v1.joblib` is missing, about 2 seconds.)
+3. **Terminal 3, talk to it.** The signed-in user is the `X-Demo-User` header (an employee id from `mock_services/mock_data/demo_users.csv`). Keep the same `session_id` for a conversation; the example files already do. EMP-0188 is an employee, EMP-0011 an HR user:
+   ```
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_leave.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_follow_up.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_payslip_no_month.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_answer_month.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_colleague_salary.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0188" --data "@api_skeleton/examples/chat10_claims_admin.json"
+
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_hr_risk.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_hr_follow_up.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_hr_why.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_same_name.json"
+   curl.exe -s -X POST http://127.0.0.1:8000/v1/chat -H "Content-Type: application/json" -H "X-Demo-User: EMP-0011" --data "@api_skeleton/examples/chat10_pick_one.json"
    ```
    **What comes back:**
-   * the FAQ question gets the exact `hr_faq` answer (`"source": "faq:FAQ-02"`);
-   * *"leave baalnce"* is understood as `leave_balance`;
-   * a colleague's salary is refused, even for HR;
-   * attrition risk is refused for an employee;
-   * *"can u sort out the money thing"* gets the polite fallback with the HR email;
-   * the bad input gets **422** listing its 3 problems.
+   * **Employee:** 10 casual leave days → *"and sick leave?"* 12 sick leave days (follow-up) → *"show my payslip"* asks *"Which month?"* → *"august"* gives the August payslip. A colleague's salary is refused. Payroll flags are refused even with `"user_role": "ADMIN"` in the body.
+   * **HR:** Sales 4 of 45 high-risk → Engineering 12 of 166 → *"why is it high"* gives the drivers (and that 7% is below the company's 10%). *"Kiran Pandey"* is two people, so the bot asks which one, and *"the one in Pune"* answers.
 
-   All responses are in [reports/cx09_curl_session.txt](reports/cx09_curl_session.txt). To ask your own question, copy one of the files, change `"message"` and send it the same way.
+   Every response is in [reports/cx10_curl_session.txt](reports/cx10_curl_session.txt). Terminal 1 shows each call that reached the HR system: refused questions never do.
+
+   To ask your own question in PowerShell:
+   ```
+   Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/v1/chat -ContentType "application/json" -Headers @{"X-Demo-User"="EMP-0188"} -Body '{"message": "show my attendance for last month", "session_id": "me-1"}'
+   ```
+4. **Stop both servers** with **Ctrl+C** in terminals 1 and 2.
+
+The CX-09 examples (`chat_faq.json` … `chat_bad_input.json`) still work. Without `X-Demo-User` you are not signed in: policies and small talk only.
 
 | Endpoint | Body | Returns |
 |---|---|---|
-| `POST /v1/chat` | `{"message": "...", "session_id": "demo-001", "user_role": "EMPLOYEE"}` (role `EMPLOYEE`, `HR` or `ADMIN`) | `intent`, `reply`, `slots`, `confidence`, `source` (`faq:FAQ-xx`, `template`, `needs_lookup`, `not_allowed`, `refused`, `fallback` …), `fallback`, `model_version` |
+| `POST /v1/chat` (header `X-Demo-User`) | `{"message": "...", "session_id": "demo-001"}`, optional `"user_role"` (can only lower access) | `intent`, `reply`, `slots`, `confidence`, `source` (`hr_service`, `ai_service`, `directory`, `faq:FAQ-xx`, `clarify`, `refused`, `not_allowed`, `login_required`, `own_records_only`, `fallback` …), `fallback`, `turn_type` (`new`, `follow-up`, `answer`, `shortcut`), `role`, `data_calls`, `model_version`; unknown user → 401 |
 
 ## Repository layout
 ```
@@ -234,7 +274,10 @@ cortexhr/
 │   ├── payroll.py            #   CX-06 payroll detector: payslip re-calculation, ratios, rules + IsolationForest
 │   ├── reasons.py            #   CX-07 reason sentences, money at risk, ranking, official output format
 │   ├── scoring.py            #   CX-08 build / save / load model bundles, score new rows
-│   └── chat.py               #   CX-09 text cleaning, intent model, safe replies, save / load
+│   ├── chat.py               #   CX-09 text cleaning, intent model, safe replies, save / load
+│   ├── slots.py              #   CX-10 month, leave type, department, job title, period, employee (directory)
+│   ├── hr_services.py        #   CX-10 login (demo users), mock HR client (X-Demo-User), CortexHR AI answers
+│   └── dialogue.py           #   CX-10 sessions, follow-ups, clarifying questions, permissions, refusals
 ├── models/                   # saved detectors (CX-08), chat_intent_v1.joblib (CX-09), reason_codes_v1.json, models_info.json
 ├── notebooks/
 │   ├── 01_data_audit.ipynb       # CX-01 (done)
@@ -244,11 +287,12 @@ cortexhr/
 │   ├── 05_attendance_anomalies.ipynb  # CX-05 (done)
 │   ├── 06_payroll_anomalies.ipynb     # CX-06 (done)
 │   ├── 07_reason_codes.ipynb          # CX-07 (done)
-│   └── 09_hr_chatbot.ipynb            # CX-09 (done)
+│   ├── 09_hr_chatbot.ipynb            # CX-09 (done)
+│   └── 10_dialogue.ipynb              # CX-10 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
 ├── tests/                    # pytest suite
 ├── api_skeleton/             # FastAPI service: app/main.py (endpoints), app/schemas.py (validation), examples/ (curl bodies)
-├── mock_services/            # mock HR back-end for the chatbot (CX-10)
+├── mock_services/            # mock HR system for the chatbot: mock_server.py (port 9000) + mock_data/
 ├── cortexhr_helpers.py       # kit helpers: binary_report, risk_bands, catch_rate, psi …
 ├── docs/                     # setup & Git workflow, PR descriptions, kit templates
 ├── DAILY_LOG.md · CHANGELOG.md · requirements.txt
@@ -270,7 +314,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 178 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs).
+* `pytest`: 313 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs) and the dialogue (slot rules, all 12 sample dialogues checked against the mock data, someone else's pay refused 48 ways with 0 data calls, clarifying questions, 540 small-talk / FAQ messages with 0 data calls, permissions from the login only, same-name disambiguation, per-user memory, a polite reply when the HR service is down, every mock call answering for every user).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -291,4 +335,5 @@ flowchart LR
 * Money at risk for overtime is an "at least" figure: it counts only pay beyond what the 50-hour policy allows, while the answer key shows the hours themselves were inflated.
 * The API has no memory of new payslips: a second payment is caught if the first is in the saved history or in the same batch call. Saved models are tied to library versions; rebuild with `python -m cortexhr.scoring` after upgrading.
 * The chatbot's training data has about 12 real phrasings per intent, so new wordings often get "not sure" (32% of test messages). The test set influenced one choice (the typo fixer was narrowed after reading test errors), so 0.788 is slightly optimistic. A chat model pickled by another scikit-learn version is retrained from the training messages at start-up (about 2 seconds; `/v1/health` shows `rebuilt_on_load`).
-* Next: **CX-10**, dialogue: slots (month, name), memory across turns with `session_id`, and real answers from the mock HR service.
+* The chat's memory lives in the API process: it is lost on restart and not shared between servers (a real deployment would use a shared store such as Redis). Attrition and forecast answers come from the kit's sample outputs, and salary bands from the 2026 table, until CX-13 / CX-15 / CX-16; each reply says so.
+* Next: **CX-11**, the resume screener (Phase 3).

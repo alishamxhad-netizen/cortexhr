@@ -8,11 +8,13 @@ Pipeline (one scikit-learn Pipeline, saved in models/chat_intent_v1.joblib):
 Reply rules (HRChatbot.reply), in this order:
   "hi", "thanks", "bye" ...            -> small-talk shortcut (the training data never says "hi")
   salary_of_other                      -> always refused
-  message almost repeats an FAQ question -> that FAQ's answer (also reaches the 8 FAQs with no intent)
+  a general policy question (no specific words) -> the policy summary (CX-10 fix)
+  message almost repeats an FAQ question -> that FAQ's answer (also reaches the 8 FAQs with no intent),
+                                         unless the model is sure it is a personal question (CX-10 fix)
   confidence < CONFIDENCE_THRESHOLD    -> polite "not sure" + HR contact (never guess)
-  intent not allowed for the role      -> polite refusal (e.g. attrition risk is HR / Admin only)
+  not signed in / role not allowed     -> "please sign in" / polite refusal (e.g. attrition risk is HR / Admin only)
   FAQ intent                           -> the best-matching hr_faq answer for that intent
-  personal-data intent                 -> says what it understood; the records lookup comes in CX-10
+  personal-data intent                 -> says what it understood (the look-up itself: cortexhr/dialogue.py, CX-10)
   greet / thanks / help / ...          -> the chatbot_responses template
 """
 from __future__ import annotations
@@ -50,6 +52,7 @@ DIRECT_FAQ_MATCH = 0.70         # a message this close to ANY FAQ question gets 
 HR_CONTACT = "hr@znova-demo.example"
 PAYROLL_CONTACT = "payroll@znova-demo.example"
 ROLES = ("EMPLOYEE", "HR", "ADMIN")
+ANONYMOUS = "ANONYMOUS"       # no login: FAQ and small talk only (CX-10)
 
 # Unmistakable small talk, matched on the WHOLE cleaned message before the model runs ("rules first").
 # Needed because the training data never contains "hi", and "hey" appears 112 times as a filler in front of
@@ -61,6 +64,19 @@ SHORTCUTS = {
     **{w: "thanks" for w in ("thanks", "thank you", "many thanks", "thanks a lot")},
     **{w: "help" for w in ("help", "menu")},
 }
+
+# A question with no specific words ("what is the leave policy") gets the intent's policy summary, not the
+# closest FAQ: the closest FAQ to "what is the leave policy" is "What is the MATERNITY leave policy?" (CX-10 fix).
+STOP_WORDS = set("a an the is are am was were be do does did i me my we our you your what whats which how who when "
+                 "where can could will would should please tell about on of for in to and or any there this that it "
+                 "its give show know want need".split())
+GENERIC_WORDS = {"policy", "policies", "rule", "rules", "leave", "leaves", "info", "information", "details", "company",
+                 "hr", "general", "overview"}
+
+
+def is_generic(cleaned: str) -> bool:
+    return not [w for w in cleaned.split() if w not in STOP_WORDS and w not in GENERIC_WORDS]
+
 
 FALLBACK_REPLY = (f"Sorry, I am not sure I understood that. Could you say it another way? For anything urgent, "
                   f"write to HR at {HR_CONTACT} (payroll questions: {PAYROLL_CONTACT}).")
@@ -225,12 +241,37 @@ class HRChatbot:
         score, faq_id = max((sims[self.faq_ids.index(i)], i) for i in ids)
         return faq_id, float(score)
 
-    # -- answering
-    def reply(self, message: str, user_role: str = "EMPLOYEE") -> dict:
-        role = str(user_role).upper()
+    def understand(self, message: str) -> dict:
+        """classify() plus the small-talk shortcuts: what the message is about, before any rule is applied."""
         guess = self.classify(message)
         if guess["cleaned"] in SHORTCUTS:                    # rules first: "hi", "thanks", "bye" ...
             guess |= {"intent": SHORTCUTS[guess["cleaned"]], "confidence": 1.0}
+        return guess
+
+    # -- permissions (chatbot_responses: requires_login, allowed_roles)
+    def needs_login(self, intent: str) -> bool:
+        return str(self.responses.get(intent, {}).get("requires_login")) == "Y"
+
+    def refuse_access(self, intent: str, role: str) -> dict | None:
+        """None if `role` may use `intent`, otherwise the polite refusal (reply + source)."""
+        if role == ANONYMOUS and self.needs_login(intent):
+            return {"reply": f"Please sign in first: I can only look up {TOPIC.get(intent, 'HR records')} for a "
+                             f"signed-in employee.", "source": "login_required"}
+        allowed = str(self.responses[intent].get("allowed_roles") or "ALL")
+        if allowed != "ALL" and role not in [r.strip() for r in allowed.split(",")]:
+            who = " and ".join(r.title() if r != "HR" else "HR" for r in allowed.split(","))
+            return {"reply": f"Sorry, only {who} users can see {TOPIC.get(intent, 'this')}. "
+                             f"If you need it, please ask your HR partner at {HR_CONTACT}.", "source": "not_allowed"}
+        return None
+
+    # -- answering
+    def reply(self, message: str, user_role: str = "EMPLOYEE") -> dict:
+        """One message, no memory and no look-ups (CX-09). The CX-10 dialogue manager (cortexhr/dialogue.py)
+        uses understand() and respond() and adds slots, memory and the HR service."""
+        return self.respond(self.understand(message), user_role)
+
+    def respond(self, guess: dict, user_role: str = "EMPLOYEE") -> dict:
+        role = str(user_role).upper()
         intent, confidence = guess["intent"], guess["confidence"]
         out = {"intent": intent, "confidence": round(confidence, 3), "slots": {}, "fallback": False,
                "model_version": self.version}
@@ -238,20 +279,25 @@ class HRChatbot:
             return out | {"intent": "fallback", "reply": FALLBACK_REPLY, "source": "fallback", "fallback": True}
         if intent == "salary_of_other" and confidence >= self.threshold:          # privacy first, always
             return out | {"reply": self.responses[intent]["response_template"], "source": "refused"}
+        template = self.responses[intent]["response_template"]
+        if (intent in FAQ_FOR_INTENT and confidence >= self.threshold and is_generic(guess["cleaned"])
+                and "{" not in template):
+            return out | {"reply": template, "source": "policy_summary"}
         faq_id, score = self.best_faq(guess["cleaned"])
-        if score >= DIRECT_FAQ_MATCH:                                            # almost repeats an FAQ question
+        confident_lookup = self.needs_login(intent) and confidence >= self.threshold
+        if score >= DIRECT_FAQ_MATCH and not confident_lookup:                  # almost repeats an FAQ question
+            # (not when the model is sure it is a personal question: "how many casual leaves do I have LEFT"
+            #  is the leave balance, not the leave-policy FAQ "how many casual leaves do I get")
             faq_intent = next((i for i, ids in FAQ_FOR_INTENT.items() if faq_id in ids), "hr_faq")
             return out | {"intent": faq_intent, "confidence": round(score, 3), "reply": self.faq[faq_id]["answer"],
                           "source": f"faq:{faq_id}"}
         if confidence < self.threshold:
             return out | {"intent": "fallback", "reply": FALLBACK_REPLY, "source": "fallback", "fallback": True,
                           "best_guess": intent}
+        refusal = self.refuse_access(intent, role)
+        if refusal:
+            return out | refusal
         response = self.responses[intent]
-        allowed = str(response.get("allowed_roles") or "ALL")
-        if allowed != "ALL" and role not in [r.strip() for r in allowed.split(",")]:
-            who = " and ".join(r.title() if r != "HR" else "HR" for r in allowed.split(","))
-            return out | {"reply": f"Sorry, only {who} users can see {TOPIC.get(intent, 'this')}. "
-                                   f"If you need it, please ask your HR partner at {HR_CONTACT}.", "source": "not_allowed"}
         if intent in FAQ_FOR_INTENT:
             faq_id, score = self.best_faq(guess["cleaned"], intent)
             if faq_id and (score >= MIN_FAQ_MATCH or "{" in response["response_template"]):
