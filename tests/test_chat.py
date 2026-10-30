@@ -143,9 +143,14 @@ def test_bad_chat_input_returns_a_clear_422(client, body, field):
     assert r.status_code == 422 and field in [p["field"] for p in r.json()["problems"]]
 
 
-def test_roles_can_be_sent_in_any_case(client):
-    body = {"message": "show high risk employees in Operations", "session_id": "t", "user_role": "hr"}
-    assert client.post("/v1/chat", json=body).json()["source"] == "needs_lookup"
+def test_role_in_the_body_can_only_lower_access(client):
+    # CX-10: the role comes from the login (X-Demo-User). CX-09 trusted user_role from the body, so anyone could
+    # send "hr"; now the body can only LOWER access (in any case: "employee" works).
+    body = {"message": "show high risk employees in Operations", "session_id": "t", "user_role": "employee"}
+    r = client.post("/v1/chat", json=body, headers={"X-Demo-User": "EMP-0011"}).json()       # an HR user
+    assert r["role"] == "EMPLOYEE" and r["source"] == "not_allowed"
+    r = client.post("/v1/chat", json=body | {"user_role": "hr"}).json()                      # not signed in
+    assert r["role"] == chat.ANONYMOUS and r["source"] == "login_required"
 
 
 def test_chat_model_loads_once(client):
