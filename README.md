@@ -28,7 +28,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | | **CX-08** | Anomaly API (FastAPI) | ✅ Done | [report](reports/CX-08_anomaly_api_report.md) · [curl session](reports/cx08_curl_session.txt) · [`main.py`](api_skeleton/app/main.py) |
 | | **CX-09** | HR chatbot: intents, FAQ answers, safe fallback | ✅ Done | [report](reports/CX-09_hr_chatbot_report.md) · [metrics](reports/cx09_metrics.md) · [conversations](reports/cx09_example_conversations.md) · [notebook](notebooks/09_hr_chatbot.ipynb) |
 | | **CX-10** | Chatbot dialogue: slots, memory, permissions | ✅ Done | [report](reports/CX-10_dialogue_report.md) · [2 multi-turn chats](reports/cx10_multi_turn_chats.md) · [refusal test](reports/cx10_refusal_test.md) · [notebook](notebooks/10_dialogue.ipynb) |
-| 3 · Advanced depth | CX-11 … CX-15 | Resume screener, fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
+| 3 · Advanced depth | **CX-11** | Resume ranking against job descriptions | ✅ Done | [report](reports/CX-11_resume_ranking_report.md) · [ranking quality](reports/cx11_ranking_quality.md) · [misranks](reports/cx11_misranks.md) · [notebook](notebooks/11_resume_ranking.ipynb) |
+| | CX-12 … CX-15 | Fairness audit, model v2, SHAP reports, pay bands | ⏳ | |
 | 4 · Go-live | CX-16 … CX-20 | Forecasting, unified API, monitoring, console, model cards | ⏳ | |
 
 ### CX-01 headline results
@@ -141,6 +142,20 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
   * CX-09 trusted the role in the request body.
 * **313 tests pass.**
 
+### CX-11 headline results
+| Checklist | Result |
+|---|---|
+| Ranking quality vs the human labels | **47 of 48** possible top-5 hits, **NDCG@5 0.958**, Spearman 0.767 (years of experience alone: 14 hits; random: 4) |
+| 5 misranks explained | 16 of 555 labels on the wrong side of the shortlist line; 5 explained with a cause and a fix ([misranking table](reports/cx11_misranks.md)) |
+| No name, gender, age or college tier in the score | masked out of the text first: **0 leaks** in 185 resumes; the **25 twin pairs score identically** for all 10 jobs |
+| Explainable to a recruiter | *"82/100: 5 of 5 must-have skills = 50 points; 3 nice-to-have = 12; wording match = 20. Not scored: 4.8 years, meets the 3-year minimum."* |
+
+* **The score:** 50 points for the job's must-have skills, 20 for nice-to-haves, 30 for the TF-IDF wording match of the masked resume. The weights were fixed before looking at the labels.
+* **Years of experience are shown, not scored:** alone they rank badly, they stand in for age, and they penalise career breaks.
+* **Biggest weakness:** resumes with no skills section are under-ranked, because a text reader only sees skills that are named.
+* **Ranking endpoint idea:** `POST /v1/resumes/rank` in [docs/api_notes.md](docs/api_notes.md).
+* **327 tests pass.**
+
 ## Tech stack
 Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels · FastAPI · Gradio · pytest
 
@@ -158,7 +173,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements.txt`
-5. Run the tests: `python -m pytest` (or `pytest`), which should print **313 passed** (about 1 minute). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
+5. Run the tests: `python -m pytest` (or `pytest`), which should print **327 passed** (about 1.5 minutes). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
@@ -169,6 +184,7 @@ Python 3.13 · pandas · scikit-learn · XGBoost/LightGBM · SHAP · statsmodels
    * `notebooks/07_reason_codes.ipynb` (CX-07, about 15 seconds; its two answer-key checks need the vault folder)
    * `notebooks/09_hr_chatbot.ipynb` (CX-09, about 30 seconds; no vault needed)
    * `notebooks/10_dialogue.ipynb` (CX-10, about 30 seconds; runs the mock HR service in-process, no server needed)
+   * `notebooks/11_resume_ranking.ipynb` (CX-11, about 15 seconds; no vault needed)
 7. Use the pipeline in your own code:
    ```python
    from cortexhr.features import build_pipeline, load_training_data
@@ -277,7 +293,8 @@ cortexhr/
 │   ├── chat.py               #   CX-09 text cleaning, intent model, safe replies, save / load
 │   ├── slots.py              #   CX-10 month, leave type, department, job title, period, employee (directory)
 │   ├── hr_services.py        #   CX-10 login (demo users), mock HR client (X-Demo-User), CortexHR AI answers
-│   └── dialogue.py           #   CX-10 sessions, follow-ups, clarifying questions, permissions, refusals
+│   ├── dialogue.py           #   CX-10 sessions, follow-ups, clarifying questions, permissions, refusals
+│   └── resumes.py            #   CX-11 masking, skill / years extraction, resume ranking, explanation
 ├── models/                   # saved detectors (CX-08), chat_intent_v1.joblib (CX-09), reason_codes_v1.json, models_info.json
 ├── notebooks/
 │   ├── 01_data_audit.ipynb       # CX-01 (done)
@@ -288,13 +305,14 @@ cortexhr/
 │   ├── 06_payroll_anomalies.ipynb     # CX-06 (done)
 │   ├── 07_reason_codes.ipynb          # CX-07 (done)
 │   ├── 09_hr_chatbot.ipynb            # CX-09 (done)
-│   └── 10_dialogue.ipynb              # CX-10 (done)
+│   ├── 10_dialogue.ipynb              # CX-10 (done)
+│   └── 11_resume_ranking.ipynb        # CX-11 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
 ├── tests/                    # pytest suite
 ├── api_skeleton/             # FastAPI service: app/main.py (endpoints), app/schemas.py (validation), examples/ (curl bodies)
 ├── mock_services/            # mock HR system for the chatbot: mock_server.py (port 9000) + mock_data/
 ├── cortexhr_helpers.py       # kit helpers: binary_report, risk_bands, catch_rate, psi …
-├── docs/                     # setup & Git workflow, PR descriptions, kit templates
+├── docs/                     # setup & Git workflow, api_notes.md (endpoint ideas), PR descriptions, kit templates
 ├── DAILY_LOG.md · CHANGELOG.md · requirements.txt
 └── 04_Validation_Vault/      # answer keys: NOT committed (.gitignore), opened only after each task
 ```
@@ -314,7 +332,7 @@ flowchart LR
 ```
 
 ## How I verified it works
-* `pytest`: 313 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs) and the dialogue (slot rules, all 12 sample dialogues checked against the mock data, someone else's pay refused 48 ways with 0 data calls, clarifying questions, 540 small-talk / FAQ messages with 0 data calls, permissions from the login only, same-name disambiguation, per-user memory, a polite reply when the HR service is down, every mock call answering for every user).
+* `pytest`: 327 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs) and the dialogue (slot rules, all 12 sample dialogues checked against the mock data, someone else's pay refused 48 ways with 0 data calls, clarifying questions, 540 small-talk / FAQ messages with 0 data calls, permissions from the login only, same-name disambiguation, per-user memory, a polite reply when the HR service is down, every mock call answering for every user) and the resume screener (no name, city, employer or tier left after masking, twins scored identically for every job, protected details never change a score, skill and years extraction, the score adds up and years are never scored, a ranking-quality tripwire).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -336,4 +354,5 @@ flowchart LR
 * The API has no memory of new payslips: a second payment is caught if the first is in the saved history or in the same batch call. Saved models are tied to library versions; rebuild with `python -m cortexhr.scoring` after upgrading.
 * The chatbot's training data has about 12 real phrasings per intent, so new wordings often get "not sure" (32% of test messages). The test set influenced one choice (the typo fixer was narrowed after reading test errors), so 0.788 is slightly optimistic. A chat model pickled by another scikit-learn version is retrained from the training messages at start-up (about 2 seconds; `/v1/health` shows `rebuilt_on_load`).
 * The chat's memory lives in the API process: it is lost on restart and not shared between servers (a real deployment would use a shared store such as Redis). Attrition and forecast answers come from the kit's sample outputs, and salary bands from the 2026 table, until CX-13 / CX-15 / CX-16; each reply says so.
-* Next: **CX-11**, the resume screener (Phase 3).
+* The resume screener only sees skills a resume names: one that describes lead generation without the words *Lead Generation* is under-ranked (the worst misrank: human 5, ranked 19th). The human labels lean on years of experience (nobody with a year or less was shortlisted), so agreeing with them is not proof of fairness.
+* Next: **CX-12**, the fairness audit of the resume screener.
