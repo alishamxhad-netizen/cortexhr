@@ -1,6 +1,22 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.11.0] · CX-11 Resume Ranking Against Job Descriptions
+### Added
+- `cortexhr/resumes.py`:
+  - `mask_personal()`: removes the name and city (via the *"City | email"* line), email, employers and *"Tier N institution"* from the resume text before scoring; `normalise()`.
+  - `extract_skills()` / `find_skills()`: the 80 skills named in the job ads; whole words, singular or plural, longest first (a match uses up its words), `SAME_SKILL` (*MS Excel* = *Excel*) and `SPELLINGS`; `skill_vocabulary()`; `years_of_experience()`.
+  - `ResumeRanker`: `fit()` (TF-IDF, English stop words, on the masked resumes and the ads), `score()` (50 must-have + 20 nice-to-have + 30 wording; years shown with *meets the minimum*, not scored), `rank()`, `explain()`; `MODEL_VERSION` `resume-rank-1.0`, `WEIGHTS`, `NEVER_USED`.
+  - `evaluate()`, `summary()`, `ndcg_at_k()`, `score_all()`: top-5 hits, NDCG@5 and Spearman per job against `resume_job_labels`.
+- `docs/api_notes.md`: the `POST /v1/resumes/rank` idea (inputs, outputs, fields never accepted, errors and limits).
+- `notebooks/11_resume_ranking.ipynb`: 5 resumes and 3 job ads read, masking and extraction checks, the score, ranking quality vs 4 simpler methods, weight sensitivity, misranks, years of experience.
+- `tests/test_resumes.py`: 14 tests (327 in total).
+- `reports/CX-11_resume_ranking_report.md`, `cx11_ranking_quality.md` / `.csv`, `cx11_ranking_per_job.csv`, `cx11_misranks.md` / `.csv`, `cx11_misranks_all.csv`, `cx11_top5_per_job.md`, `cx11_test_results.txt`, `figures/cx11_ranking_quality.png`.
+
+### Results
+- Against the human labels: 47 of 48 possible top-5 hits, NDCG@5 0.958, Spearman 0.767 (years of experience alone: 14, NDCG 0.307; random: 4).
+- 0 personal details left in 185 masked resumes; the 25 twin pairs score identically for all 10 jobs.
+
 ## [0.10.0] · CX-10 Chatbot Dialogue: Slots, Memory and Permissions
 ### Added
 - `cortexhr/slots.py`: month (`extract_month`: names, typos, *last month*, `YYYY-MM`; *"may I"* is not May), leave type, department (*IT* / *HR* only in capitals), job title (longest first), forecast period (*next quarter*, *Q1*, *next 3 months*); `Directory` (id, name, department, city, manager; **all** ids for a shared name); `mentions_someone_else()`; `SlotExtractor`.

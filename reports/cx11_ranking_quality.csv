@@ -1,0 +1,6 @@
+method,top5_hits,possible,mean_ndcg@5,mean_spearman
+random order,4,48,0.161,-0.036
+years of experience only,14,48,0.307,0.334
+"wording match only (TF-IDF, masked)",45,48,0.904,0.709
+must-have skills only,47,48,0.936,0.754
+"FINAL: skills 50 + 20, wording 30",47,48,0.958,0.767

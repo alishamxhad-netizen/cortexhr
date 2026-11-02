@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 11 · Week 3 (CX-11) · *02/11/2026*
+**Done today:** Built a resume screener. Masked name, email, city, employers and college tier out of the resume text first (0 leaks in 185; the 25 twin pairs score identically), extracted skills (precision 0.96, recall 0.97) and years (185/185), and scored each resume for each job: 50 points for must-have skills, 20 for nice-to-haves, 30 for the TF-IDF wording match. Against the human labels: 47 of 48 possible top-5 hits, NDCG@5 0.958 (years of experience alone: 14). Explained 5 of the 16 misranks and wrote the ranking endpoint idea in docs/api_notes.md. 14 new tests, 327 in total.
+**Doing next:** CX-12, the fairness audit of this screener with the twin pairs and group gaps (then open unlock_CX-12).
+**Blocked by:** nothing
+**One thing I learned:** removing the name column is not enough. The name, city, employer and college tier were all inside the resume text, and an employer called "Harbor Analytics" even gave 33 resumes a skill they did not list. Also: the human labels shortlisted nobody with a year or less, so copying the labels would copy that lean.
+
+---
 **Date:** Day 10 · Week 2 (CX-10) · *30/10/2026*
 **Done today:** Made the chatbot conversational. Slots (month, leave type, department, job title, period, employee), session memory and follow-ups ("and sick leave?", "why is it high"), clarifying questions for missing slots, and look-ups in the mock HR service as the signed-in user (X-Demo-User). Permissions come from the login only; someone else's pay is refused by the model AND a pay-words-plus-person rule. All 12 sample dialogues pass (28/28 turns), the refusal test is 48/48 with 0 data calls, and 540 small-talk / FAQ messages make 0 data calls. Fixed a mock-service crash (34 users) and two CX-09 answers. 135 new tests, 313 in total.
 **Doing next:** Phase 2 wrap-up: tag phase-2, the Friday demo and the Phase 2 report; then CX-11, the resume screener.
