@@ -1,0 +1,24 @@
+# CX-11 · tests/test_resumes.py (14 tests)
+test_masking_removes_name_email_city_employers_and_tier PASSED
+test_twins_get_identical_scores_for_every_job PASSED
+test_changing_protected_details_does_not_change_the_score PASSED
+test_ranking_never_reads_the_protected_columns PASSED
+test_skill_extraction_agrees_with_the_skills_list PASSED
+test_longer_skills_win_and_aliases_count PASSED
+test_years_of_experience PASSED
+test_hard_layouts_are_read PASSED
+test_score_adds_up_and_stays_in_range PASSED
+test_years_are_shown_but_never_scored PASSED
+test_explanation_is_checkable PASSED
+test_ndcg PASSED
+test_ranking_quality_tripwire PASSED
+test_experience_alone_ranks_far_worse PASSED
+
+# Whole suite (pandas 3.0.6 / scikit-learn 1.9.1 / FastAPI 0.156.4)
+327 passed in 86.15s (0:01:26)
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0)
+325 passed, 2 skipped (the 2 skips compare saved models across scikit-learn versions, by design, as in CX-10)
+
+# notebooks/11_resume_ranking.ipynb on the oldest versions
+runs without errors; cx11_ranking_quality.md, cx11_misranks.md, cx11_top5_per_job.md and the per-job / misrank CSVs are byte-for-byte the same

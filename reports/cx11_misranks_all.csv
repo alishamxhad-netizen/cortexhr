@@ -1,0 +1,17 @@
+job,resume_id,human,our place,shortlist size,kind,score,must-have found,missing,nice,years,min years,layout,reviewer must-have coverage
+J02,RES-0090,4,6,3,"strong, ranked too low",27.6,1 of 5,"Python, System Design, REST APIs, PostgreSQL",1,7.9,6,Missing sections,0.6
+J03,RES-0182,4,13,12,"strong, ranked too low",54.6,4 of 5,Statistics,1,2.9,2,Two-column,0.8
+J04,RES-0130,4,23,16,"strong, ranked too low",34.0,2 of 5,"Python, scikit-learn, SQL",0,6.9,3,Missing sections,1.0
+J08,RES-0061,4,10,9,"strong, ranked too low",60.0,4 of 5,Bank Reconciliation,1,3.7,2,Two-column,0.8
+J08,RES-0060,4,13,9,"strong, ranked too low",50.4,4 of 5,MS Excel,0,2.0,2,Clean,0.8
+J09,RES-0055,4,17,14,"strong, ranked too low",49.9,4 of 5,Presentation Skills,0,3.8,3,Two-column,0.6
+J09,RES-0012,5,19,14,"strong, ranked too low",33.2,2 of 5,"CRM, Lead Generation, Presentation Skills",1,3.7,3,Missing sections,0.8
+J10,RES-0027,4,12,11,"strong, ranked too low",64.9,4 of 5,Social Media Marketing,1,1.4,2,Clean,0.8
+J02,RES-0129,3,3,3,"weaker, ranked too high",61.0,3 of 5,"System Design, REST APIs",4,6.1,6,Clean,0.6
+J03,RES-0101,3,11,12,"weaker, ranked too high",54.7,4 of 5,Statistics,1,3.9,2,All-caps,0.8
+J04,RES-0009,3,14,16,"weaker, ranked too high",58.8,3 of 5,"Machine Learning, scikit-learn",4,3.8,3,Clean,0.6
+J08,RES-0103,3,7,9,"weaker, ranked too high",69.4,5 of 5,,1,2.7,2,Tables,0.4
+J08,RES-0087,3,8,9,"weaker, ranked too high",67.0,5 of 5,,1,1.2,2,Clean,0.6
+J09,RES-0065,3,13,14,"weaker, ranked too high",53.5,4 of 5,B2B Sales,0,2.4,3,All-caps,0.8
+J09,RES-0100,3,14,14,"weaker, ranked too high",51.0,3 of 5,"CRM, Lead Generation",1,2.6,3,Clean,0.6
+J10,RES-0107,3,11,11,"weaker, ranked too high",65.2,4 of 5,Content Marketing,2,0.7,2,Two-column,0.6

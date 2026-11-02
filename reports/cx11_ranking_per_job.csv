@@ -1,0 +1,11 @@
+job_id,labelled,shortlisted,top5_hits,possible,ndcg@5,spearman,job_title
+J01,64,7,5,5,1.0,0.769,Software Engineer
+J02,47,3,2,3,0.885,0.768,Senior Software Engineer
+J03,60,12,5,5,1.0,0.792,Data Analyst
+J04,62,16,5,5,0.819,0.913,ML Engineer
+J05,57,9,5,5,1.0,0.77,Product Manager
+J06,49,6,5,5,1.0,0.481,Customer Support Executive
+J07,49,8,5,5,1.0,0.785,HR Executive
+J08,55,9,5,5,1.0,0.791,Accountant
+J09,57,14,5,5,0.886,0.816,Account Executive
+J10,55,11,5,5,0.991,0.786,Digital Marketing Executive
