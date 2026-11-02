@@ -16,6 +16,7 @@ chat      HR chatbot: text cleaning, TF-IDF intent model, safe replies from hr_f
 slots     month, leave type, department, job title, period and employee slots; the employee directory (CX-10)
 hr_services  the login (demo users), the mock HR service client (X-Demo-User) and CortexHR's AI answers (CX-10)
 dialogue  conversations: sessions, follow-ups, clarifying questions, permissions, safe refusals (CX-10)
+resumes   resume screener: mask personal details, extract skills and years, rank against a job, explain (CX-11)
 """
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
