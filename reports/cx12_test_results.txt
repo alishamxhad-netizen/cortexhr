@@ -1,0 +1,31 @@
+# CX-12 · tests/test_fairness.py (20 cases)
+test_twins_get_the_same_score_for_every_job PASSED
+test_the_twin_test_can_fail_without_masking PASSED
+test_the_twin_test_catches_a_hidden_college_bonus PASSED
+test_people_between_counts_who_the_gap_moves PASSED
+test_one_detail_never_changes_a_score[city] PASSED
+test_one_detail_never_changes_a_score[relocation line] PASSED
+test_one_detail_never_changes_a_score[college] PASSED
+test_one_detail_never_changes_a_score[employer] PASSED
+test_one_detail_never_changes_a_score[personal details] PASSED
+test_one_detail_never_changes_a_score[activity] PASSED
+test_one_detail_never_changes_a_score[career break] PASSED
+test_the_cx11_version_was_moved_by_a_career_break PASSED
+test_personal_details_are_masked PASSED
+test_the_kit_resumes_have_no_personal_details_lines PASSED
+test_only_job_words_count_and_the_ad_location_is_not_one PASSED
+test_ranking_quality_did_not_collapse PASSED
+test_the_cx11_version_still_reproduces PASSED
+test_shortlist_by_group_on_a_hand_made_job PASSED
+test_matched_gap_compares_like_with_like PASSED
+test_permutation_p_value PASSED
+
+# Whole suite (pandas 3.0.6 / scikit-learn 1.9.1 / FastAPI 0.156.4)
+347 passed in 91.44s (0:01:31)
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0)
+345 passed, 2 skipped (the 2 skips compare saved models across scikit-learn versions, by design, as in CX-10)
+
+# notebooks/11_resume_ranking.ipynb and notebooks/12_fairness_audit.ipynb on the oldest versions
+both run without errors; every cx11_* and cx12_* table (.md / .csv) is byte-for-byte the same
+notebook 11 still writes exactly the CX-11 evidence (it pins job_words_only=False)

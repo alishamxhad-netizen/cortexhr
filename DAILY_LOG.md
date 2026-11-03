@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 12 · Week 3 (CX-12) · *03/11/2026*
+**Done today:** Audited the resume screener for fairness. Scored the 25 twin pairs and froze the gaps before opening unlock_CX-12: without masking 20 of 25 pairs differed (mean 0.13 points), with it 0.00 in all 250 pair-job comparisons. Then edited every resume in one detail and found 4 leaks the twins could not show (a career-break line up to 0.5 points, a city the job ads name, a "Gender: Female" line, the word "women's"). Fixed them: personal-details lines masked, and the wording match counts only job-ad words. Ranking quality held (48/48, NDCG 0.968, Spearman 0.759). Measured group gaps with the vault (our shortlist rates equal the human's) and wrote the fairness statement. 20 new tests, 347 in total.
+**Doing next:** CX-13, attrition model v2 on the same folds, with an honest comparison against the CX-03 baseline.
+**Blocked by:** nothing
+**One thing I learned:** a planted 3-point penalty on every woman kept accuracy the same and even made the group shortlist rates exactly equal. Group numbers looked fairer while every woman was treated worse than her identical twin. Equal accuracy is not equal treatment; only a twin test shows it.
+
+---
 **Date:** Day 11 · Week 3 (CX-11) · *02/11/2026*
 **Done today:** Built a resume screener. Masked name, email, city, employers and college tier out of the resume text first (0 leaks in 185; the 25 twin pairs score identically), extracted skills (precision 0.96, recall 0.97) and years (185/185), and scored each resume for each job: 50 points for must-have skills, 20 for nice-to-haves, 30 for the TF-IDF wording match. Against the human labels: 47 of 48 possible top-5 hits, NDCG@5 0.958 (years of experience alone: 14). Explained 5 of the 16 misranks and wrote the ranking endpoint idea in docs/api_notes.md. 14 new tests, 327 in total.
 **Doing next:** CX-12, the fairness audit of this screener with the twin pairs and group gaps (then open unlock_CX-12).

@@ -1,6 +1,40 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.12.0] · CX-12 Fairness Audit of the Resume Screener
+### Added
+- `cortexhr/fairness.py`:
+  - `twin_gaps()` / `twin_summary()` (twin - original and female - male gaps per pair and job; people between the twins);
+  - `counterfactual_gaps()` and `ONE_DETAIL_EDITS` (`set_city`, `set_tier`, `set_employer`, `set_name`, `add_block`, `gender_line`);
+  - `shortlist_by_group()`;
+  - `matched_gap()` and `matched_gap_p_value()` (a like-for-like gap with a shuffle test).
+- `notebooks/12_fairness_audit.ipynb`:
+  - twins scored and frozen before the vault, then `unlock_CX-12`;
+  - one-detail edits on all 185 resumes, ranking quality, group gaps;
+  - planted biases (equal accuracy is not equal treatment), the trade-off question, the fairness statement.
+- `tests/test_fairness.py`: 20 cases (347 in total), no vault needed.
+- `reports/CX-12_fairness_audit_report.md`, `cx12_before_after.md` / `.csv`, `cx12_fairness_statement.md`, `cx12_group_gaps.md` / `.csv`, `cx12_shortlist_by_group.csv`, `cx12_one_detail_edits.csv`, `cx12_twin_gaps.csv`, `cx12_twin_gaps_before_vault.csv`, `cx12_test_results.txt`, `figures/cx12_before_after.png`.
+- `docs/api_notes.md`: "Fairness checks before release".
+
+### Changed
+- `cortexhr/resumes.py` → `MODEL_VERSION` `resume-rank-1.1`:
+  - `PERSONAL` masks personal-details lines (gender, date of birth, age, marital status, religion, caste, nationality, a parent's or spouse's name, photo);
+  - `ResumeRanker(job_words_only=True)` (the new default) builds the wording match from job-ad words only;
+  - `AD_LOCATION` drops the ads' *Location* line from it;
+  - `ResumeRanker(mask=False)` is for the audit's "before" version only;
+  - `prepare()` gives the text exactly as the screener reads it.
+- `notebooks/11_resume_ranking.ipynb` pins `job_words_only=False`, with a note, so the CX-11 evidence reproduces byte for byte.
+- `docs/api_notes.md`: version 1.1, the RES-0001 example (83.4 = 50 + 12 + 21.4), and more fields that are never accepted.
+
+### Results
+- Twin gap: mean |gap| 0.13 points without masking (20 of 25 pairs) → 0.00 (0 in all 250 pair-job comparisons).
+- One-detail edits: the CX-11 version moved scores for a career-break line (up to 0.5 points), a city the ads name (0.4), a *Gender* line (0.1) and *women's* (0.1). 1.1 moves none.
+- Ranking quality: top-5 hits 47 → 48 of 48, NDCG@5 0.958 → 0.968, Spearman 0.767 → 0.759.
+- Groups: our shortlist rates equal the human's (women 18.5%, men 16.2%); the like-for-like gender gap is -1.05 points (p = 0.36).
+
+### Fixed
+- `fairness.shortlist_by_group()`: a group with nobody re-found showed *NaN* instead of 0 (found by its hand-made test before release).
+
 ## [0.11.0] · CX-11 Resume Ranking Against Job Descriptions
 ### Added
 - `cortexhr/resumes.py`:

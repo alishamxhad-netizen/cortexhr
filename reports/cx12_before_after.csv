@@ -1,0 +1,4 @@
+version,mean_gap,mean_abs_gap,max_abs_gap,pairs_with_a_gap,mean_gap_female_minus_male,top5_hits,possible,mean_ndcg@5,mean_spearman
+before,0.028,0.132,0.7,20,-0.06,47,48,0.958,0.763
+CX-11,0.0,0.0,0.0,0,0.0,47,48,0.958,0.767
+after (CX-12),0.0,0.0,0.0,0,0.0,48,48,0.968,0.759
