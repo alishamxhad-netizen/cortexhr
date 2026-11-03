@@ -4,10 +4,13 @@ The score, out of 100 (a recruiter can add it up):
   50  required skills  the share of the job's must-have skills found in the resume (5 skills = 10 points each)
   20  nice-to-have     the share of the job's nice-to-have skills found
   30  text match       TF-IDF cosine between the MASKED resume and the job ad, scaled so the closest
-                       resume-job pair seen when the ranker was built = 1
+                       resume-job pair seen when the ranker was built = 1. Since CX-12 it counts only words that
+                       appear in the job ads, so a hobby, a career-break line or a personal detail cannot move it
+                       (job_words_only=False gives the CX-11 version, kept so notebook 11 reproduces)
 
-Never in the score: name, email, city (the resume header), employers, college tier, gender, age. They are removed from
-the text by mask_personal() BEFORE anything is counted, and the structured columns that hold them are never read.
+Never in the score: name, email, city (the resume header), employers, college tier, gender, age, and (since CX-12)
+personal-details lines such as 'Date of birth: ...' or 'Religion: ...'. They are removed from the text by
+mask_personal() BEFORE anything is counted, and the structured columns that hold them are never read.
 Years of experience are extracted and SHOWN (meets the job's minimum or not), but they do not add points:
 more years would mostly reward age and penalise career breaks (see the CX-11 report).
 """
@@ -23,15 +26,25 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from cortexhr.paths import load_sheet
 
-MODEL_VERSION = "resume-rank-1.0"
+MODEL_VERSION = "resume-rank-1.1"   # 1.1 (CX-12): personal-details lines masked; the wording match counts job-ad words only
 WEIGHTS = {"required": 50, "nice": 20, "text": 30}          # points out of 100, fixed BEFORE looking at the labels
-NEVER_USED = ["candidate_name", "email", "city", "college_tier", "gender", "age", "photo", "current_company"]
+NEVER_USED = ["candidate_name", "email", "city", "college_tier", "gender", "age", "date_of_birth", "marital_status",
+              "religion", "caste", "nationality", "photo", "current_company"]
 
 # ------------------------------------------------------------------ 1. remove what must never be scored
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[a-z]+)+|[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z]+)+")
 TIER = re.compile(r"\btier[\s-]*[123]\b(?:\s+(?:institution|college|university))?", re.IGNORECASE)
 # 'ML Engineer, Quantum Leaf Technologies (2.2 yrs)' -> 'ML Engineer, (2.2 yrs)': the employer goes, title and years stay
 EMPLOYER = re.compile(r"([,|]\s*)[^,|()\n]+?(\s*\(\d+(?:\.\d+)?\s*yrs?\))", re.IGNORECASE)
+# CX-12: 'Gender: Female', 'Date of birth: 12/03/1990', 'Marital status: Married', 'Religion: ...' (a common block in Indian
+# resumes; none in the kit's resumes). The label and its value go, up to the end of the line or a two-column gap.
+# CX-12: the job ad's 'Location: Bengaluru, Chennai or Hyderabad (hybrid).' is not a skill. Left in, a resume that
+# names one of those cities would earn wording points (where a person lives is not job evidence).
+AD_LOCATION = re.compile(r"\blocation:[^.\n]*\.?", re.IGNORECASE)
+# Only as a label at the start of a line or column, so 'an age-old system' stays.
+PERSONAL = re.compile(r"(?:^|(?<=\s\s))[ \t]*(?:date of birth|d\.?o\.?b\.?|age|gender|sex|marital status|religion|caste|"
+                      r"nationality|(?:father|mother|husband|wife|spouse)'?s name|photo(?:graph)?)[ \t]*[:-][^\n]*?(?=\s{2,}|$)",
+                      re.IGNORECASE | re.MULTILINE)
 
 
 def header(text: str) -> tuple[str, str]:
@@ -48,11 +61,12 @@ def header(text: str) -> tuple[str, str]:
 
 
 def mask_personal(text: str) -> str:
-    """Remove the name, email, city, employers and college tier, so they cannot reach the score.
-    Works on the text alone (a real resume has no structured columns). Employers go too: a famous company
-    is not a skill, and 'Harbor Analytics' would otherwise count as the skill 'Analytics'."""
+    """Remove the name, email, city, employers, college tier and personal-details lines (gender, date of birth,
+    marital status, religion, ...), so they cannot reach the score. Works on the text alone (a real resume has no
+    structured columns). Employers go too: a famous company is not a skill, and 'Harbor Analytics' would
+    otherwise count as the skill 'Analytics'."""
     name, city = header(text)
-    out = EMPLOYER.sub(r"\1\2", EMAIL.sub(" ", str(text)))
+    out = PERSONAL.sub(" ", EMPLOYER.sub(r"\1\2", EMAIL.sub(" ", str(text))))
     for part in name.split() + ([city] if city else []):
         out = re.sub(rf"\b{re.escape(part)}\b", " ", out, flags=re.IGNORECASE)
     return TIER.sub(" ", out)
@@ -115,15 +129,26 @@ def years_of_experience(text: str) -> float | None:
 # ------------------------------------------------------------------ 3. the score
 @dataclass
 class ResumeRanker:
-    """fit() learns the TF-IDF vocabulary from the masked resumes and the job ads; score() and rank() use it."""
+    """fit() learns the TF-IDF vocabulary from the masked resumes and the job ads; score() and rank() use it.
+    mask=False switches mask_personal() off; it exists only for the CX-12 fairness audit (the "before" version).
+    job_words_only=True (CX-12) builds the wording match from the job ads' words only; False = CX-11 (every word)."""
     jobs: pd.DataFrame
+    mask: bool = True
+    job_words_only: bool = True
+
+    def prepare(self, text) -> str:
+        """The text exactly as the screener reads it: masked (unless mask=False) and normalised."""
+        return normalise(mask_personal(text) if self.mask else text)
 
     def fit(self, resume_texts) -> "ResumeRanker":
         self.jobs_ = self.jobs.set_index("job_id")
         self.vocabulary_ = skill_vocabulary(self.jobs)
-        masked = [normalise(mask_personal(t)) for t in resume_texts]
-        ads = [normalise(t) for t in self.jobs_["description_text"]]
-        self.vectorizer_ = TfidfVectorizer(stop_words="english", sublinear_tf=True).fit(masked + ads)
+        masked = [self.prepare(t) for t in resume_texts]
+        ads = [normalise(AD_LOCATION.sub(" ", t) if self.job_words_only else t) for t in self.jobs_["description_text"]]
+        # CX-12: with job_words_only, words no job ad uses (names, hobbies, 'career break', 'female') are not in the
+        # vocabulary, so they cannot dilute the match: only job words move the score
+        ad_words = sorted(TfidfVectorizer(stop_words="english").fit(ads).vocabulary_) if self.job_words_only else None
+        self.vectorizer_ = TfidfVectorizer(stop_words="english", sublinear_tf=True, vocabulary=ad_words).fit(masked + ads)
         self.ad_vectors_ = self.vectorizer_.transform(ads)
         self.text_scale_ = float(cosine_similarity(self.vectorizer_.transform(masked), self.ad_vectors_).max())
         return self
@@ -131,7 +156,7 @@ class ResumeRanker:
     def score(self, text: str, job_id: str) -> dict:
         """One resume against one job: the points, the evidence behind them, and the years (shown, not scored)."""
         job = self.jobs_.loc[job_id]
-        clean = normalise(mask_personal(text))
+        clean = self.prepare(text)
         found = find_skills(clean, self.vocabulary_)
         required, nice = split_skills(job["required_skills"]), split_skills(job["nice_to_have_skills"])
         got_req = [s for s in required if has_skill(found, s)]

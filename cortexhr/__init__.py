@@ -17,6 +17,7 @@ slots     month, leave type, department, job title, period and employee slots; t
 hr_services  the login (demo users), the mock HR service client (X-Demo-User) and CortexHR's AI answers (CX-10)
 dialogue  conversations: sessions, follow-ups, clarifying questions, permissions, safe refusals (CX-10)
 resumes   resume screener: mask personal details, extract skills and years, rank against a job, explain (CX-11)
+fairness  fairness audit: twin gaps, one-detail edits, group gaps, like-for-like gap and shuffle test (CX-12)
 """
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
