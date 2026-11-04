@@ -1,6 +1,29 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.13.0] · CX-13 Attrition Model v2
+### Added
+- `cortexhr/attrition.py`:
+  - `fold_data()` / `FoldData` (the CX-02 pipeline fitted per CX-03 training fold, cached), `fit_predict()`, `fold_scores()`;
+  - `lgbm()` with `FIXED_PARAMS` and the 48-setting `GRID`, `grid_configs()`;
+  - `nested_cv()` (tuning on 3 inner folds inside each training fold), `tuning_summary()`, `choose_final()`, `final_config()`;
+  - `corrected_paired_t()` (Nadeau & Bengio 2003), `repeated_comparison()` (fresh splits);
+  - `v2_pipeline()` (LightGBM + sigmoid calibration), `pipeline_for()`, `VERSIONS`, `build_bundle()`, `save_bundle()`, `load_attrition()`, `predict_proba()`;
+  - `python -m cortexhr.attrition` rebuilds both versions.
+- `models/attrition_v1.joblib` (`attrition-v1`: the CX-04 calibrated logistic regression, in use) and `models/attrition_v2.joblib` (`attrition-v2`: calibrated LightGBM, challenger), with `attrition_v1` / `attrition_v2` entries in `models_info.json` (settings, training-data md5, library versions, evaluation, status).
+- `notebooks/13_attrition_v2.ipynb`:
+  - the same folds, the baselines reproduced, LightGBM rounds 0-4, nested CV;
+  - one comparison table, three "is the gain real?" checks, leakage re-checked, calibration;
+  - versioned save, the two versions on the 2026 data, the shipping question.
+- `tests/test_attrition.py`: 13 cases (360 in total).
+- `reports/CX-13_attrition_v2_report.md`, `cx13_comparison.md` / `.csv`, `cx13_tuning_log.md` / `.csv`, `cx13_tuning_grid_all_folds.csv`, `cx13_test_results.txt`, `figures/cx13_tuning.png`, `figures/cx13_v1_vs_v2.png`.
+
+### Results
+- v2 (nested CV on the CX-03 folds): ROC-AUC 0.718 ± 0.021, against the logistic regression's 0.711 ± 0.021 and the benchmark's 0.713 ± 0.010.
+- Gain: +0.008, 4 of 5 folds, corrected p = 0.74; +0.007 on 25 fresh folds, p = 0.57; none on the 383 real snapshot rows. Not claimed.
+- Calibrated v2: Brier 0.1124 (v1 0.1137, base rate 0.1250).
+- LightGBM defaults memorise: training 1.000, validation 0.703.
+
 ## [0.12.0] · CX-12 Fairness Audit of the Resume Screener
 ### Added
 - `cortexhr/fairness.py`:
