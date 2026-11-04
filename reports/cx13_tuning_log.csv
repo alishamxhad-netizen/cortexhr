@@ -1,0 +1,11 @@
+round,what I tried,ROC-AUC (CX-03 folds),sd,training ROC-AUC,note
+0,"LightGBM defaults (31 leaves, 100 trees, learning rate 0.1)",0.703,0.029,1.0,memorises the training rows
+1,"8 leaves, 300 trees, lr 0.05, min 30 rows per leaf, 80% rows / 80% columns",0.71,0.029,0.992,"hand try: it used the CX-03 folds, so its score is not v2's"
+1,"4 leaves, 400 trees, lr 0.03, min 50, 80% rows / 60% columns",0.722,0.02,0.887,"hand try: it used the CX-03 folds, so its score is not v2's"
+1,"4 leaves, 600 trees, lr 0.02, min 50, 50% columns, L2 penalty 5",0.723,0.02,0.865,"hand try: it used the CX-03 folds, so its score is not v2's"
+1,"3 leaves, 800 trees, lr 0.02, min 80, 70% rows / 50% columns, L2 10",0.724,0.017,0.832,"hand try: it used the CX-03 folds, so its score is not v2's"
+1,"depth 2, 800 trees, lr 0.02, min 40, 50% columns",0.719,0.018,0.893,"hand try: it used the CX-03 folds, so its score is not v2's"
+1,"stumps (2 leaves), 600 trees, lr 0.05, min 50, 50% columns",0.72,0.017,0.815,"hand try: it used the CX-03 folds, so its score is not v2's"
+2,"grid A: 24 settings (3/4/8 leaves x 300/800 trees x min 30/80 x L2 0/10), nested CV",0.723,0.02,,"every fold chose [(3, 300)] (leaves, trees): the smallest corner, so grid B goes smaller"
+3,"grid B: 48 settings (adds stumps and 150 trees), nested CV = the v2 estimate",0.718,0.021,0.809,best single setting on the outer folds 0.726: the optimistic 'winner's curse' number
+4,"final settings for the saved model: {'num_leaves': 3, 'n_estimators': 300, 'min_child_samples': 30, 'reg_lambda': 0.0}",0.726,0.022,0.816,"the same tuning on all rows (5-fold = the CX-03 folds); its score here is optimistic, v2's honest score is round 3"
