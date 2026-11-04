@@ -65,5 +65,95 @@
     },
     "file": "chat_intent_v1.joblib",
     "size_kb": 797
+  },
+  "attrition_v1": {
+    "model_version": "attrition-v1",
+    "model": "CX-04 balanced logistic regression, calibrated (sigmoid)",
+    "status": "in use (champion)",
+    "params": {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "calibration": "sigmoid, cv=5"
+    },
+    "trained_at": "2026-11-04 03:44:08 UTC",
+    "trained_on": {
+      "sheet": "attrition_dataset",
+      "rows": 2383,
+      "leavers": 349,
+      "csv_md5": "01a9f91edfda30d3b491872d1bb29e97",
+      "target": "left_within_12m"
+    },
+    "evaluation": {
+      "cv_roc_auc": 0.7123,
+      "cv_roc_auc_sd": 0.0225,
+      "oof_brier": 0.1137,
+      "folds": "CX-03 (StratifiedKFold 5, shuffle, seed 42)"
+    },
+    "library_versions": {
+      "python": "3.13.16",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4"
+    },
+    "file": "attrition_v1.joblib",
+    "size_kb": 252
+  },
+  "attrition_v2": {
+    "model_version": "attrition-v2",
+    "model": "LightGBM tuned in CX-13, calibrated (sigmoid)",
+    "status": "challenger: saved and monitored, not shipped (gain within noise, see CX-13 report)",
+    "params": {
+      "learning_rate": 0.02,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.5,
+      "random_state": 42,
+      "n_jobs": 1,
+      "verbose": -1,
+      "num_leaves": 3,
+      "n_estimators": 300,
+      "min_child_samples": 30,
+      "reg_lambda": 0.0
+    },
+    "trained_at": "2026-11-04 03:44:09 UTC",
+    "trained_on": {
+      "sheet": "attrition_dataset",
+      "rows": 2383,
+      "leavers": 349,
+      "csv_md5": "01a9f91edfda30d3b491872d1bb29e97",
+      "target": "left_within_12m"
+    },
+    "evaluation": {
+      "nested_cv_roc_auc": 0.7184,
+      "nested_cv_roc_auc_sd": 0.0205,
+      "final_settings_cv_roc_auc_optimistic": 0.7261,
+      "oof_brier_calibrated": 0.1124,
+      "gain_vs_logistic_cx03_folds": {
+        "folds": 5,
+        "mean_gain": 0.0075,
+        "sd": 0.0319,
+        "folds_won": 4,
+        "t": 0.35,
+        "p_value": 0.743
+      },
+      "gain_vs_logistic_25_fresh_folds": {
+        "folds": 25,
+        "mean_gain": 0.007,
+        "sd": 0.0227,
+        "folds_won": 15,
+        "t": 0.57,
+        "p_value": 0.573
+      },
+      "folds": "CX-03 (StratifiedKFold 5, shuffle, seed 42); tuning inside each training fold (3 inner folds)"
+    },
+    "library_versions": {
+      "python": "3.13.16",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "lightgbm": "4.7.0"
+    },
+    "file": "attrition_v2.joblib",
+    "size_kb": 476
   }
 }
