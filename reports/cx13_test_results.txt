@@ -1,0 +1,25 @@
+# CX-13 · tests/test_attrition.py (13 cases)
+test_the_folds_are_the_cx03_folds PASSED
+test_cached_fold_tables_reproduce_cx03 PASSED
+test_nested_cv_chooses_on_the_inner_folds_only PASSED
+test_choose_final_prefers_the_simpler_model_on_a_tie PASSED
+test_grid_has_48_settings PASSED
+test_v2_scores_honestly_and_does_not_memorise PASSED
+test_lightgbm_defaults_memorise PASSED
+test_the_leakage_alarm_catches_a_leaky_lightgbm PASSED
+test_corrected_t_test_matches_the_formula PASSED
+test_v2_probabilities_are_calibrated PASSED
+test_models_info_lists_both_versions PASSED
+test_saved_versions_load_score_and_match_a_rebuild[attrition-v1] PASSED
+test_saved_versions_load_score_and_match_a_rebuild[attrition-v2] PASSED
+
+# Whole suite (pandas 3.0.6 / scikit-learn 1.9.1 / LightGBM 4.7.0 / FastAPI 0.156.4)
+360 passed in 114.44s (0:01:54)
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / LightGBM 4.3.0 / FastAPI 0.115.0)
+358 passed, 2 skipped (the 2 skips compare saved models across scikit-learn versions, by design, as in CX-10)
+models/attrition_v*.joblib were pickled with pandas 3 and cannot be opened by pandas 2: load_attrition() rebuilds them from models_info.json ('could not be loaded here (TypeError)'), as designed
+
+# notebooks/13_attrition_v2.ipynb on the oldest versions
+runs without errors; the tuning log (cx13_tuning_log.*, cx13_tuning_grid_all_folds.csv) is byte-for-byte the same, nested CV 0.718 ± 0.021
+cx13_comparison differs only where scikit-learn 1.7 itself differs: random forest 0.708 vs 0.709, calibrated v2 Brier 0.1126 vs 0.1124 (96 vs 94 leavers in the top 10%), and the dummy's arbitrary order of tied scores

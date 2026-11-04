@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 13 · Week 3 (CX-13) · *04/11/2026*
+**Done today:** Built attrition model v2 with LightGBM on the CX-02 pipeline and the exact CX-03 folds. The defaults memorised (training 1.000, validation 0.703); small trees with a slow learning rate did better. I tuned 48 settings with nested CV, so the fold that scores v2 never helped choose it: 0.718 ± 0.021 against the logistic regression's 0.711. The gain (+0.008) is not significant (p = 0.74; 25 fresh folds p = 0.57; none on the 383 real rows), so I explained it instead of claiming it. Calibrated v2 (Brier 0.1124) and saved it as attrition-v2, a challenger, with the CX-04 model saved as attrition-v1, in use. Kept a 5-round tuning log. 13 new tests, 360 in total.
+**Doing next:** CX-14, explain every person's risk score in plain English (430 employees, 3 reasons each).
+**Blocked by:** nothing
+**One thing I learned:** the best of 48 settings, judged on the same folds that chose it, looked 0.008 better than the honest nested score, as big as the whole gain over the baseline. Tuning on the answers makes a model look better than it is. Also: two models with nearly the same AUC still disagreed on 18 of the 43 people at the top of the 2026 list.
+
+---
 **Date:** Day 12 · Week 3 (CX-12) · *03/11/2026*
 **Done today:** Audited the resume screener for fairness. Scored the 25 twin pairs and froze the gaps before opening unlock_CX-12: without masking 20 of 25 pairs differed (mean 0.13 points), with it 0.00 in all 250 pair-job comparisons. Then edited every resume in one detail and found 4 leaks the twins could not show (a career-break line up to 0.5 points, a city the job ads name, a "Gender: Female" line, the word "women's"). Fixed them: personal-details lines masked, and the wording match counts only job-ad words. Ranking quality held (48/48, NDCG 0.968, Spearman 0.759). Measured group gaps with the vault (our shortlist rates equal the human's) and wrote the fairness statement. 20 new tests, 347 in total.
 **Doing next:** CX-13, attrition model v2 on the same folds, with an honest comparison against the CX-03 baseline.
