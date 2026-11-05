@@ -1,0 +1,27 @@
+# CX-14 · tests/test_explain.py (15 tests)
+test_every_model_input_has_a_driver PASSED
+test_shap_adds_up_exactly_and_drivers_keep_the_sum PASSED
+test_reasons_only_use_drivers_that_raise_the_score PASSED
+test_430_rows_in_the_sample_format PASSED
+test_every_row_says_it_needs_human_review PASSED
+test_bands_follow_the_rule_on_the_shown_score PASSED
+test_reasons_are_plain_english PASSED
+test_no_blaming_or_age_wording PASSED
+test_sensitive_drivers_never_quote_a_number PASSED
+test_a_typical_value_is_never_presented_as_unusual PASSED
+test_tenure_wording_fits_the_person PASSED
+test_the_exported_csv_is_the_current_report PASSED
+test_api_gives_hr_the_explained_row PASSED
+test_api_refuses_employees_and_strangers PASSED
+test_health_shows_the_attrition_batch PASSED
+
+# Whole suite (pandas 3.0.6 / scikit-learn 1.9.1 / LightGBM 4.7.0 / SHAP 0.54.1 / FastAPI 0.156.4)
+375 passed
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / LightGBM 4.3.0 / SHAP 0.46.0 / FastAPI 0.115.0)
+373 passed, 2 skipped (the 2 skips compare saved models across scikit-learn versions, by design, as in CX-10)
+SHAP 0.45 (the old minimum in requirements.txt) cannot run with NumPy 2 (np.obj2sctype was removed), so requirements.txt now says shap>=0.46
+
+# notebooks/14_explain_risk.ipynb on the oldest versions
+runs without errors. attrition-v2 is rebuilt on load there (a pandas 3 pickle cannot be opened by pandas 2), and scikit-learn 1.7's calibration
+shifts the scores a little (mean 0.015, at most 0.034): 99.8% of bands and 100% of first reasons are the same as in cx14_attrition_risk_2026.csv

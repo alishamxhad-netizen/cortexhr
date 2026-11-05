@@ -19,6 +19,7 @@ dialogue  conversations: sessions, follow-ups, clarifying questions, permissions
 resumes   resume screener: mask personal details, extract skills and years, rank against a job, explain (CX-11)
 fairness  fairness audit: twin gaps, one-detail edits, group gaps, like-for-like gap and shuffle test (CX-12)
 attrition attrition v2: LightGBM, nested tuning on the CX-03 folds, paired tests, calibration, versioned models (CX-13)
+explain   every person's risk explained: SHAP drivers, plain-English reasons, the sample_attrition_risk format (CX-14)
 """
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
