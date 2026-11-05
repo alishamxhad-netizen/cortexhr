@@ -3,10 +3,12 @@
 CX-08: the anomaly service.  CX-09: POST /v1/chat (intent + reply, safe fallback).
 CX-10: /v1/chat remembers each conversation (session_id), fills slots, looks up the signed-in user's records in the
 mock HR service (header X-Demo-User) and enforces who may ask what.
+CX-14: GET /v1/attrition/risk/{employee_id}: score, band and 3 plain-English reasons (HR / Admin only).
 * POST /v1/anomaly/attendance        one employee-month  -> one row in the official format
 * POST /v1/anomaly/payroll           one payslip         -> one row in the official format
 * POST /v1/anomaly/{kind}/batch      up to 1,000 rows    -> flags ranked by money at risk
 * POST /v1/chat                      one chat turn (header X-Demo-User = the signed-in employee id)
+* GET  /v1/attrition/risk/{id}       one employee's risk from the 2026 batch (header X-Demo-User: an HR or ADMIN id)
 * GET  /v1/health                    which models are loaded, when, and how many times
 
 Models are read from models/ ONCE, when the app starts (lifespan), never per request.
@@ -28,12 +30,12 @@ from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # the repo folder, so `cortexhr` imports
 
-from cortexhr import chat, dialogue, hr_services, scoring  # noqa: E402
+from cortexhr import chat, dialogue, explain, hr_services, scoring  # noqa: E402
 
 from .schemas import (MAX_BATCH_ROWS, AnomalyOut, AttendanceBatchIn, AttendanceIn, BatchOut,  # noqa: E402
                       ChatIn, ChatOut, PayrollBatchIn, PayrollIn)
 
-API_VERSION = "0.10.0"
+API_VERSION = "0.14.0"
 MAX_BODY_BYTES = 2_000_000          # 2 MB: a full 1,000-row batch is about 0.6 MB
 
 
@@ -44,9 +46,10 @@ async def lifespan(app: FastAPI):
     # CX-10: conversations. HR records come from the mock HR service (CORTEXHR_HR_URL, default port 9000).
     app.state.dialogue = dialogue.DialogueManager(app.state.chatbot, hr=hr_services.HRClient(),
                                                   ai=hr_services.AIServices(app.state.bundles))
+    app.state.risk = explain.batch_report()          # CX-14: attrition-v2 scores and explains the 2026 batch once
     yield
     app.state.dialogue.hr.http.close()
-    app.state.bundles = app.state.chatbot = app.state.dialogue = None
+    app.state.bundles = app.state.chatbot = app.state.dialogue = app.state.risk = None
 
 
 app = FastAPI(title="CortexHR API", version=API_VERSION, lifespan=lifespan,
@@ -143,6 +146,7 @@ def health():
                  "rebuilt_on_load": app.state.chatbot.bundle["rebuilt_on_load"],
                  "hr_service": app.state.dialogue.hr.base_url, "open_sessions": len(app.state.dialogue.store.sessions),
                  "today": app.state.dialogue.today().isoformat()},
+        "attrition": {k: app.state.risk[k] for k in ["model_version", "as_of", "rows", "loaded_at", "rebuilt_on_load"]},
         "limits": {"batch_rows": MAX_BATCH_ROWS, "request_bytes": MAX_BODY_BYTES},
     }
 
@@ -172,14 +176,39 @@ def anomaly_payroll_batch(batch: PayrollBatchIn, include_unflagged: bool = False
     return _batch("payroll", batch.rows, include_unflagged)
 
 
-# ------------------------------------------------------------------ promises for later tasks
+# ------------------------------------------------------------------ CX-14: attrition risk, explained
 class RiskOut(BaseModel):
-    employee_id: str; risk_score_12m: float = Field(ge=0, le=1); risk_band: str; top_reason_1: str; top_reason_2: str; top_reason_3: str; model_version: str  # noqa: E702
+    """One row of the sample_attrition_risk format."""
+    prediction_id: str
+    employee_id: str
+    department_id: str
+    as_of_date: str
+    risk_score_12m: float = Field(ge=0, le=1)
+    risk_band: str
+    top_reason_1: str
+    top_reason_2: str
+    top_reason_3: str
+    model_version: str
+    model_note: str
 
 
-@app.get("/v1/attrition/risk/{employee_id}", response_model=RiskOut)
-def attrition(employee_id: str):
-    raise HTTPException(501, "CX-14: load your saved model and explain the score")
+@app.get("/v1/attrition/risk/{employee_id}", response_model=RiskOut, tags=["attrition"])
+def attrition_risk(employee_id: str, x_demo_user: str | None = Header(None, description="The signed-in employee id: "
+                                                                                          "HR or ADMIN only (see demo_users.csv)")):
+    """One employee's attrition risk from the 2026 batch: score, band (High = top 10%, Medium = next 20%) and the
+    3 drivers that raised the score, in plain English. HR and Admin only, because an individual risk score is
+    sensitive. Every answer needs human review."""
+    users = app.state.dialogue.users
+    if x_demo_user is None or x_demo_user not in users:
+        raise HTTPException(401, {"error": "not_signed_in",
+                                  "message": "Send X-Demo-User with an HR or ADMIN employee id from demo_users.csv."})
+    if users[x_demo_user] not in ("HR", "ADMIN"):
+        raise HTTPException(403, {"error": "not_allowed", "message": "Individual attrition risk is for HR and Admin only."})
+    report = app.state.risk["report"]
+    if employee_id not in report.index:
+        raise HTTPException(404, {"error": "not_found", "message": f"{employee_id} is not in the {app.state.risk['as_of']} "
+                                                                     f"batch of {app.state.risk['rows']} active employees."})
+    return report.loc[employee_id].to_dict()
 
 
 @app.post("/v1/chat", response_model=ChatOut, tags=["chat"])
