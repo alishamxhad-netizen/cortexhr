@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 14 · Week 3 (CX-14) · *05/11/2026*
+**Done today:** Scored the 430 active employees with attrition-v2 and banded them with risk_bands() (High 43, Medium 88, Low 299). Used SHAP on the 5 LightGBM models inside v2 to find each person's top 3 drivers, summed 139 model inputs into 21 readable drivers, and wrote a lookup that turns each driver into a sentence with the person's value next to the typical one. Exported the report in the exact columns of sample_attrition_risk, with a human-review note on every row. Read 10 rows aloud and fixed 12 problems (jargon, "nan", leave numbers, a promotion field that was really tenure, tenure as blame, an age stand-in, equal scores in different bands). Built GET /v1/attrition/risk/{id} for HR and Admin only. 15 new tests, 375 in total.
+**Doing next:** CX-15, the pay-band fairness work (salary model, gender and career-gap pay gaps), then open unlock_CX-15.
+**Blocked by:** nothing
+**One thing I learned:** the first draft looked fine until I read it aloud. "Months since last promotion (3)" sounded like a recent promotion was a risk, but 91% of people were never promoted, so it was really their tenure. And reasons are not causes: SHAP explains the model, not the person, so the note on every row has to say so.
+
+---
 **Date:** Day 13 · Week 3 (CX-13) · *04/11/2026*
 **Done today:** Built attrition model v2 with LightGBM on the CX-02 pipeline and the exact CX-03 folds. The defaults memorised (training 1.000, validation 0.703); small trees with a slow learning rate did better. I tuned 48 settings with nested CV, so the fold that scores v2 never helped choose it: 0.718 ± 0.021 against the logistic regression's 0.711. The gain (+0.008) is not significant (p = 0.74; 25 fresh folds p = 0.57; none on the 383 real rows), so I explained it instead of claiming it. Calibrated v2 (Brier 0.1124) and saved it as attrition-v2, a challenger, with the CX-04 model saved as attrition-v1, in use. Kept a 5-round tuning log. 13 new tests, 360 in total.
 **Doing next:** CX-14, explain every person's risk score in plain English (430 employees, 3 reasons each).

@@ -1,6 +1,29 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.14.0] · CX-14 Explain Every Person's Risk
+### Added
+- `cortexhr/explain.py`:
+  - `shap_values()` (TreeExplainer on the 5 LightGBM models inside attrition-v2, averaged);
+  - `DRIVERS` (21 drivers, each act / context / sensitive), `driver_of()`, `driver_contributions()`, `raw_values()`, `typical_values()`;
+  - `RISKY_SIDE`, `sentence()`, `reason_pairs()`, `top_reasons()`, `MODEL_NOTE`, `NOTHING_ELSE`;
+  - `risk_report()` (the 11 columns of sample_attrition_risk), `check_format()`, `batch_report()`, `summary_explanation()`.
+- `GET /v1/attrition/risk/{employee_id}` (HR / ADMIN only via `X-Demo-User`; 401 / 403 / 404), replacing the 501 stub; the 2026 batch is scored once at start-up; `/v1/health` shows it; `API_VERSION` 0.14.0.
+- `notebooks/14_explain_risk.ipynb`:
+  - scoring, bands, SHAP (exactness and agreement of the 5 models), drivers, the sentence lookup;
+  - the report and the format check, 10 rows read aloud (draft vs final), checks on all 1,290 reasons;
+  - limits (drift, v1 vs v2, the age stand-in), the tenure question, the endpoint.
+- `tests/test_explain.py`: 15 tests (375 in total).
+- `reports/cx14_attrition_risk_2026.csv` (430 rows), `CX-14_explain_risk_report.md`, `cx14_sample_10_rows.md`, `cx14_read_aloud.md`, `cx14_drivers.md`, `cx14_test_results.txt`, `figures/cx14_shap_summary.png`.
+
+### Changed
+- `requirements.txt`: `shap>=0.46` (SHAP 0.45 cannot run with NumPy 2: `np.obj2sctype` was removed).
+
+### Results
+- 430 rows: High 43, Medium 88 (ties at the 0.140 cut-off), Low 299. Every row has 3 reason columns and the human-review note.
+- 12 wording problems found by reading rows aloud and fixed.
+- `total_experience_years` (an age stand-in) adds +0.0006 ROC-AUC (p = 0.71): recommended for removal in the next model version.
+
 ## [0.13.0] · CX-13 Attrition Model v2
 ### Added
 - `cortexhr/attrition.py`:
