@@ -1,0 +1,434 @@
+{
+ "model_version": "pay-band-1.0",
+ "status": "in use: advice for hiring managers and HR (CX-15)",
+ "trained_on": {
+  "sheet": "salary_training",
+  "rows": 2934,
+  "hire_years": [
+   2012,
+   2026
+  ]
+ },
+ "evaluation": {
+  "cv": "KFold 5, shuffle, seed 42",
+  "oof_mae_rs": 65123,
+  "comparable_offers_inside_band": 0.7996
+ },
+ "features": [
+  "log_band_mid",
+  "job_level",
+  "prior_experience_years"
+ ],
+ "excluded": {
+  "career_gap_months": "a past pay penalty on career breaks (the data dictionary calls it a planted bias), not a job requirement",
+  "skills_count": "a noise variable (data dictionary)",
+  "hire_year / hire_date": "when the offer was made, already handled by the market index",
+  "market_index": "used once, to turn every offer into 2026 rupees",
+  "source": "where the row came from, not about the job",
+  "work_location": "adds nothing (cross-validated MAE 65,307 vs 65,192 without it) and can stand in for where people come from",
+  "highest_education": "adds nothing (MAE 65,312) and can stand in for background; the role already sets the requirement",
+  "gender": "not in the data; only in the vault, to measure gaps"
+ },
+ "params": {
+  "intercept": -0.011191806831361006,
+  "log_band_mid": 0.9999814350830526,
+  "prior_experience_years": 0.007934900898901052,
+  "job_level": {
+   "1": 0.0,
+   "2": -0.022310504310823816,
+   "3": -0.05460624987950537,
+   "4": -0.08365294423304297,
+   "5": -0.11126337316401617
+  },
+  "estimated_penalties_removed": {
+   "career_gap_months": -0.001474820666436638
+  }
+ },
+ "band_quantiles": {
+  "low": 0.9003065586655292,
+  "high": 1.1062519203330439,
+  "of": [
+   0.1,
+   0.9
+  ]
+ },
+ "note": "Advice for the hiring manager and HR, who make the final decision. Based on past offers in 2026 rupees, job-related inputs only; career gaps, gender and background are not used.",
+ "roles": {
+  "R002": {
+   "department_id": "D01",
+   "job_level": 1,
+   "band_min_2026": 400000,
+   "band_mid_2026": 500000,
+   "band_max_2026": 650000,
+   "past_hires": 279
+  },
+  "R003": {
+   "department_id": "D01",
+   "job_level": 2,
+   "band_min_2026": 720000,
+   "band_mid_2026": 900000,
+   "band_max_2026": 1170000,
+   "past_hires": 192
+  },
+  "R004": {
+   "department_id": "D01",
+   "job_level": 2,
+   "band_min_2026": 600000,
+   "band_mid_2026": 750000,
+   "band_max_2026": 975000,
+   "past_hires": 164
+  },
+  "R005": {
+   "department_id": "D01",
+   "job_level": 3,
+   "band_min_2026": 1280000,
+   "band_mid_2026": 1600000,
+   "band_max_2026": 2080000,
+   "past_hires": 127
+  },
+  "R006": {
+   "department_id": "D01",
+   "job_level": 3,
+   "band_min_2026": 1200000,
+   "band_mid_2026": 1500000,
+   "band_max_2026": 1950000,
+   "past_hires": 136
+  },
+  "R007": {
+   "department_id": "D01",
+   "job_level": 4,
+   "band_min_2026": 2000000,
+   "band_mid_2026": 2500000,
+   "band_max_2026": 3250000,
+   "past_hires": 120
+  },
+  "R008": {
+   "department_id": "D01",
+   "job_level": 5,
+   "band_min_2026": 3040000,
+   "band_mid_2026": 3800000,
+   "band_max_2026": 4940000,
+   "past_hires": 40
+  },
+  "R010": {
+   "department_id": "D02",
+   "job_level": 1,
+   "band_min_2026": 384000,
+   "band_mid_2026": 480000,
+   "band_max_2026": 624000,
+   "past_hires": 57
+  },
+  "R011": {
+   "department_id": "D02",
+   "job_level": 2,
+   "band_min_2026": 680000,
+   "band_mid_2026": 850000,
+   "band_max_2026": 1105000,
+   "past_hires": 75
+  },
+  "R012": {
+   "department_id": "D02",
+   "job_level": 3,
+   "band_min_2026": 1600000,
+   "band_mid_2026": 2000000,
+   "band_max_2026": 2600000,
+   "past_hires": 50
+  },
+  "R013": {
+   "department_id": "D02",
+   "job_level": 4,
+   "band_min_2026": 2400000,
+   "band_mid_2026": 3000000,
+   "band_max_2026": 3900000,
+   "past_hires": 30
+  },
+  "R015": {
+   "department_id": "D03",
+   "job_level": 1,
+   "band_min_2026": 416000,
+   "band_mid_2026": 520000,
+   "band_max_2026": 676000,
+   "past_hires": 72
+  },
+  "R016": {
+   "department_id": "D03",
+   "job_level": 2,
+   "band_min_2026": 680000,
+   "band_mid_2026": 850000,
+   "band_max_2026": 1105000,
+   "past_hires": 110
+  },
+  "R017": {
+   "department_id": "D03",
+   "job_level": 3,
+   "band_min_2026": 1200000,
+   "band_mid_2026": 1500000,
+   "band_max_2026": 1950000,
+   "past_hires": 36
+  },
+  "R018": {
+   "department_id": "D03",
+   "job_level": 3,
+   "band_min_2026": 1360000,
+   "band_mid_2026": 1700000,
+   "band_max_2026": 2210000,
+   "past_hires": 34
+  },
+  "R019": {
+   "department_id": "D03",
+   "job_level": 4,
+   "band_min_2026": 2080000,
+   "band_mid_2026": 2600000,
+   "band_max_2026": 3380000,
+   "past_hires": 35
+  },
+  "R020": {
+   "department_id": "D03",
+   "job_level": 5,
+   "band_min_2026": 2880000,
+   "band_mid_2026": 3600000,
+   "band_max_2026": 4680000,
+   "past_hires": 12
+  },
+  "R022": {
+   "department_id": "D04",
+   "job_level": 1,
+   "band_min_2026": 320000,
+   "band_mid_2026": 400000,
+   "band_max_2026": 520000,
+   "past_hires": 77
+  },
+  "R023": {
+   "department_id": "D04",
+   "job_level": 2,
+   "band_min_2026": 600000,
+   "band_mid_2026": 750000,
+   "band_max_2026": 975000,
+   "past_hires": 96
+  },
+  "R024": {
+   "department_id": "D04",
+   "job_level": 3,
+   "band_min_2026": 1040000,
+   "band_mid_2026": 1300000,
+   "band_max_2026": 1690000,
+   "past_hires": 72
+  },
+  "R025": {
+   "department_id": "D04",
+   "job_level": 4,
+   "band_min_2026": 1760000,
+   "band_mid_2026": 2200000,
+   "band_max_2026": 2860000,
+   "past_hires": 45
+  },
+  "R026": {
+   "department_id": "D04",
+   "job_level": 5,
+   "band_min_2026": 2720000,
+   "band_mid_2026": 3400000,
+   "band_max_2026": 4420000,
+   "past_hires": 11
+  },
+  "R028": {
+   "department_id": "D05",
+   "job_level": 1,
+   "band_min_2026": 304000,
+   "band_mid_2026": 380000,
+   "band_max_2026": 494000,
+   "past_hires": 47
+  },
+  "R029": {
+   "department_id": "D05",
+   "job_level": 2,
+   "band_min_2026": 480000,
+   "band_mid_2026": 600000,
+   "band_max_2026": 780000,
+   "past_hires": 44
+  },
+  "R030": {
+   "department_id": "D05",
+   "job_level": 3,
+   "band_min_2026": 800000,
+   "band_mid_2026": 1000000,
+   "band_max_2026": 1300000,
+   "past_hires": 33
+  },
+  "R031": {
+   "department_id": "D05",
+   "job_level": 4,
+   "band_min_2026": 1520000,
+   "band_mid_2026": 1900000,
+   "band_max_2026": 2470000,
+   "past_hires": 18
+  },
+  "R033": {
+   "department_id": "D06",
+   "job_level": 1,
+   "band_min_2026": 208000,
+   "band_mid_2026": 260000,
+   "band_max_2026": 338000,
+   "past_hires": 130
+  },
+  "R034": {
+   "department_id": "D06",
+   "job_level": 2,
+   "band_min_2026": 304000,
+   "band_mid_2026": 380000,
+   "band_max_2026": 494000,
+   "past_hires": 144
+  },
+  "R035": {
+   "department_id": "D06",
+   "job_level": 3,
+   "band_min_2026": 520000,
+   "band_mid_2026": 650000,
+   "band_max_2026": 845000,
+   "past_hires": 73
+  },
+  "R036": {
+   "department_id": "D06",
+   "job_level": 4,
+   "band_min_2026": 800000,
+   "band_mid_2026": 1000000,
+   "band_max_2026": 1300000,
+   "past_hires": 46
+  },
+  "R037": {
+   "department_id": "D06",
+   "job_level": 5,
+   "band_min_2026": 1280000,
+   "band_mid_2026": 1600000,
+   "band_max_2026": 2080000,
+   "past_hires": 12
+  },
+  "R039": {
+   "department_id": "D07",
+   "job_level": 1,
+   "band_min_2026": 272000,
+   "band_mid_2026": 340000,
+   "band_max_2026": 442000,
+   "past_hires": 31
+  },
+  "R040": {
+   "department_id": "D07",
+   "job_level": 2,
+   "band_min_2026": 400000,
+   "band_mid_2026": 500000,
+   "band_max_2026": 650000,
+   "past_hires": 24
+  },
+  "R041": {
+   "department_id": "D07",
+   "job_level": 3,
+   "band_min_2026": 880000,
+   "band_mid_2026": 1100000,
+   "band_max_2026": 1430000,
+   "past_hires": 24
+  },
+  "R042": {
+   "department_id": "D07",
+   "job_level": 4,
+   "band_min_2026": 1440000,
+   "band_mid_2026": 1800000,
+   "band_max_2026": 2340000,
+   "past_hires": 18
+  },
+  "R044": {
+   "department_id": "D08",
+   "job_level": 1,
+   "band_min_2026": 256000,
+   "band_mid_2026": 320000,
+   "band_max_2026": 416000,
+   "past_hires": 24
+  },
+  "R045": {
+   "department_id": "D08",
+   "job_level": 2,
+   "band_min_2026": 384000,
+   "band_mid_2026": 480000,
+   "band_max_2026": 624000,
+   "past_hires": 35
+  },
+  "R046": {
+   "department_id": "D08",
+   "job_level": 3,
+   "band_min_2026": 680000,
+   "band_mid_2026": 850000,
+   "band_max_2026": 1105000,
+   "past_hires": 28
+  },
+  "R047": {
+   "department_id": "D08",
+   "job_level": 4,
+   "band_min_2026": 1440000,
+   "band_mid_2026": 1800000,
+   "band_max_2026": 2340000,
+   "past_hires": 14
+  },
+  "R048": {
+   "department_id": "D08",
+   "job_level": 5,
+   "band_min_2026": 2400000,
+   "band_mid_2026": 3000000,
+   "band_max_2026": 3900000,
+   "past_hires": 5
+  },
+  "R050": {
+   "department_id": "D09",
+   "job_level": 1,
+   "band_min_2026": 240000,
+   "band_mid_2026": 300000,
+   "band_max_2026": 390000,
+   "past_hires": 65
+  },
+  "R051": {
+   "department_id": "D09",
+   "job_level": 2,
+   "band_min_2026": 360000,
+   "band_mid_2026": 450000,
+   "band_max_2026": 585000,
+   "past_hires": 95
+  },
+  "R052": {
+   "department_id": "D09",
+   "job_level": 3,
+   "band_min_2026": 720000,
+   "band_mid_2026": 900000,
+   "band_max_2026": 1170000,
+   "past_hires": 69
+  },
+  "R053": {
+   "department_id": "D09",
+   "job_level": 4,
+   "band_min_2026": 1360000,
+   "band_mid_2026": 1700000,
+   "band_max_2026": 2210000,
+   "past_hires": 30
+  },
+  "R055": {
+   "department_id": "D10",
+   "job_level": 2,
+   "band_min_2026": 560000,
+   "band_mid_2026": 700000,
+   "band_max_2026": 910000,
+   "past_hires": 30
+  },
+  "R056": {
+   "department_id": "D10",
+   "job_level": 3,
+   "band_min_2026": 960000,
+   "band_mid_2026": 1200000,
+   "band_max_2026": 1560000,
+   "past_hires": 12
+  },
+  "R057": {
+   "department_id": "D10",
+   "job_level": 4,
+   "band_min_2026": 1920000,
+   "band_mid_2026": 2400000,
+   "band_max_2026": 3120000,
+   "past_hires": 13
+  }
+ }
+}

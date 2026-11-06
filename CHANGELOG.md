@@ -1,6 +1,32 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.15.0] · CX-15 Recommend Fair Pay Bands
+### Added
+- `cortexhr/pay.py`:
+  - `load_salary()` (the target `offer_2026 = offered_annual_fixed / market_index`, the offer as a share of the band midpoint, career-gap groups);
+  - `FEATURES` (band midpoint, job level, prior experience) and `EXCLUDED` (each left-out column with its reason);
+  - the baseline `RoleAverage`, `BandMidpoint`, `LinearPay` (log offer; `extra`, `categories`, and `neutralise` for training-only penalty terms, `penalty_removed()`), `BoostedPay` (LightGBM);
+  - `make_cv()`, `cv_predictions()`, `fold_ids()`, `metrics()` (MAE, R², R² inside a role, share inside the band);
+  - `band_quantiles()`, `bands()`, `round_to()`, `PayBandRecommender` (`fit`, `predict_mid`, `recommend`, `to_dict` / `from_dict`), `save_recommender()`, `load_recommender()`.
+- `models/pay_band_v1.json` (`pay-band-1.0`, in use as advice): plain numbers, training rows and cross-validated evaluation; no pickle.
+- `notebooks/15_pay_bands.ipynb`:
+  - the 2026-rupee target and the feature choice (each extra column tested);
+  - the baseline, linear and gradient boosting compared on MAE and R², with paired fold tests and a time split;
+  - predictions frozen before `unlock_CX-15`; the gap table with `group_gap()` by gender, career gap and age, like-for-like gaps and a pay-equity regression;
+  - the low / mid / high band and its coverage by group; what the gap means and what changed; the think-for-yourself question; limits.
+- `tests/test_pay.py`: 14 tests (389 in total).
+- `reports/CX-15_pay_bands_report.md`, `cx15_metrics.md/.csv`, `cx15_gap_table.md/.csv`, `cx15_band_examples.md`, `cx15_predictions_before_vault.csv`, `cx15_test_results.txt`, `figures/cx15_gaps.png`.
+- `docs/api_notes.md`: the `POST /v1/pay/band` endpoint idea for CX-17.
+
+### Changed
+- `requirements.txt`: `statsmodels>=0.14.5` (0.14.4 cannot run with SciPy 1.16+).
+
+### Results
+- MAE: average by role Rs 67,127 → shipped linear model Rs 65,123 (5 of 5 folds, p = 0.06); gradient boosting Rs 66,534 at best; R² inside a role about 3%.
+- Past offers: women -1.38 points of the band midpoint, 13-36 months' career gap -3.60. Shipped model: +0.03 and +0.04.
+- Women offered 1.14% less like for like in the history (p = 0.0002): reported, and its correction recommended to HR and legal.
+
 ## [0.14.0] · CX-14 Explain Every Person's Risk
 ### Added
 - `cortexhr/explain.py`:
