@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 15 · Week 3 (CX-15) · *06/11/2026*
+**Done today:** Built a pay-band recommender. Turned every past offer into 2026 rupees with the market index (99.3% then fall inside their role's band, against 51.8% raw) and chose job-related inputs only: the band midpoint, level and prior experience. A linear model beat the "average by role" baseline (MAE Rs 65,123 vs 67,127, all 5 folds); gradient boosting did not. Froze the predictions, then opened unlock_CX-15: past offers were 1.4 points lower for women and 3.6 lower after long career breaks; my model shows no gap. Fitted the career-gap penalty as a training-only term and switched it off, and gave a low / mid / high band (80% coverage) saved as JSON. 14 new tests, 389 in total.
+**Doing next:** the Phase 3 wrap-up (review, demo, report), then CX-16, workforce forecasting.
+**Blocked by:** nothing
+**One thing I learned:** R² of 0.98 looked brilliant, but inside a role the model explains only about 3%: the role does all the work. And leaving a biased column out is not enough. The penalty still pulled down the history the model learned from, and women were still offered 1.1% less like for like, which only the vault could show.
+
+---
 **Date:** Day 14 · Week 3 (CX-14) · *05/11/2026*
 **Done today:** Scored the 430 active employees with attrition-v2 and banded them with risk_bands() (High 43, Medium 88, Low 299). Used SHAP on the 5 LightGBM models inside v2 to find each person's top 3 drivers, summed 139 model inputs into 21 readable drivers, and wrote a lookup that turns each driver into a sentence with the person's value next to the typical one. Exported the report in the exact columns of sample_attrition_risk, with a human-review note on every row. Read 10 rows aloud and fixed 12 problems (jargon, "nan", leave numbers, a promotion field that was really tenure, tenure as blame, an age stand-in, equal scores in different bands). Built GET /v1/attrition/risk/{id} for HR and Admin only. 15 new tests, 375 in total.
 **Doing next:** CX-15, the pay-band fairness work (salary model, gender and career-gap pay gaps), then open unlock_CX-15.

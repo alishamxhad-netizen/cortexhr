@@ -68,3 +68,52 @@ Ideas for endpoints that are designed but not built yet. Each one lists its inpu
 | 7 one-detail edits on all 185 resumes (city, tier, employer, a relocation city, a *Gender* line, *women's*, a career break) | `tests/test_fairness.py` | no score moves |
 | Ranking quality vs the human labels | `tests/test_fairness.py` | at least 47 / 48 top-5 hits, NDCG@5 at least 0.95 |
 | Group gaps and shortlist rates by gender and college tier | `notebooks/12_fairness_audit.ipynb` (needs the vault) | reviewed by a person; see `reports/cx12_fairness_statement.md` |
+
+## Pay-band recommendation (idea from CX-15; to be built with the unified API in CX-17)
+
+`POST /v1/pay/band` recommends an offer range for one hire. It is advice for the hiring manager and HR: a person makes the offer.
+
+### Input
+```json
+{"role_id": "R002", "prior_experience_years": 4, "job_level": 1, "market_index": 1.0}
+```
+| Field | Rule |
+|---|---|
+| `role_id` | a role with a 2026 band (47 roles in `salary_training`) |
+| `prior_experience_years` | 0 to 45 |
+| `job_level` | optional, 1 to 5; default = the role's level |
+| `market_index` | optional, default 1.0 (April 2026 prices); 1.055 a year later |
+| **never accepted** | `gender`, `age`, `date_of_birth`, `career_gap_months`, `marital_status`, `current_salary`, `location`, `education`, `name`: the request schema forbids extra fields (422) |
+
+### Output
+(the real answer of `pay-band-1.0` for this input)
+```json
+{
+  "role_id": "R002", "job_level": 1, "prior_experience_years": 4.0,
+  "low": 460000, "mid": 510000, "high": 565000,
+  "role_band_2026": {"min": 400000, "mid": 500000, "max": 650000},
+  "based_on_past_hires_in_role": 279,
+  "model_version": "pay-band-1.0",
+  "note": "Advice for the hiring manager and HR, who make the final decision. Based on past offers in 2026 rupees, job-related inputs only; career gaps, gender and background are not used."
+}
+```
+
+### Errors and limits
+| Case | Answer |
+|---|---|
+| Unknown role, or a role without a 2026 band | 404: *"HR sets the band first"*; never a guess |
+| Experience outside 0-45, a level outside 1-5, an extra field such as `gender` | 422 naming each problem |
+| Who may call it | HR, ADMIN and hiring managers (`X-Demo-User`); an employee gets 403, because offers are confidential |
+
+### Why these choices
+- **A range, not a number:** inside a role the model explains about 3% of the differences between people, so one number would pretend to know more than it does.
+- **Current salary is never asked for:** basing an offer on past pay carries past pay gaps forward.
+- **Loaded from `models/pay_band_v1.json`:** plain numbers, so any library version gives the same answer (tested).
+
+### Fairness checks before release (CX-15)
+| Check | Where | Pass |
+|---|---|---|
+| Gender, career gap, location, education and skills count never change a prediction | `tests/test_pay.py` | identical predictions |
+| The career-gap penalty is neutralised, not copied | `tests/test_pay.py` | 24 months' gap = 0 months' gap |
+| Gaps by gender and career gap, history vs model | `notebooks/15_pay_bands.ipynb` (needs the vault) | shipped model within ±0.1 points; reviewed by a person |
+| New offers made with the band | CX-18 monitoring | the same gap table on every new batch of hires |
