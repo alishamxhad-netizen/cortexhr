@@ -1,0 +1,26 @@
+# CX-15 · tests/test_pay.py (14 tests)
+test_target_is_the_offer_in_2026_rupees PASSED
+test_excluded_columns_are_never_inputs PASSED
+test_same_job_inputs_give_the_same_band_whoever_asks PASSED
+test_the_penalty_is_neutralised_not_copied PASSED
+test_linear_beats_the_average_by_role_baseline PASSED
+test_raw_rupee_baseline_is_far_worse PASSED
+test_band_is_a_range_inside_the_role_band PASSED
+test_band_covers_about_80_percent_of_comparable_offers PASSED
+test_more_experience_never_lowers_the_band PASSED
+test_market_index_scales_a_later_offer PASSED
+test_bad_requests_raise_clear_errors PASSED
+test_formula_and_json_give_the_sklearn_answer PASSED
+test_saved_model_file_is_the_current_fit PASSED
+test_predictions_were_frozen_before_the_vault PASSED
+
+# Whole suite (pandas 3.0.6 / scikit-learn 1.9.1 / LightGBM 4.7.0 / statsmodels 0.15.0)
+389 passed
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / LightGBM 4.3.0 / statsmodels 0.14.5)
+387 passed, 2 skipped (the 2 skips compare saved models across scikit-learn versions, by design, as in CX-10)
+
+# notebooks/15_pay_bands.ipynb on the oldest versions
+runs without errors and writes byte-identical evidence: cx15_metrics, cx15_gap_table, cx15_band_examples,
+cx15_predictions_before_vault and models/pay_band_v1.json are the same files as on the newest versions.
+statsmodels 0.14.4 cannot run with SciPy 1.16+ (scipy._lib._util._lazywhere was removed), so requirements.txt now says statsmodels>=0.14.5

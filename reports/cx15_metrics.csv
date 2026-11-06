@@ -1,0 +1,9 @@
+model,MAE (Rs),MAE sd over folds,MAE as % of band mid,R2,R2 inside a role,"vs baseline: Rs saved (folds won, p)"
+"average by role, raw rupees (no market index)",183025,5909,17.98,0.8909,-5.009,"-115,900 (0/5, p = 0.00)"
+average by role (baseline),67127,2572,6.5,0.9803,-0.017,
+band midpoint (the company's own answer),66628,1781,6.46,0.9807,-0.01,"+499 (2/5, p = 0.56)"
+linear: band midpoint + level + experience,65192,1955,6.33,0.9816,0.031,"+1,936 (5/5, p = 0.06)"
+"gradient boosting (LightGBM), defaults",68253,2906,6.59,0.9796,-0.048,"-1,126 (1/5, p = 0.19)"
+"gradient boosting (LightGBM), small trees",66534,2097,6.44,0.9807,0.002,"+593 (4/5, p = 0.28)"
+linear + career gap (copies history: comparison only),64846,2110,6.3,0.9818,0.042,"+2,282 (5/5, p = 0.06)"
+"SHIPPED: linear, career-gap penalty removed",65123,1835,6.33,0.9817,0.032,"+2,005 (5/5, p = 0.06)"
