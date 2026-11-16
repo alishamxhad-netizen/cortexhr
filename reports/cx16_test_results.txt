@@ -1,0 +1,24 @@
+# CX-16 · tests/test_forecast.py (13 tests)
+test_history_adds_up PASSED
+test_event_terms_match_the_data PASSED
+test_freeze_months_are_left_out_of_the_hiring_fit PASSED
+test_recent_months_count_more PASSED
+test_baseline_is_same_as_last_year_plus_trend PASSED
+test_kit_method_reproduces_sample_forecast PASSED
+test_fit_never_sees_months_after_the_origin PASSED
+test_simulated_paths_follow_the_headcount_identity PASSED
+test_same_seed_same_forecast_and_a_drive_adds_hires PASSED
+test_output_columns_match_the_sample PASSED
+test_departments_add_up_to_the_company PASSED
+test_model_beats_both_baselines_on_the_earlier_windows PASSED
+test_saved_evidence_is_current PASSED
+
+# Whole suite (pandas 3.0.6 / scikit-learn 1.9.1 / statsmodels 0.15.0)
+402 passed
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / statsmodels 0.14.5)
+400 passed, 2 skipped (the 2 skips compare saved models across scikit-learn versions, by design, as in CX-10)
+
+# notebooks/16_forecast.ipynb on the oldest versions
+runs without errors; the company forecast and the official holdout table are identical; a few department
+forecasts differ by 0.1 and one backtest MAE by 0.01 (the count models' optimiser stops at a slightly different point)

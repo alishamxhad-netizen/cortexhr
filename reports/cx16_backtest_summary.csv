@@ -1,0 +1,16 @@
+test,metric,method,forecasts,MAE,mean error (bias),MAPE %,inside 80% range
+official holdout (Apr-Sep 2026),headcount_end,baseline,6,4.333333333333333,-2.0,1.008388165884062,
+official holdout (Apr-Sep 2026),headcount_end,kit_sample_method,6,8.21158658658671,7.080812955813144,1.9738726126599202,
+official holdout (Apr-Sep 2026),headcount_end,model,6,8.925291666666672,-8.925291666666672,2.0820009047375825,0.8333333333333334
+official holdout (Apr-Sep 2026),exits,baseline,6,1.833333333333333,0.49999999999999994,,
+official holdout (Apr-Sep 2026),exits,model,6,1.9228750000000001,1.788625,,1.0
+25 earlier windows (design chosen here),headcount_end,baseline,150,9.646666666666667,6.766666666666667,2.563001182655934,
+25 earlier windows (design chosen here),headcount_end,kit_sample_method,150,19.753779493779543,13.490656370656447,5.194555003007563,
+25 earlier windows (design chosen here),headcount_end,model,150,5.4548666666666685,-1.2244488888888876,1.4800070128408498,0.9
+25 earlier windows (design chosen here),exits,baseline,150,2.1688888888888886,-1.4266666666666667,,
+25 earlier windows (design chosen here),exits,model,150,1.6049866666666666,0.07230222222222221,,0.8533333333333334
+all 31 windows ending Mar 2024-Sep 2026,headcount_end,baseline,186,9.193548387096774,4.161290322580645,2.4108185754062967,
+all 31 windows ending Mar 2024-Sep 2026,headcount_end,kit_sample_method,186,18.879016112887147,13.79163379969841,4.910739405461244,
+all 31 windows ending Mar 2024-Sep 2026,headcount_end,model,186,5.693050179211471,-2.2552867383512534,1.5052229897458467,0.9139784946236559
+all 31 windows ending Mar 2024-Sep 2026,exits,baseline,186,2.069892473118279,-1.1057347670250897,,
+all 31 windows ending Mar 2024-Sep 2026,exits,model,186,1.6028243727598568,0.3517921146953405,,0.8655913978494624
