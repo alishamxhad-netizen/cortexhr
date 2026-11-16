@@ -1,0 +1,1458 @@
+{
+ "model_version": "headcount-flow-1.0",
+ "status": "in use: planning forecast (CX-16)",
+ "note": "A forecast with an 80% range, not a promise: assumes no hiring freeze, hiring drive or pay change in the forecast months. For planning, reviewed by a person.",
+ "trained_through": "2026-09",
+ "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+ "half_life_months": 36,
+ "harmonics": 2,
+ "models": {
+  "ALL": {
+   "hires": {
+    "family": "negative binomial",
+    "alpha": 0.11393,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": 1.994029,
+     "sin1": -0.134776,
+     "cos1": -0.07531,
+     "sin2": 0.202361,
+     "cos2": 0.088938,
+     "drive": 0.17775
+    }
+   },
+   "exits": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {},
+    "coefficients": {
+     "const": -4.362274,
+     "sin1": 0.178298,
+     "cos1": -0.087412,
+     "sin2": -0.075889,
+     "cos2": 0.064104,
+     "freeze": -0.45475,
+     "pay_policy": -0.112953
+    }
+   }
+  },
+  "D01": {
+   "hires": {
+    "family": "negative binomial",
+    "alpha": 0.089972,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": 1.004329,
+     "sin1": -0.186373,
+     "cos1": -0.079932,
+     "sin2": 0.210994,
+     "cos2": 0.056997,
+     "drive": 0.639836
+    }
+   },
+   "exits": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {},
+    "coefficients": {
+     "const": -4.528722,
+     "sin1": 0.127746,
+     "cos1": -0.184219,
+     "sin2": 0.002597,
+     "cos2": -0.068019,
+     "freeze": -0.751238,
+     "pay_policy": 0.312843
+    }
+   }
+  },
+  "D02": {
+   "hires": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -1.177172,
+     "sin1": -0.691224,
+     "cos1": -0.087498,
+     "sin2": -0.457402,
+     "cos2": 0.246122
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 6e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -4.662837,
+     "sin1": -0.470976,
+     "cos1": -0.082459,
+     "sin2": -0.728073,
+     "cos2": 0.221116,
+     "pay_policy": -0.37684
+    }
+   }
+  },
+  "D03": {
+   "hires": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -0.347728,
+     "sin1": -0.193315,
+     "cos1": -0.262952,
+     "sin2": -0.025303,
+     "cos2": 0.066052,
+     "drive": 0.79429
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 0.511698,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -4.708222,
+     "sin1": 0.224573,
+     "cos1": 0.225193,
+     "sin2": -0.675468,
+     "cos2": 0.254475,
+     "pay_policy": -0.890044
+    }
+   }
+  },
+  "D04": {
+   "hires": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -0.181348,
+     "sin1": 0.209203,
+     "cos1": 0.051024,
+     "sin2": 0.174117,
+     "cos2": 0.160397,
+     "drive": 1.357147
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 1e-06,
+    "months_left_out": {},
+    "coefficients": {
+     "const": -4.108213,
+     "sin1": -0.271605,
+     "cos1": -0.217583,
+     "sin2": 0.012628,
+     "cos2": 0.05178,
+     "freeze": -0.041551,
+     "pay_policy": -0.567442
+    }
+   }
+  },
+  "D05": {
+   "hires": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -1.594941,
+     "sin1": 0.173332,
+     "cos1": -0.706615,
+     "sin2": 0.074246,
+     "cos2": -0.228617
+    }
+   },
+   "exits": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -4.739336,
+     "sin1": 0.336991,
+     "cos1": 0.383958,
+     "sin2": 0.97062,
+     "cos2": 0.841084,
+     "pay_policy": 1.562711
+    }
+   }
+  },
+  "D06": {
+   "hires": {
+    "family": "negative binomial",
+    "alpha": 0.000116,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": 0.092157,
+     "sin1": -0.019672,
+     "cos1": 0.066023,
+     "sin2": 0.203603,
+     "cos2": 0.18618,
+     "drive": 0.547898
+    }
+   },
+   "exits": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {},
+    "coefficients": {
+     "const": -4.320874,
+     "sin1": 0.463742,
+     "cos1": -0.271679,
+     "sin2": -0.189319,
+     "cos2": 0.507234,
+     "freeze": 0.244744,
+     "pay_policy": -0.759529
+    }
+   }
+  },
+  "D07": {
+   "hires": {
+    "family": "negative binomial",
+    "alpha": 0.906505,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -1.223548,
+     "sin1": 0.187864,
+     "cos1": 0.07496,
+     "sin2": 0.810794,
+     "cos2": 0.049721
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3,
+     "pay_policy": 8
+    },
+    "coefficients": {
+     "const": -4.624288,
+     "sin1": 0.735132,
+     "cos1": -0.938989,
+     "sin2": -0.1085,
+     "cos2": 0.570297
+    }
+   }
+  },
+  "D08": {
+   "hires": {
+    "family": "poisson",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -1.326342,
+     "sin1": -0.280421,
+     "cos1": -0.36444,
+     "sin2": 0.024481,
+     "cos2": -0.080298
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 1e-06,
+    "months_left_out": {},
+    "coefficients": {
+     "const": -5.078544,
+     "sin1": 1.956799,
+     "cos1": -0.161233,
+     "sin2": -0.116827,
+     "cos2": 0.69665,
+     "freeze": 0.598408,
+     "pay_policy": 0.175826
+    }
+   }
+  },
+  "D09": {
+   "hires": {
+    "family": "negative binomial",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -0.564178,
+     "sin1": -0.41578,
+     "cos1": 0.035677,
+     "sin2": 0.265346,
+     "cos2": 0.09841
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 1e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -4.309096,
+     "sin1": 0.392592,
+     "cos1": 0.739079,
+     "sin2": 0.154098,
+     "cos2": -0.674693,
+     "pay_policy": 0.533624
+    }
+   }
+  },
+  "D10": {
+   "hires": {
+    "family": "negative binomial",
+    "alpha": 2e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -2.244828,
+     "sin1": -0.031759,
+     "cos1": -1.013085,
+     "sin2": 0.703338,
+     "cos2": 0.154508
+    }
+   },
+   "exits": {
+    "family": "negative binomial",
+    "alpha": 3e-06,
+    "months_left_out": {
+     "freeze": 3
+    },
+    "coefficients": {
+     "const": -5.26475,
+     "sin1": -0.150963,
+     "cos1": 0.455752,
+     "sin2": -0.126076,
+     "cos2": -1.471323,
+     "pay_policy": 0.848047
+    }
+   }
+  }
+ },
+ "backtest": {
+  "official_holdout_Apr_Sep_2026": [
+   {
+    "metric": "headcount_end",
+    "method": "baseline",
+    "MAE": 4.333,
+    "mean error (bias)": -2.0,
+    "MAPE %": 1.008,
+    "inside 80% range": NaN,
+    "forecasts": 6
+   },
+   {
+    "metric": "headcount_end",
+    "method": "kit_sample_method",
+    "MAE": 8.212,
+    "mean error (bias)": 7.081,
+    "MAPE %": 1.974,
+    "inside 80% range": NaN,
+    "forecasts": 6
+   },
+   {
+    "metric": "headcount_end",
+    "method": "model",
+    "MAE": 8.925,
+    "mean error (bias)": -8.925,
+    "MAPE %": 2.082,
+    "inside 80% range": 0.833,
+    "forecasts": 6
+   },
+   {
+    "metric": "exits",
+    "method": "baseline",
+    "MAE": 1.833,
+    "mean error (bias)": 0.5,
+    "MAPE %": NaN,
+    "inside 80% range": NaN,
+    "forecasts": 6
+   },
+   {
+    "metric": "exits",
+    "method": "model",
+    "MAE": 1.923,
+    "mean error (bias)": 1.789,
+    "MAPE %": NaN,
+    "inside 80% range": 1.0,
+    "forecasts": 6
+   }
+  ],
+  "all_31_windows": [
+   {
+    "metric": "headcount_end",
+    "method": "baseline",
+    "MAE": 9.194,
+    "mean error (bias)": 4.161,
+    "MAPE %": 2.411,
+    "inside 80% range": NaN,
+    "forecasts": 186
+   },
+   {
+    "metric": "headcount_end",
+    "method": "kit_sample_method",
+    "MAE": 18.879,
+    "mean error (bias)": 13.792,
+    "MAPE %": 4.911,
+    "inside 80% range": NaN,
+    "forecasts": 186
+   },
+   {
+    "metric": "headcount_end",
+    "method": "model",
+    "MAE": 5.693,
+    "mean error (bias)": -2.255,
+    "MAPE %": 1.505,
+    "inside 80% range": 0.914,
+    "forecasts": 186
+   },
+   {
+    "metric": "exits",
+    "method": "baseline",
+    "MAE": 2.07,
+    "mean error (bias)": -1.106,
+    "MAPE %": NaN,
+    "inside 80% range": NaN,
+    "forecasts": 186
+   },
+   {
+    "metric": "exits",
+    "method": "model",
+    "MAE": 1.603,
+    "mean error (bias)": 0.352,
+    "MAPE %": NaN,
+    "inside 80% range": 0.866,
+    "forecasts": 186
+   }
+  ]
+ },
+ "rows": [
+  {
+   "forecast_id": "FC-0001",
+   "metric": "headcount_end",
+   "department_id": "ALL",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 442.8,
+   "lower_80": 438.0,
+   "upper_80": 448.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0002",
+   "metric": "headcount_end",
+   "department_id": "ALL",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 443.8,
+   "lower_80": 436.0,
+   "upper_80": 452.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0003",
+   "metric": "headcount_end",
+   "department_id": "ALL",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 445.8,
+   "lower_80": 435.0,
+   "upper_80": 457.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0004",
+   "metric": "headcount_end",
+   "department_id": "ALL",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 448.2,
+   "lower_80": 436.0,
+   "upper_80": 461.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0005",
+   "metric": "headcount_end",
+   "department_id": "ALL",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 449.7,
+   "lower_80": 436.0,
+   "upper_80": 464.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0006",
+   "metric": "headcount_end",
+   "department_id": "ALL",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 449.2,
+   "lower_80": 434.0,
+   "upper_80": 465.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0007",
+   "metric": "headcount_end",
+   "department_id": "D01",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 168.1,
+   "lower_80": 165.2,
+   "upper_80": 171.2,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0008",
+   "metric": "headcount_end",
+   "department_id": "D01",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 169.1,
+   "lower_80": 165.2,
+   "upper_80": 173.2,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0009",
+   "metric": "headcount_end",
+   "department_id": "D01",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 170.3,
+   "lower_80": 165.3,
+   "upper_80": 176.3,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0010",
+   "metric": "headcount_end",
+   "department_id": "D01",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 171.7,
+   "lower_80": 165.3,
+   "upper_80": 178.3,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0011",
+   "metric": "headcount_end",
+   "department_id": "D01",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 172.4,
+   "lower_80": 165.4,
+   "upper_80": 179.4,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0012",
+   "metric": "headcount_end",
+   "department_id": "D01",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 172.3,
+   "lower_80": 164.5,
+   "upper_80": 180.5,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0013",
+   "metric": "headcount_end",
+   "department_id": "D02",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 26.1,
+   "lower_80": 24.0,
+   "upper_80": 28.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0014",
+   "metric": "headcount_end",
+   "department_id": "D02",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 26.1,
+   "lower_80": 24.0,
+   "upper_80": 29.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0015",
+   "metric": "headcount_end",
+   "department_id": "D02",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 26.2,
+   "lower_80": 23.0,
+   "upper_80": 29.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0016",
+   "metric": "headcount_end",
+   "department_id": "D02",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 26.2,
+   "lower_80": 23.0,
+   "upper_80": 29.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0017",
+   "metric": "headcount_end",
+   "department_id": "D02",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 26.2,
+   "lower_80": 23.1,
+   "upper_80": 29.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0018",
+   "metric": "headcount_end",
+   "department_id": "D02",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 26.2,
+   "lower_80": 23.1,
+   "upper_80": 29.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0019",
+   "metric": "headcount_end",
+   "department_id": "D03",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 52.1,
+   "lower_80": 50.1,
+   "upper_80": 54.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0020",
+   "metric": "headcount_end",
+   "department_id": "D03",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 51.6,
+   "lower_80": 48.1,
+   "upper_80": 54.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0021",
+   "metric": "headcount_end",
+   "department_id": "D03",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 51.4,
+   "lower_80": 47.1,
+   "upper_80": 55.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0022",
+   "metric": "headcount_end",
+   "department_id": "D03",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 51.5,
+   "lower_80": 47.1,
+   "upper_80": 55.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0023",
+   "metric": "headcount_end",
+   "department_id": "D03",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 51.6,
+   "lower_80": 47.1,
+   "upper_80": 56.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0024",
+   "metric": "headcount_end",
+   "department_id": "D03",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 51.7,
+   "lower_80": 47.1,
+   "upper_80": 56.2,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0025",
+   "metric": "headcount_end",
+   "department_id": "D04",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 45.8,
+   "lower_80": 44.0,
+   "upper_80": 47.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0026",
+   "metric": "headcount_end",
+   "department_id": "D04",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 45.8,
+   "lower_80": 43.1,
+   "upper_80": 48.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0027",
+   "metric": "headcount_end",
+   "department_id": "D04",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 46.2,
+   "lower_80": 43.1,
+   "upper_80": 49.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0028",
+   "metric": "headcount_end",
+   "department_id": "D04",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 46.8,
+   "lower_80": 43.1,
+   "upper_80": 51.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0029",
+   "metric": "headcount_end",
+   "department_id": "D04",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 47.3,
+   "lower_80": 43.1,
+   "upper_80": 52.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0030",
+   "metric": "headcount_end",
+   "department_id": "D04",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 47.6,
+   "lower_80": 43.1,
+   "upper_80": 52.2,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0031",
+   "metric": "headcount_end",
+   "department_id": "D05",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 13.1,
+   "lower_80": 13.0,
+   "upper_80": 14.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0032",
+   "metric": "headcount_end",
+   "department_id": "D05",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 13.1,
+   "lower_80": 12.0,
+   "upper_80": 14.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0033",
+   "metric": "headcount_end",
+   "department_id": "D05",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 12.8,
+   "lower_80": 11.0,
+   "upper_80": 14.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0034",
+   "metric": "headcount_end",
+   "department_id": "D05",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 12.2,
+   "lower_80": 10.0,
+   "upper_80": 14.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0035",
+   "metric": "headcount_end",
+   "department_id": "D05",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 12.1,
+   "lower_80": 10.0,
+   "upper_80": 14.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0036",
+   "metric": "headcount_end",
+   "department_id": "D05",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 12.3,
+   "lower_80": 10.0,
+   "upper_80": 15.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0037",
+   "metric": "headcount_end",
+   "department_id": "D06",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 59.5,
+   "lower_80": 58.1,
+   "upper_80": 61.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0038",
+   "metric": "headcount_end",
+   "department_id": "D06",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 59.8,
+   "lower_80": 57.1,
+   "upper_80": 62.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0039",
+   "metric": "headcount_end",
+   "department_id": "D06",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 60.2,
+   "lower_80": 57.1,
+   "upper_80": 64.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0040",
+   "metric": "headcount_end",
+   "department_id": "D06",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 60.9,
+   "lower_80": 56.1,
+   "upper_80": 65.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0041",
+   "metric": "headcount_end",
+   "department_id": "D06",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 61.4,
+   "lower_80": 56.1,
+   "upper_80": 66.2,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0042",
+   "metric": "headcount_end",
+   "department_id": "D06",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 61.5,
+   "lower_80": 56.2,
+   "upper_80": 67.2,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0043",
+   "metric": "headcount_end",
+   "department_id": "D07",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 20.0,
+   "lower_80": 19.0,
+   "upper_80": 21.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0044",
+   "metric": "headcount_end",
+   "department_id": "D07",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 20.0,
+   "lower_80": 19.0,
+   "upper_80": 21.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0045",
+   "metric": "headcount_end",
+   "department_id": "D07",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 20.2,
+   "lower_80": 18.0,
+   "upper_80": 22.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0046",
+   "metric": "headcount_end",
+   "department_id": "D07",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 20.7,
+   "lower_80": 18.0,
+   "upper_80": 23.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0047",
+   "metric": "headcount_end",
+   "department_id": "D07",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 21.3,
+   "lower_80": 18.0,
+   "upper_80": 25.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0048",
+   "metric": "headcount_end",
+   "department_id": "D07",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 21.4,
+   "lower_80": 18.1,
+   "upper_80": 25.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0049",
+   "metric": "headcount_end",
+   "department_id": "D08",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 17.2,
+   "lower_80": 17.0,
+   "upper_80": 18.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0050",
+   "metric": "headcount_end",
+   "department_id": "D08",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 17.3,
+   "lower_80": 16.0,
+   "upper_80": 19.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0051",
+   "metric": "headcount_end",
+   "department_id": "D08",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 17.2,
+   "lower_80": 16.0,
+   "upper_80": 19.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0052",
+   "metric": "headcount_end",
+   "department_id": "D08",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 17.0,
+   "lower_80": 15.0,
+   "upper_80": 19.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0053",
+   "metric": "headcount_end",
+   "department_id": "D08",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 16.8,
+   "lower_80": 14.0,
+   "upper_80": 19.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0054",
+   "metric": "headcount_end",
+   "department_id": "D08",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 16.6,
+   "lower_80": 14.0,
+   "upper_80": 19.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0055",
+   "metric": "headcount_end",
+   "department_id": "D09",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 29.1,
+   "lower_80": 28.0,
+   "upper_80": 31.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0056",
+   "metric": "headcount_end",
+   "department_id": "D09",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 29.4,
+   "lower_80": 27.0,
+   "upper_80": 31.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0057",
+   "metric": "headcount_end",
+   "department_id": "D09",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 29.6,
+   "lower_80": 27.0,
+   "upper_80": 32.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0058",
+   "metric": "headcount_end",
+   "department_id": "D09",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 29.5,
+   "lower_80": 26.1,
+   "upper_80": 33.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0059",
+   "metric": "headcount_end",
+   "department_id": "D09",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 28.7,
+   "lower_80": 25.1,
+   "upper_80": 32.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0060",
+   "metric": "headcount_end",
+   "department_id": "D09",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 27.9,
+   "lower_80": 24.1,
+   "upper_80": 32.1,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0061",
+   "metric": "headcount_end",
+   "department_id": "D10",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 10.8,
+   "lower_80": 10.0,
+   "upper_80": 11.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0062",
+   "metric": "headcount_end",
+   "department_id": "D10",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 10.7,
+   "lower_80": 10.0,
+   "upper_80": 12.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0063",
+   "metric": "headcount_end",
+   "department_id": "D10",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 10.7,
+   "lower_80": 9.0,
+   "upper_80": 12.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0064",
+   "metric": "headcount_end",
+   "department_id": "D10",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 10.8,
+   "lower_80": 9.0,
+   "upper_80": 12.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0065",
+   "metric": "headcount_end",
+   "department_id": "D10",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 10.7,
+   "lower_80": 9.0,
+   "upper_80": 13.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0066",
+   "metric": "headcount_end",
+   "department_id": "D10",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 10.5,
+   "lower_80": 8.0,
+   "upper_80": 13.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths; scaled to add up to the company forecast",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0067",
+   "metric": "exits",
+   "department_id": "ALL",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 4.8,
+   "lower_80": 2.0,
+   "upper_80": 8.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0068",
+   "metric": "exits",
+   "department_id": "ALL",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 5.4,
+   "lower_80": 2.0,
+   "upper_80": 9.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0069",
+   "metric": "exits",
+   "department_id": "ALL",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 5.7,
+   "lower_80": 3.0,
+   "upper_80": 9.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0070",
+   "metric": "exits",
+   "department_id": "ALL",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 5.8,
+   "lower_80": 3.0,
+   "upper_80": 9.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0071",
+   "metric": "exits",
+   "department_id": "ALL",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 5.9,
+   "lower_80": 3.0,
+   "upper_80": 9.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0072",
+   "metric": "exits",
+   "department_id": "ALL",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 6.5,
+   "lower_80": 3.0,
+   "upper_80": 10.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0073",
+   "metric": "attrition_rate_monthly_pct",
+   "department_id": "ALL",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 1.1,
+   "lower_80": 0.45,
+   "upper_80": 1.81,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0074",
+   "metric": "attrition_rate_monthly_pct",
+   "department_id": "ALL",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 1.22,
+   "lower_80": 0.45,
+   "upper_80": 2.03,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0075",
+   "metric": "attrition_rate_monthly_pct",
+   "department_id": "ALL",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 1.29,
+   "lower_80": 0.66,
+   "upper_80": 2.05,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0076",
+   "metric": "attrition_rate_monthly_pct",
+   "department_id": "ALL",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 1.31,
+   "lower_80": 0.66,
+   "upper_80": 2.05,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0077",
+   "metric": "attrition_rate_monthly_pct",
+   "department_id": "ALL",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 1.31,
+   "lower_80": 0.65,
+   "upper_80": 2.06,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0078",
+   "metric": "attrition_rate_monthly_pct",
+   "department_id": "ALL",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 1.45,
+   "lower_80": 0.67,
+   "upper_80": 2.27,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0079",
+   "metric": "hires",
+   "department_id": "ALL",
+   "forecast_month": "2026-10-01",
+   "forecast_value": 6.6,
+   "lower_80": 2.0,
+   "upper_80": 12.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0080",
+   "metric": "hires",
+   "department_id": "ALL",
+   "forecast_month": "2026-11-01",
+   "forecast_value": 6.5,
+   "lower_80": 2.0,
+   "upper_80": 11.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0081",
+   "metric": "hires",
+   "department_id": "ALL",
+   "forecast_month": "2026-12-01",
+   "forecast_value": 7.7,
+   "lower_80": 3.0,
+   "upper_80": 13.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0082",
+   "metric": "hires",
+   "department_id": "ALL",
+   "forecast_month": "2027-01-01",
+   "forecast_value": 8.3,
+   "lower_80": 3.0,
+   "upper_80": 14.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0083",
+   "metric": "hires",
+   "department_id": "ALL",
+   "forecast_month": "2027-02-01",
+   "forecast_value": 7.3,
+   "lower_80": 3.0,
+   "upper_80": 12.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  },
+  {
+   "forecast_id": "FC-0084",
+   "metric": "hires",
+   "department_id": "ALL",
+   "forecast_month": "2027-03-01",
+   "forecast_value": 6.0,
+   "lower_80": 2.0,
+   "upper_80": 11.0,
+   "method": "hires and exits forecast separately (negative binomial: season + event terms, exits as a rate per person, recent months weighted more), added up over 4,000 simulated paths",
+   "trained_through": "2026-09",
+   "model_version": "headcount-flow-1.0"
+  }
+ ]
+}

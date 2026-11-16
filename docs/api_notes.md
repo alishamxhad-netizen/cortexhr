@@ -117,3 +117,27 @@ Ideas for endpoints that are designed but not built yet. Each one lists its inpu
 | The career-gap penalty is neutralised, not copied | `tests/test_pay.py` | 24 months' gap = 0 months' gap |
 | Gaps by gender and career gap, history vs model | `notebooks/15_pay_bands.ipynb` (needs the vault) | shipped model within ±0.1 points; reviewed by a person |
 | New offers made with the band | CX-18 monitoring | the same gap table on every new batch of hires |
+
+## Headcount forecast (idea from CX-16; to be built with the unified API in CX-17)
+
+`GET /v1/forecast?department_id=ALL&metric=headcount_end` returns the saved 6-month forecast. It is read from `models/forecast_v1.json` (`headcount-flow-1.0`), so a request never re-fits a model.
+
+| Query | Rule |
+|---|---|
+| `department_id` | `ALL` (default) or `D01`-`D10`; anything else → 404 with the valid list |
+| `metric` | `headcount_end` (default), `exits`, `attrition_rate_monthly_pct` or `hires`; exits, attrition and hires exist for `ALL` only → 404 otherwise |
+
+### Output
+(the real first row of `headcount-flow-1.0`)
+```json
+{"model_version": "headcount-flow-1.0", "trained_through": "2026-09",
+ "note": "A forecast with an 80% range, not a promise: assumes no hiring freeze, hiring drive or pay change in the forecast months. For planning, reviewed by a person.",
+ "rows": [{"forecast_id": "FC-0001", "metric": "headcount_end", "department_id": "ALL", "forecast_month": "2026-10-01",
+           "forecast_value": 442.8, "lower_80": 438.0, "upper_80": 448.0, "...": "5 more months"}]}
+```
+
+### Why these choices
+- **Every row carries its range and the note,** so nobody reads 449 as a promise.
+- **Who may call it:** headcount totals are not personal data, so every logged-in role can see the company and department forecast. There is no per-person information in it.
+- **Scenarios** (`future_events`, e.g. a planned hiring drive) re-fit in about 2 seconds, too slow for a busy endpoint. A later `POST /v1/forecast/scenario` would run them for HR only, with a rate limit.
+- **Freshness:** the response says `trained_through`. The forecast is re-run monthly as actuals arrive (CX-18 can warn when it is more than 2 months old).

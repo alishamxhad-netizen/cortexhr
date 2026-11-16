@@ -1,6 +1,30 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.16.0] · CX-16 Forecast Headcount and Exits, with Uncertainty
+### Added
+- `cortexhr/forecast.py`:
+  - `load_history()`, `load_events()`, `series()`, `event_months()`, `event_terms()` (freeze, hiring drive, pay/policy), `design()`;
+  - `CountModel`, `fit_counts()` (negative binomial or Poisson; separated event months left out; recency weights), `recency_weights()`, `FlowModel`, `fit_flow()`;
+  - `simulate()` (4,000 paths, parameter + monthly noise, `future_events` scenarios), `summarise()`;
+  - `seasonal_baseline()` (same as last year plus trend), `kit_sample_method()` (reproduces `sample_forecast`);
+  - `forecast_all()` (company + 10 departments, reconciled), `to_sample_format()`, `backtest()`, `error_table()`, `model_info()`, `save_forecast()`, `load_forecast()`.
+- `models/forecast_v1.json` (`headcount-flow-1.0`): the 84 forecast rows, the fitted coefficients and the backtest results.
+- `notebooks/16_forecast.ipynb`:
+  - the history (trend, seasons, unusual months);
+  - the baselines;
+  - the model and the event table;
+  - the official holdout and the 31-window backtests;
+  - the forecast with its 80% range and a hiring-drive scenario;
+  - which month to trust least; limits.
+- `tests/test_forecast.py`: 13 tests (402 in total).
+- `reports/CX-16_forecast_report.md`, `cx16_backtest.md`, `cx16_backtest_summary.csv`, `cx16_backtest_holdout.csv`, `cx16_forecast.md`, `cx16_forecast_2026-10_to_2027-03.csv`, `cx16_test_results.txt`, `figures/cx16_history.png`, `figures/cx16_forecast.png`, `figures/cx16_backtest.png`.
+- `docs/api_notes.md`: the `GET /v1/forecast` idea for CX-17.
+
+### Results
+- Official holdout (Apr-Sep 2026) headcount MAE: baseline 4.3, kit method 8.2, model 8.9 (the baseline won this window). 31 windows: model 5.7, baseline 9.2, kit 18.9; exits 1.6 vs 2.1; 80% range held 91%.
+- Forecast: about 449 by March 2027 (434-465), about 42 hires and 34 exits.
+
 ## [0.15.0] · CX-15 Recommend Fair Pay Bands
 ### Added
 - `cortexhr/pay.py`:
