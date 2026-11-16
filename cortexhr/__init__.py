@@ -21,6 +21,7 @@ fairness  fairness audit: twin gaps, one-detail edits, group gaps, like-for-like
 attrition attrition v2: LightGBM, nested tuning on the CX-03 folds, paired tests, calibration, versioned models (CX-13)
 explain   every person's risk explained: SHAP drivers, plain-English reasons, the sample_attrition_risk format (CX-14)
 pay       fair pay bands: 2026-rupee offers, job-related inputs, the career-gap penalty neutralised, low / mid / high (CX-15)
+forecast  6-month headcount and exits forecast: hires + exits count models, events, 80% ranges, backtests (CX-16)
 """
 
-__version__ = "0.15.0"
+__version__ = "0.16.0"
