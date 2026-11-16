@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 16 · Week 4 (CX-16) · *16/11/2026*
+**Done today:** Forecast headcount and exits for October 2026 to March 2027. Looked at 81 months of history (170 → 441 people; hires peak in June and January, exits in May and March). Built the baseline "same as last year plus trend" and rebuilt the kit's sample method, which reproduces sample_forecast exactly. My model forecasts hires and exits with statsmodels count models (seasons and the workforce events in them) and simulates 4,000 futures for an 80% range. On the hidden last 6 months the baseline won (MAE 4.3 vs 8.9); over 31 windows my model halves its error (5.7 vs 9.2) and its range held 91% of actuals. Forecast: about 449 by March 2027 (434-465). 13 new tests, 402 in total.
+**Doing next:** CX-17, putting every model behind one live API.
+**Blocked by:** nothing
+**One thing I learned:** a model can be better on average and still lose the one test that matters most. 2026 had fewer exits and more hires than any recent year, so the model that expects "normal" lost to a baseline that happened to copy last year. I report both, and I do not tune the model until it wins the test.
+
+---
 **Date:** Day 15 · Week 3 (CX-15) · *06/11/2026*
 **Done today:** Built a pay-band recommender. Turned every past offer into 2026 rupees with the market index (99.3% then fall inside their role's band, against 51.8% raw) and chose job-related inputs only: the band midpoint, level and prior experience. A linear model beat the "average by role" baseline (MAE Rs 65,123 vs 67,127, all 5 folds); gradient boosting did not. Froze the predictions, then opened unlock_CX-15: past offers were 1.4 points lower for women and 3.6 lower after long career breaks; my model shows no gap. Fitted the career-gap penalty as a training-only term and switched it off, and gave a low / mid / high band (80% coverage) saved as JSON. 14 new tests, 389 in total.
 **Doing next:** the Phase 3 wrap-up (review, demo, report), then CX-16, workforce forecasting.
