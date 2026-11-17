@@ -1,0 +1,21 @@
+# Smoke test at free-plan limits, before deploying (CX-17)
+# The deployment files of the image (exactly what the Dockerfile copies), the pinned requirements.txt in a fresh
+# Python 3.13 venv, the render.yaml settings, run in a container limited like Render's free plan: 0.1 CPU, 512 MB,
+# read-only filesystem, non-root user. Ready 31 s after start (models 12.7 s of it); the smoke test waited for it.
+# Live results: cx17_smoke_live.txt
+
+CortexHR smoke test -> http://127.0.0.1:10010
+  (the service was asleep: it took 30 s to wake up)
+  PASS  health                       service                  200     101 ms
+  PASS  anomaly: attendance          iforest-attendance-1.0   200     806 ms
+  PASS  anomaly: payroll             iforest-payroll-1.0      200    1498 ms
+  PASS  chat: policy question        chat intent              200     195 ms
+  PASS  chat: signed-in question     chat + HR service        200     107 ms
+  PASS  attrition: one employee      attrition-v2             200      94 ms
+  PASS  attrition: employee refused  safety                   403       3 ms
+  PASS  resumes: rank two            resume-rank-1.1          200     199 ms
+  PASS  pay band: R002, 4 years      pay-band-1.0             200       5 ms
+  PASS  pay band: gender refused     safety                   422      92 ms
+  PASS  forecast: company headcount  headcount-flow-1.0       200       4 ms
+  PASS  try-it page                  page                     200      94 ms
+12 of 12 checks passed in 3.2 s | API 0.17.0 (production), commit local, memory 214 MB | 2026-11-17 05:09 (UTC+0000)

@@ -1,0 +1,48 @@
+# CX-17 · tests/test_service.py (23 tests: the live API)
+test_health_lists_every_model_loaded_once PASSED
+test_the_smoke_test_passes_against_the_app PASSED
+test_the_smoke_test_explains_a_failure PASSED
+test_every_v1_endpoint_is_listed_in_the_readme PASSED
+test_pay_band_gives_the_saved_models_answer PASSED
+test_pay_band_refuses_protected_details[gender] PASSED
+test_pay_band_refuses_protected_details[age] PASSED
+test_pay_band_refuses_protected_details[career_gap_months] PASSED
+test_pay_band_refuses_protected_details[religion] PASSED
+test_pay_band_refuses_protected_details[date_of_birth] PASSED
+test_pay_band_bad_input PASSED
+test_resume_ranking_is_for_hr_and_admin_only PASSED
+test_resume_ranking_masks_personal_details PASSED
+test_resume_ranking_bad_input PASSED
+test_forecast_endpoint PASSED
+test_attrition_list_is_filtered_sorted_and_for_hr_only PASSED
+test_chat_answers_from_the_real_models PASSED
+test_settings_come_from_environment_variables PASSED
+test_hr_service_runs_in_process_unless_a_url_is_set PASSED
+test_every_response_carries_a_request_id_and_the_version PASSED
+test_an_unexpected_error_is_a_json_500_with_the_id_in_the_log PASSED
+test_health_answers_without_waiting_for_a_worker_thread PASSED
+test_try_it_page_and_its_checks PASSED
+
+# CX-17 · tests/test_release.py (9 tests: pins, image, Render, workflow, secrets)
+test_runtime_requirements_are_all_pinned PASSED
+test_pins_are_the_versions_the_tests_run_with PASSED
+test_the_api_needs_no_development_library PASSED
+test_dockerfile_builds_the_runtime_image PASSED
+test_dockerignore_keeps_private_and_bulky_files_out PASSED
+test_render_blueprint PASSED
+test_smoke_workflow_runs_the_smoke_test_safely PASSED
+test_no_secret_is_in_the_repository PASSED
+test_the_secret_scanner_catches_real_looking_secrets PASSED
+
+# Whole suite (the pinned versions: pandas 3.0.6 / scikit-learn 1.9.1 / FastAPI 0.156.4 / Pydantic 2.14.1)
+434 passed
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0 / Pydantic 2.9.2)
+431 passed, 3 skipped (2 compare saved models across scikit-learn versions, by design as before; the third checks
+the exact pins, which only applies in the pinned environment)
+
+# A fresh Python 3.13 environment from requirements.txt
+pip check: no broken requirements; pip freeze = the 33 pins exactly; smoke_test.py 12 of 12
+
+# The image's files at free-plan limits (0.1 CPU, 512 MB, read-only, non-root)
+smoke_test.py 12 of 12 (cx17_smoke_free_plan_local.txt); 100 callers at once: 300 of 300 answered (cx17_load_test.md)
