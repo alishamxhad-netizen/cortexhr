@@ -1,0 +1,35 @@
+# CX-17: run the smoke test against the live API from anywhere, including the GitHub app on a phone:
+#   Actions > "Smoke test (live API)" > Run workflow.
+# The address comes from the box you fill in, else from the repository variable CORTEXHR_API_URL
+# (Settings > Secrets and variables > Actions > Variables). It is a public address, not a secret.
+name: Smoke test (live API)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "API address, e.g. https://cortexhr-api.onrender.com (leave empty to use CORTEXHR_API_URL)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run the 12 checks (standard library only, nothing to install)
+        env:
+          CORTEXHR_API_URL: ${{ inputs.url || vars.CORTEXHR_API_URL }}
+        run: |
+          if [ -z "$CORTEXHR_API_URL" ]; then
+            echo "::error::Fill in the address, or set the CORTEXHR_API_URL repository variable."
+            exit 1
+          fi
+          python smoke_test.py "$CORTEXHR_API_URL"

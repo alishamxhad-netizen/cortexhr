@@ -1,0 +1,19 @@
+# What Docker never receives when it builds the image: private, bulky or not needed by the API.
+# (The Dockerfile copies only what the API reads; this keeps the build fast and the vault out even by mistake.)
+.git
+.github
+.venv
+venv
+.env
+**/__pycache__
+**/.ipynb_checkpoints
+.pytest_cache
+04_Validation_Vault
+*04_Validation_Vault*
+unlock_*
+Claude outputs
+*.zip
+notebooks
+reports
+docs
+tests
