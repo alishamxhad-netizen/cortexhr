@@ -1,8 +1,8 @@
 # API notes
 
-Ideas for endpoints that are designed but not built yet. Each one lists its inputs, its outputs and what it must never accept.
+How each endpoint was designed before it was built: its inputs, its outputs and what it must never accept. Since CX-17 all of them are built; the full list of 13 endpoints is in the [README](../README.md#endpoints-v1), and each section below ends with **what changed when it was built**.
 
-## Resume ranking (idea from CX-11; to be built with the unified API in CX-17)
+## Resume ranking (idea from CX-11; built in CX-17)
 
 `POST /v1/resumes/rank` ranks the resumes for one job. It is a shortlist aid for a recruiter: every candidate decision is made by a person.
 
@@ -69,7 +69,15 @@ Ideas for endpoints that are designed but not built yet. Each one lists its inpu
 | Ranking quality vs the human labels | `tests/test_fairness.py` | at least 47 / 48 top-5 hits, NDCG@5 at least 0.95 |
 | Group gaps and shortlist rates by gender and college tier | `notebooks/12_fairness_audit.ipynb` (needs the vault) | reviewed by a person; see `reports/cx12_fairness_statement.md` |
 
-## Pay-band recommendation (idea from CX-15; to be built with the unified API in CX-17)
+### Built in CX-17: what changed
+`POST /v1/resumes/rank`, HR and Admin only (`X-Demo-User`), as designed. Changes:
+- **Input names:** `{"job_id": "J03", "resumes": [{"resume_id": "...", "resume_text": "..."}]}`; `resume_text` 30 to 20,000 characters; `resume_id` optional (R1, R2 … in order) and unique.
+- **Only the 10 job ads** (`GET /v1/resumes/jobs` lists them), not a custom job: a new ad must first be checked for gender-coded words, because its words become the yardstick (CX-12).
+- **50 resumes per call, not 500:** 50 take 0.13 s on a laptop and about 2 s at the free plan's 0.1 CPU; 500 would hold one of its 2 worker threads for about 20 s. Larger lists are sent in several calls.
+- **No `top_k`:** every resume comes back, ranked. `points` is three fields (`points_required`, `points_nice`, `points_text`), and the masking and "years never scored" are stated in `note`.
+- **Not built yet:** the *"few skills found"* warning.
+
+## Pay-band recommendation (idea from CX-15; built in CX-17)
 
 `POST /v1/pay/band` recommends an offer range for one hire. It is advice for the hiring manager and HR: a person makes the offer.
 
@@ -118,7 +126,11 @@ Ideas for endpoints that are designed but not built yet. Each one lists its inpu
 | Gaps by gender and career gap, history vs model | `notebooks/15_pay_bands.ipynb` (needs the vault) | shipped model within ±0.1 points; reviewed by a person |
 | New offers made with the band | CX-18 monitoring | the same gap table on every new batch of hires |
 
-## Headcount forecast (idea from CX-16; to be built with the unified API in CX-17)
+### Built in CX-17: what changed
+`POST /v1/pay/band` and `GET /v1/pay/roles`, with the input, output and errors above: a protected field gets its own 422 (*"gender is never used: …"*), an unknown role a 404 that points to `GET /v1/pay/roles`. One change:
+- **Open to anyone, not only HR, Admin and hiring managers.** The answer depends only on job inputs and is the same whoever asks, so it reveals nothing about a person; and the try-it page needed one model a visitor can use without signing in. A company that keeps its bands confidential would put the page behind sign-in and bring back the 403 for employees; one that publishes pay ranges in job ads (as pay-transparency rules increasingly require) can leave it open.
+
+## Headcount forecast (idea from CX-16; built in CX-17)
 
 `GET /v1/forecast?department_id=ALL&metric=headcount_end` returns the saved 6-month forecast. It is read from `models/forecast_v1.json` (`headcount-flow-1.0`), so a request never re-fits a model.
 
@@ -141,3 +153,12 @@ Ideas for endpoints that are designed but not built yet. Each one lists its inpu
 - **Who may call it:** headcount totals are not personal data, so every logged-in role can see the company and department forecast. There is no per-person information in it.
 - **Scenarios** (`future_events`, e.g. a planned hiring drive) re-fit in about 2 seconds, too slow for a busy endpoint. A later `POST /v1/forecast/scenario` would run them for HR only, with a rate limit.
 - **Freshness:** the response says `trained_through`. The forecast is re-run monthly as actuals arrive (CX-18 can warn when it is more than 2 months old).
+
+### Built in CX-17: what changed
+`GET /v1/forecast` as designed: the same query rules, a 404 that lists the departments that have the metric, and `trained_through` and the note in every answer. One change: **open to anyone**, not only signed-in roles, because it holds totals and no person.
+
+## Attrition risk list (new in CX-17)
+`GET /v1/attrition/risk?band=High&department_id=D04&limit=20` lists people from the 2026 risk report, highest score first, so HR can see who to talk to first without asking for people one by one.
+- **Who:** HR and Admin only (an employee gets 403, no sign-in 401), like `GET /v1/attrition/risk/{employee_id}` (CX-14): an individual risk score is sensitive.
+- **Query:** `band` High / Medium / Low, `department_id` D01-D10, `limit` 1-100 (default 20); anything else → 422.
+- **Output:** `model_version`, `as_of`, `matching` (people who match), `returned`, and `rows` in the `sample_attrition_risk` format, each with its 3 drivers and the human-review note.

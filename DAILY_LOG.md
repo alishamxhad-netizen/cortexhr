@@ -2,6 +2,13 @@
 One block per working day (template: `docs/templates/DAILY_LOG.md`). Newest at the top.
 
 ---
+**Date:** Day 17 · Week 4 (CX-17) · *17/11/2026*
+**Done today:** Put all six models behind one versioned API: wrote the 13-endpoint list under /v1 first, then added the resume, pay-band, forecast and risk-list endpoints with Pydantic input and output (gender, age or a career gap sent to the pay band gets a 422). Every model loads once at start-up and /v1/health shows it. Pinned the 33 runtime packages in requirements.txt, wrote smoke_test.py (health and one real prediction per model) and a try-it page that runs the same checks from a phone, and compared 7 hosting options: Render Free, because it is free without a card, builds my Dockerfile from GitHub and has a region in Singapore. Rehearsed at free-plan limits (0.1 CPU, 512 MB): ready in 31 s, 214 MB, 12 of 12 checks. 32 new tests, 434 in total.
+**Doing next:** deploy from GitHub on Render, run the smoke test against the live address from the laptop and the phone, then CX-18, monitoring.
+**Blocked by:** nothing
+**One thing I learned:** with 100 callers at once the CPU broke first, as I guessed, but the real danger was the health check: stuck 16-24 s behind the model calls, it would have failed Render's 5-second limit and got the service restarted mid-burst. Making health async and using 2 threads instead of 40 brought it under 2 s. More threads do not create CPU.
+
+---
 **Date:** Day 16 · Week 4 (CX-16) · *16/11/2026*
 **Done today:** Forecast headcount and exits for October 2026 to March 2027. Looked at 81 months of history (170 → 441 people; hires peak in June and January, exits in May and March). Built the baseline "same as last year plus trend" and rebuilt the kit's sample method, which reproduces sample_forecast exactly. My model forecasts hires and exits with statsmodels count models (seasons and the workforce events in them) and simulates 4,000 futures for an 80% range. On the hidden last 6 months the baseline won (MAE 4.3 vs 8.9); over 31 windows my model halves its error (5.7 vs 9.2) and its range held 91% of actuals. Forecast: about 449 by March 2027 (434-465). 13 new tests, 402 in total.
 **Doing next:** CX-17, putting every model behind one live API.

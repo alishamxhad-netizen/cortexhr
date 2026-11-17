@@ -1,4 +1,5 @@
-"""Request and response shapes for the anomaly service (CX-08).
+"""Request and response shapes for the CortexHR API: the anomaly service (CX-08), the chat (CX-09/10) and, since
+CX-17, attrition risk, the resume screener, pay bands and the forecast.
 
 Validation rejects input that cannot be a real record (wrong types, missing fields, 45 days in a month,
 negative pay). It must NOT reject the mistakes we want to catch: a negative net pay, a 10x gross,
@@ -188,3 +189,162 @@ class ChatOut(BaseModel):
     role: str = Field(description="The role used for permissions: from the login, or ANONYMOUS without one")
     data_calls: list[str] = Field(description="Every data call made for this reply (empty for small talk and FAQs)")
     model_version: str
+
+
+# ------------------------------------------------------------------ CX-17: attrition risk (CX-14), resumes (CX-11/12),
+#                                                                     pay bands (CX-15), forecast (CX-16)
+class RiskOut(BaseModel):
+    """One row of the sample_attrition_risk format."""
+    prediction_id: str
+    employee_id: str
+    department_id: str
+    as_of_date: str
+    risk_score_12m: float = Field(ge=0, le=1)
+    risk_band: Literal["High", "Medium", "Low"]
+    top_reason_1: str
+    top_reason_2: str
+    top_reason_3: str
+    model_version: str
+    model_note: str
+
+
+class RiskListOut(BaseModel):
+    model_version: str
+    as_of: str
+    matching: int = Field(description="People who match the filters")
+    returned: int
+    rows: list[RiskOut] = Field(description="Highest score first")
+
+
+class ResumeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")      # name, gender, age, city... are never accepted as fields
+
+    resume_id: str | None = Field(None, pattern=ID, description="Your own id; R1, R2... in order if left out")
+    resume_text: str = Field(min_length=30, max_length=20_000,
+                             description="The resume as plain text. Name, email, city, employers, college tier and "
+                                         "personal-details lines are masked before anything is scored")
+
+
+class ResumeRankIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    job_id: str = Field(pattern=r"^J\d{2}$", examples=["J03"], description="One of the 10 job ads (GET /v1/resumes/jobs)")
+    resumes: list[ResumeIn] = Field(min_length=1, max_length=50)
+
+    @model_validator(mode="after")
+    def unique_ids(self):
+        ids = [r.resume_id for r in self.resumes if r.resume_id]
+        if len(ids) != len(set(ids)):
+            raise ValueError("resume_id values must be unique")
+        return self
+
+
+class ResumeScoreOut(BaseModel):
+    rank: int
+    resume_id: str
+    score: float = Field(ge=0, le=100, description="Out of 100: required skills 50 + nice-to-have 20 + wording match 30")
+    points_required: float
+    points_nice: float
+    points_text: float
+    required_found: list[str]
+    required_missing: list[str]
+    nice_found: list[str]
+    years_found: float | None = Field(description="Shown, never scored (more years would mostly reward age)")
+    min_years: int
+    meets_min_years: bool | None
+    explanation: str
+
+
+class ResumeRankOut(BaseModel):
+    job_id: str
+    job_title: str
+    model_version: str
+    ranked: list[ResumeScoreOut]
+    note: str
+
+
+class JobOut(BaseModel):
+    job_id: str
+    job_title: str
+    department_id: str
+    job_level: int
+    min_experience_years: int
+    required_skills: list[str]
+    nice_to_have_skills: list[str]
+
+
+PROTECTED = ("gender", "sex", "age", "date_of_birth", "career_gap_months", "career_gap", "marital_status", "religion",
+             "caste", "name", "candidate_name", "current_salary", "location", "work_location", "education")
+
+
+class PayBandIn(BaseModel):
+    """Job-related inputs only. Anything else is refused, and a protected detail gets its own clear message."""
+    model_config = ConfigDict(extra="forbid")
+
+    role_id: str = Field(pattern=r"^R\d{3}$", examples=["R002"], description="A role with a 2026 band (GET /v1/pay/roles)")
+    prior_experience_years: float = Field(ge=0, le=45, examples=[4])
+    job_level: int | None = Field(None, ge=1, le=5, description="Default: the role's own level")
+    market_index: float = Field(1.0, gt=0.5, le=3.0, description="1.0 = April 2026 prices; 1.055 a year later")
+
+    @model_validator(mode="before")
+    @classmethod
+    def no_protected_details(cls, data):
+        if isinstance(data, dict):
+            sent = [k for k in data if str(k).lower() in PROTECTED]
+            if sent:
+                raise ValueError(f"{', '.join(sent)} is never used: a band depends only on the role, its level and "
+                                 "prior experience, so the same job gets the same band whoever asks")
+        return data
+
+
+class RoleBand(BaseModel):
+    min: int
+    mid: int
+    max: int
+
+
+class PayBandOut(BaseModel):
+    role_id: str
+    job_level: int
+    prior_experience_years: float
+    low: int
+    mid: int
+    high: int
+    role_band_2026: RoleBand
+    based_on_past_hires_in_role: int
+    model_version: str
+    note: str
+
+
+class RoleOut(BaseModel):
+    role_id: str
+    department_id: str
+    department: str
+    job_level: int
+    band_min_2026: int
+    band_mid_2026: int
+    band_max_2026: int
+    past_hires: int
+
+
+FORECAST_METRICS = ("headcount_end", "exits", "attrition_rate_monthly_pct", "hires")
+
+
+class ForecastRow(BaseModel):
+    forecast_id: str
+    metric: str
+    department_id: str
+    forecast_month: str
+    forecast_value: float
+    lower_80: float
+    upper_80: float
+
+
+class ForecastOut(BaseModel):
+    model_version: str
+    trained_through: str
+    department_id: str
+    metric: str
+    method: str
+    note: str
+    rows: list[ForecastRow]

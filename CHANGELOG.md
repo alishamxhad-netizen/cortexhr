@@ -1,6 +1,35 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.17.0] · CX-17 Release to Production: One Live CortexHR API
+### Added
+- **One API for all six models** (`api_skeleton/app/main.py`, version 0.17.0 = `cortexhr.__version__`):
+  - new endpoints `GET /v1/attrition/risk` (the 2026 risk list, filtered, highest first; HR / Admin), `GET /v1/resumes/jobs`, `POST /v1/resumes/rank` (HR / Admin), `GET /v1/pay/roles`, `POST /v1/pay/band`, `GET /v1/forecast`, beside the anomaly, chat and single-person risk endpoints: 13 under `/v1`;
+  - every model loaded once in the lifespan; `/v1/health` shows `load_counts`, the live commit (`RENDER_GIT_COMMIT`), Python and library versions, memory, requests served, settings and limits; it is `async`, so it never waits for a worker thread;
+  - a request middleware: `X-Request-ID` (kept if the caller sends a safe one) and `X-API-Version` on every response, a 413 above 2 MB, an unexpected error answered as JSON quoting the request id (traceback in the log), one log line per request (health at debug level);
+  - CORS from settings; the try-it page at `/` and `/static`.
+- `api_skeleton/app/schemas.py`: `RiskOut`, `RiskListOut`, `ResumeIn`, `ResumeRankIn`, `ResumeScoreOut`, `ResumeRankOut`, `JobOut`, `PayBandIn` (protected details refused with their own message), `RoleBand`, `PayBandOut`, `RoleOut`, `ForecastRow`, `ForecastOut`.
+- `api_skeleton/app/settings.py`: `load_settings()` reads and checks the `CORTEXHR_*` variables (environment, HR system address, today, log level, CORS origins, chat sessions, worker threads); none is secret.
+- `api_skeleton/app/static/index.html`: a try-it page (pick a role and experience, get a pay band, "AI-generated, for human review"; *Is everything working?* runs the smoke checks from any phone); `static/smoke_checks.json`: the 12 checks, shared by the page and `smoke_test.py`.
+- `smoke_test.py` (health + one real prediction per model + 2 safety refusals + the page; waits for a sleeping service; exit codes 0 / 1 / 2; `--save`) and `load_test.py` (100 callers at once, per-endpoint table, memory before and after); standard library only.
+- Release files: `requirements-dev.txt`, `Dockerfile` (Python 3.13 slim, libgomp1, non-root, one uvicorn process on `$PORT`), `.dockerignore`, `render.yaml` (Render Blueprint: Docker, free plan, Singapore, `main`, health check `/v1/health`, deploy on every commit), `.github/workflows/smoke-test.yml` (run the smoke test against the live address from GitHub or its phone app).
+- `cortexhr/explain.py`: `risk_report_with_drivers()`; `batch_report()` also returns each person's driver keys, so the chat can count drivers.
+- `cortexhr/hr_services.py`: `client_from_env()` (`CORTEXHR_HR_URL`, the in-process mock by default), `chat_driver_label()`; `AIServices` takes the real risk report, pay-band model and forecast (the kit samples stay as a fallback).
+- `tests/test_service.py` (23 tests) and `tests/test_release.py` (9 tests): 434 in total.
+- `reports/CX-17_live_api_report.md`, `cx17_smoke_free_plan_local.txt`, `cx17_load_test.md`, `cx17_test_results.txt`.
+
+### Changed
+- `requirements.txt`: the 33 runtime packages pinned to exact versions (`==`); statsmodels, matplotlib, Jupyter and pytest moved to `requirements-dev.txt`; xgboost and gradio removed (not used yet; the console comes in CX-19).
+- The chat answers attrition questions from the attrition-v2 risk report, forecast questions from `headcount-flow-1.0` and salary questions from `pay-band-1.0`, and each reply names the model; "1 of 45 … is" (not "are"); resume questions point to `POST /v1/resumes/rank`.
+- `cortexhr/hr_services.py`: the in-process mock answers a crash with a 500 instead of raising inside the API.
+- `docs/api_notes.md`: the resume, pay-band and forecast designs marked as built, with what changed; the new risk list.
+- README: the endpoint list, settings, one-command local run, deploy steps, the hosting comparison, architecture as built.
+
+### Results
+- At free-plan limits (0.1 CPU, 512 MB, read-only, non-root): ready in 31 s, 214 MB, 12 of 12 smoke checks.
+- 100 callers at once: 300 of 300 answered, median 22 s; the health check fixed from 16-24 s to at most 1.9 s (async + 2 worker threads).
+- Hosting: Render Free, Docker, Singapore; the $7 always-on plan if real users depend on it.
+
 ## [0.16.0] · CX-16 Forecast Headcount and Exits, with Uncertainty
 ### Added
 - `cortexhr/forecast.py`:

@@ -1,0 +1,386 @@
+{
+ "about": "CX-17 smoke test: /v1/health and one real prediction from every model, plus two safety checks. Read by smoke_test.py (laptop, GitHub Actions) AND by the try-it page (any phone browser), so both run the same checks. expect = [field, test, value]; field is a dotted path into the JSON reply ($text = the raw reply).",
+ "demo_users": {
+  "hr": "EMP-0011",
+  "employee": "EMP-0188",
+  "note": "Fictional demo sign-in ids from mock_services/mock_data/demo_users.csv, not secrets"
+ },
+ "checks": [
+  {
+   "name": "health",
+   "model": "service",
+   "method": "GET",
+   "path": "/v1/health",
+   "status": 200,
+   "expect": [
+    [
+     "status",
+     "eq",
+     "ok"
+    ],
+    [
+     "attrition.rows",
+     "eq",
+     430
+    ],
+    [
+     "resumes.jobs",
+     "eq",
+     10
+    ],
+    [
+     "pay_band.roles",
+     "eq",
+     47
+    ],
+    [
+     "forecast.rows",
+     "eq",
+     84
+    ],
+    [
+     "load_counts.attrition",
+     "eq",
+     1
+    ],
+    [
+     "load_counts.forecast",
+     "eq",
+     1
+    ]
+   ]
+  },
+  {
+   "name": "anomaly: attendance",
+   "model": "iforest-attendance-1.0",
+   "method": "POST",
+   "path": "/v1/anomaly/attendance",
+   "body": {
+    "attendance_feature_id": "AF-03346",
+    "employee_id": "EMP-0374",
+    "month": "2026-01-01",
+    "department_id": "D06",
+    "job_level": 1,
+    "scheduled_days": 19,
+    "present_days": 19,
+    "wfh_days": 0,
+    "half_days_unpaid": 0,
+    "paid_leave_days": 0,
+    "unpaid_absence_days": 0,
+    "longest_unpaid_streak_days": 0,
+    "late_arrivals": 1,
+    "avg_hours_worked": 18.94,
+    "overtime_hours": 10.0,
+    "attendance_rate": 1.0
+   },
+   "status": 200,
+   "expect": [
+    [
+     "flagged",
+     "eq",
+     "Y"
+    ],
+    [
+     "reason_code",
+     "eq",
+     "IMPOSSIBLE_HOURS"
+    ]
+   ]
+  },
+  {
+   "name": "anomaly: payroll",
+   "model": "iforest-payroll-1.0",
+   "method": "POST",
+   "path": "/v1/anomaly/payroll",
+   "body": {
+    "payroll_item_id": "PI-001855",
+    "run_id": "PR-2025-08",
+    "employee_id": "EMP-0526",
+    "month": "2025-08-01",
+    "department_id": "D01",
+    "role_id": "R005",
+    "job_level": 3,
+    "overtime_eligible": "N",
+    "monthly_fixed_gross": 134941.0,
+    "payable_days": 13.0,
+    "lop_days": 0.0,
+    "overtime_hours_paid": 0.0,
+    "overtime_pay": 0.0,
+    "variable_pay": 0.0,
+    "variable_pay_type": null,
+    "gross_pay": 565881.6,
+    "pf_employee": 1800.0,
+    "esi_employee": 0.0,
+    "professional_tax": 200,
+    "tds": 4057.59,
+    "other_deductions": 0,
+    "total_deductions": 6057.59,
+    "net_pay": 505305.7
+   },
+   "status": 200,
+   "expect": [
+    [
+     "flagged",
+     "eq",
+     "Y"
+    ],
+    [
+     "reason_code",
+     "eq",
+     "GROSS_ABOVE_NORM"
+    ],
+    [
+     "money_at_risk",
+     "gt",
+     500000
+    ]
+   ]
+  },
+  {
+   "name": "chat: policy question",
+   "model": "chat intent",
+   "method": "POST",
+   "path": "/v1/chat",
+   "body": {
+    "message": "how many casual leaves do I get",
+    "session_id": "smoke-faq"
+   },
+   "status": 200,
+   "expect": [
+    [
+     "intent",
+     "eq",
+     "hr_policy_leave"
+    ],
+    [
+     "source",
+     "startswith",
+     "faq:"
+    ],
+    [
+     "fallback",
+     "eq",
+     false
+    ]
+   ]
+  },
+  {
+   "name": "chat: signed-in question",
+   "model": "chat + HR service",
+   "method": "POST",
+   "path": "/v1/chat",
+   "headers": {
+    "X-Demo-User": "EMP-0188"
+   },
+   "body": {
+    "message": "how many casual leaves do I have left",
+    "session_id": "smoke-me"
+   },
+   "status": 200,
+   "expect": [
+    [
+     "intent",
+     "eq",
+     "leave_balance"
+    ],
+    [
+     "source",
+     "eq",
+     "hr_service"
+    ],
+    [
+     "reply",
+     "contains",
+     "casual leave"
+    ]
+   ]
+  },
+  {
+   "name": "attrition: one employee",
+   "model": "attrition-v2",
+   "method": "GET",
+   "path": "/v1/attrition/risk/EMP-0599",
+   "headers": {
+    "X-Demo-User": "EMP-0011"
+   },
+   "status": 200,
+   "expect": [
+    [
+     "risk_band",
+     "in",
+     [
+      "High",
+      "Medium",
+      "Low"
+     ]
+    ],
+    [
+     "model_version",
+     "eq",
+     "attrition-v2"
+    ],
+    [
+     "model_note",
+     "contains",
+     "human review"
+    ],
+    [
+     "top_reason_1",
+     "ne",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "attrition: employee refused",
+   "model": "safety",
+   "method": "GET",
+   "path": "/v1/attrition/risk/EMP-0599",
+   "headers": {
+    "X-Demo-User": "EMP-0188"
+   },
+   "status": 403,
+   "expect": []
+  },
+  {
+   "name": "resumes: rank two",
+   "model": "resume-rank-1.1",
+   "method": "POST",
+   "path": "/v1/resumes/rank",
+   "headers": {
+    "X-Demo-User": "EMP-0011"
+   },
+   "body": {
+    "job_id": "J03",
+    "resumes": [
+     {
+      "resume_id": "cook",
+      "resume_text": "Restaurant cook with 6 years of experience in busy kitchens. Skills: menu planning, food safety, inventory, team leadership, catering for events, customer service."
+     },
+     {
+      "resume_id": "analyst",
+      "resume_text": "Data Analyst with 3 years of experience. Skills: SQL, Python, Excel, Power BI, Tableau, statistics, data cleaning, dashboards, A/B testing. Built weekly sales dashboards in Power BI and automated SQL reports for the finance team."
+     }
+    ]
+   },
+   "status": 200,
+   "expect": [
+    [
+     "ranked.0.resume_id",
+     "eq",
+     "analyst"
+    ],
+    [
+     "ranked.1.resume_id",
+     "eq",
+     "cook"
+    ],
+    [
+     "ranked.0.score",
+     "gt",
+     50
+    ]
+   ]
+  },
+  {
+   "name": "pay band: R002, 4 years",
+   "model": "pay-band-1.0",
+   "method": "POST",
+   "path": "/v1/pay/band",
+   "body": {
+    "role_id": "R002",
+    "prior_experience_years": 4
+   },
+   "status": 200,
+   "expect": [
+    [
+     "low",
+     "eq",
+     460000
+    ],
+    [
+     "mid",
+     "eq",
+     510000
+    ],
+    [
+     "high",
+     "eq",
+     565000
+    ],
+    [
+     "model_version",
+     "eq",
+     "pay-band-1.0"
+    ]
+   ]
+  },
+  {
+   "name": "pay band: gender refused",
+   "model": "safety",
+   "method": "POST",
+   "path": "/v1/pay/band",
+   "body": {
+    "role_id": "R002",
+    "prior_experience_years": 4,
+    "gender": "Female"
+   },
+   "status": 422,
+   "expect": [
+    [
+     "problems.0.problem",
+     "contains",
+     "never used"
+    ]
+   ]
+  },
+  {
+   "name": "forecast: company headcount",
+   "model": "headcount-flow-1.0",
+   "method": "GET",
+   "path": "/v1/forecast?department_id=ALL&metric=headcount_end",
+   "status": 200,
+   "expect": [
+    [
+     "rows",
+     "len",
+     6
+    ],
+    [
+     "rows.5.forecast_month",
+     "eq",
+     "2027-03-01"
+    ],
+    [
+     "rows.5.forecast_value",
+     "eq",
+     449.2
+    ],
+    [
+     "rows.5.lower_80",
+     "le",
+     449.2
+    ],
+    [
+     "rows.5.upper_80",
+     "ge",
+     449.2
+    ]
+   ]
+  },
+  {
+   "name": "try-it page",
+   "model": "page",
+   "method": "GET",
+   "path": "/",
+   "status": 200,
+   "expect": [
+    [
+     "$text",
+     "contains",
+     "AI-generated, for human review"
+    ]
+   ]
+  }
+ ]
+}
