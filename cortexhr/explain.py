@@ -263,12 +263,22 @@ def top_reasons(contrib: pd.Series, r: pd.Series, t: pd.Series, parts: pd.Series
 def risk_report(bundle: dict, rows: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Score, band and 3 reasons for every row, in the columns of sample_attrition_risk.
     Returns (report, contributions): contributions = SHAP per person and driver, for charts and checks."""
+    report, contrib, _ = risk_report_with_drivers(bundle, rows)
+    return report, contrib
+
+
+def risk_report_with_drivers(bundle: dict, rows: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """risk_report() plus which driver each of the 3 reasons comes from (CX-17: the chat counts the most common
+    drivers among high-risk people without parsing sentences). The report itself is identical."""
     score = at.predict_proba(bundle, rows)
     shap_df, _ = shap_values(bundle, rows)
     contrib = driver_contributions(shap_df)
     raw = raw_values(bundle, rows)
     typical = typical_values(raw)
-    reasons = [top_reasons(contrib.iloc[i], raw.iloc[i], typical, shap_df.iloc[i]) for i in range(len(rows))]
+    pairs = [reason_pairs(contrib.iloc[i], raw.iloc[i], typical, shap_df.iloc[i]) for i in range(len(rows))]
+    reasons = [[text for _, text in p] for p in pairs]
+    drivers = pd.DataFrame([[key for key, _ in p] for p in pairs], columns=["driver_1", "driver_2", "driver_3"],
+                           index=rows["employee_id"].to_numpy())
     report = pd.DataFrame({
         "prediction_id": [f"AR-{i:04d}" for i in range(1, len(rows) + 1)],
         "employee_id": rows["employee_id"].to_numpy(), "department_id": rows["department_id"].to_numpy(),
@@ -277,7 +287,7 @@ def risk_report(bundle: dict, rows: pd.DataFrame) -> tuple[pd.DataFrame, pd.Data
         "top_reason_1": [r[0] for r in reasons], "top_reason_2": [r[1] for r in reasons], "top_reason_3": [r[2] for r in reasons],
         "model_version": bundle["model_version"], "model_note": MODEL_NOTE,
     })
-    return report[OUTPUT_COLUMNS], contrib.set_index(rows["employee_id"].to_numpy())
+    return report[OUTPUT_COLUMNS], contrib.set_index(rows["employee_id"].to_numpy()), drivers
 
 
 def batch_report(version: str = at.MODEL_VERSION) -> dict:
@@ -287,8 +297,8 @@ def batch_report(version: str = at.MODEL_VERSION) -> dict:
 
     bundle = at.load_attrition(version)
     rows = load_sheet("attrition_scoring_2026")
-    report, _ = risk_report(bundle, rows)
-    return {"report": report.set_index("employee_id", drop=False), "model_version": bundle["model_version"],
+    report, _, drivers = risk_report_with_drivers(bundle, rows)
+    return {"report": report.set_index("employee_id", drop=False), "drivers": drivers, "model_version": bundle["model_version"],
             "as_of": str(report["as_of_date"].iloc[0]), "rows": len(report),
             "rebuilt_on_load": bool(bundle.get("rebuilt_on_load")), "loaded_at": datetime.now().isoformat(timespec="seconds")}
 

@@ -472,22 +472,27 @@ class DialogueManager:
         r = self.ai.attrition_risk(dept)
         name = self.slots.department_label(dept)
         share, company = r["high"] / r["people"], r["company_high"] / r["company_people"]
-        about = f"(Demo baseline model {r['model_version']}, scores as of {date_label(r['as_of'])}.)"
+        who = "Model" if r.get("source") == "model" else "Kit sample model"
+        about = f"({who} {r['model_version']}, scores as of {date_label(r['as_of'])}.)"
         company_note = "" if dept == "ALL" else f" (company: {company:.0%})"
         if r["high"] == 0:
             return f"No one in {name} is in the high-risk band ({r['people']} people scored). {about}", "ai_service", slots
         drivers = [d for d, _ in r["drivers"]]
         if mode == "why":
-            counts = _names([f"{d} ({n} of {r['high']})" for d, n in r["drivers"]])
+            if r["high"] == 1:
+                lead = f"For the one high-risk employee in {name}, the reasons are {_names(drivers)}."
+            else:
+                counts = _names([f"{d} ({n} of {r['high']})" for d, n in r["drivers"]])
+                lead = f"Among the {r['high']} high-risk employees in {name}, the most common reasons are {counts}."
             if share > company * 1.2:
                 compare = f"At {share:.0%}, {name} is above the company's {company:.0%}."
             elif share < company * 0.8:
                 compare = f"Note: at {share:.0%}, {name} is actually below the company's {company:.0%}."
             else:
                 compare = f"At {share:.0%}, {name} is close to the company's {company:.0%}."
-            return (f"Among the {r['high']} high-risk employees in {name}, the most common reasons are {counts}. "
-                    f"{compare} Predictions support HR; they do not decide. {about}", "ai_service", slots)
-        return (f"{r['high']} of {r['people']} employees in {name} ({share:.0%}) are in the high-risk band"
+            return f"{lead} {compare} Predictions support HR; they do not decide. {about}", "ai_service", slots
+        verb = "is" if r["high"] == 1 else "are"
+        return (f"{r['high']} of {r['people']} employees in {name} ({share:.0%}) {verb} in the high-risk band"
                 f"{company_note}. Top drivers: {_names(drivers)}. Predictions support HR; they do not decide. "
                 f"{about}", "ai_service", slots)
 
@@ -500,20 +505,32 @@ class DialogueManager:
         gap = f" ({missing} of the months asked are beyond the forecast.)" if missing else ""
         return (f"Forecast headcount for {self.slots.department_label(dept)} at the end of {month_label(last['ym'])}: "
                 f"about {last['forecast_value']:.0f} (80% range {last['lower_80']:.0f} to {last['upper_80']:.0f}). "
-                f"Month by month: {months}.{gap} (Demo baseline forecast {r['model_version']}, trained through "
-                f"{month_label(r['trained_through'])}.)", "ai_service", slots | {"department": dept})
+                f"Month by month: {months}.{gap} ({'Forecast' if r.get('source') == 'model' else 'Kit sample forecast'} "
+                f"{r['model_version']}, trained through {month_label(r['trained_through'])}.)", "ai_service",
+                slots | {"department": dept})
 
     def _salary_band_query(self, user, slots, mode):
         r = self.ai.salary_band(slots["job_title"])
+        if r.get("source") == "model":                                     # CX-15 pay-band model
+            dept = self.slots.department_label(r["department"])
+            which = (f" The job ad has no role code, so this uses {r['role_id']}, the most common of {r['roles_at_level']} "
+                     f"{dept} level-{r['level']} roles." if r["roles_at_level"] > 1 else "")
+            band = r["role_band"]
+            return (f"Suggested offer for {r['job_title']} ({dept}, level {r['level']}) for a hire with {r['experience']:g} "
+                    f"years' experience (the job's minimum): {inr(r['low'])} to {inr(r['high'])} a year (mid {inr(r['mid'])}), "
+                    f"inside the role's 2026 band of {inr(band['min'])} to {inr(band['max'])}. Based on {r['past_hires']} past "
+                    f"hires, job-related inputs only. This is guidance, not a decision.{which} ({r['model_version']})",
+                    "ai_service", slots)
         more = (f" There are {r['bands_at_level']} bands at this level; this is the most common one."
                 if r["bands_at_level"] > 1 else "")
         return (f"Suggested band for {r['job_title']} ({self.slots.department_label(r['department'])}, level {r['level']}): "
                 f"{inr(r['low'])} to {inr(r['high'])} a year (midpoint {inr(r['mid'])}). This is guidance, not a decision."
-                f"{more} (From the 2026 pay-band table; a model-based suggestion comes in CX-15.)", "ai_service", slots)
+                f"{more} (From the 2026 pay-band table; the live API answers with the CX-15 pay-band model.)", "ai_service", slots)
 
     def _resume_score_request(self, user, slots, mode):
-        return (f"I understood: score a resume for {slots['job_title']}. Resume scoring is not connected to the chat yet "
-                "(it comes with the resume screener in CX-11), so I cannot score it here.", "not_available_yet", slots)
+        return (f"I understood: score a resume for {slots['job_title']}. The chat cannot read a resume, but the screener "
+                "can: HR and Admin paste it into POST /v1/resumes/rank (or the console's screener) and get the score with "
+                "the skills found and missing.", "not_available_yet", slots)
 
     def _holiday_list(self, user, slots, mode):
         faq_id, score = self.bot.best_faq(chat.basic_clean(self._message), "holiday_list")

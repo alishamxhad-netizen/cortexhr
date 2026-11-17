@@ -5,10 +5,15 @@ small talk never touches data.
                  here, never from the message or the request body ("I am HR" changes nothing).
   HRClient       the mock HR system over HTTP (mock_services/mock_server.py, port 9000), always called AS the
                  signed-in user (header X-Demo-User). It only holds that user's own records.
+                 client_from_env() (CX-17): CORTEXHR_HR_URL picks it. "in-process" (the default) runs the same mock
+                 inside the API, so one deployed service needs no second server; a URL points at a real HR system.
   AIServices     CortexHR's own answers, called in-process:
                    payroll flags, unusual attendance  -> the CX-08 detectors (real scores)
-                   attrition risk, headcount forecast -> the kit's sample service outputs (stand-ins until CX-13 / CX-16)
-                   salary band                        -> the 2026 pay-band table (until the CX-15 model)
+                   attrition risk                     -> the CX-14 risk batch (attrition-v2), aggregate only
+                   headcount forecast                 -> the CX-16 forecast (headcount-flow-1.0)
+                   salary band                        -> the CX-15 pay-band model (pay-band-1.0)
+                 The API passes the three models in (CX-17). Without them (the CX-10 tests and notebook) the kit's
+                 sample outputs and the 2026 band table stand in, and every reply says which one answered.
 """
 from __future__ import annotations
 
@@ -26,6 +31,7 @@ from cortexhr.reasons import rank_flags
 
 MOCK_DIR = ROOT / "mock_services"
 DEFAULT_HR_URL = "http://127.0.0.1:9000"
+IN_PROCESS = "in-process"
 
 
 class ServiceError(Exception):
@@ -100,9 +106,20 @@ def mock_app():
 
 
 def in_process_mock(log: list | None = None, app=None) -> HRClient:
-    """The same mock HR service without starting a server (tests, notebook): TestClient calls the app directly."""
-    from fastapi.testclient import TestClient
-    return HRClient(base_url="in-process mock", http=TestClient(app or mock_app()), log=log)
+    """The same mock HR service without starting a server: TestClient calls the app directly. A crash inside the
+    mock comes back as a 500 (-> ServiceError, a polite reply), never as an exception through the chat."""
+    import warnings
+    with warnings.catch_warnings():   # Starlette suggests httpx2 for TestClient; httpx works and is pinned: revisit on upgrade
+        warnings.filterwarnings("ignore", message="Using `httpx` with `starlette.testclient` is deprecated")
+        from fastapi.testclient import TestClient
+    return HRClient(base_url="in-process mock", http=TestClient(app or mock_app(), raise_server_exceptions=False), log=log)
+
+
+def client_from_env(log: list | None = None) -> HRClient:
+    """CORTEXHR_HR_URL: unset or "in-process" -> the mock inside this process (the deployed API);
+    a URL such as http://127.0.0.1:9000 -> that HR service over HTTP."""
+    url = os.environ.get("CORTEXHR_HR_URL", IN_PROCESS).strip()
+    return in_process_mock(log=log) if url in ("", IN_PROCESS) else HRClient(url, log=log)
 
 
 # ------------------------------------------------------------------ CortexHR's own AI answers (in-process)
@@ -126,6 +143,17 @@ DRIVER_LABELS = [   # sample_attrition_risk reason text -> a short driver name (
 ]
 
 
+CHAT_DRIVER = {"experience": "career stage", "attendance_leave": "attendance and leave patterns",   # sensitive: no numbers
+               "time_in_position": "being new to the company or position", "engagement": "engagement survey scores",
+               "performance": "the last performance review", "pay": "pay against the role midpoint"}
+
+
+def chat_driver_label(key: str) -> str:
+    """A CX-14 driver key -> words for an aggregate answer ("the most common reasons are ...")."""
+    from cortexhr.explain import DRIVERS
+    return CHAT_DRIVER.get(key, DRIVERS[key].label.lower())
+
+
 def driver_label(reason: str) -> str:
     for pattern, label in DRIVER_LABELS:
         if re.search(pattern, str(reason)):
@@ -134,10 +162,12 @@ def driver_label(reason: str) -> str:
 
 
 class AIServices:
-    def __init__(self, bundles: dict | None = None, log: list | None = None):
+    def __init__(self, bundles: dict | None = None, log: list | None = None, risk: dict | None = None,
+                 pay=None, forecast: dict | None = None):
         self.bundles = bundles if bundles is not None else scoring.load_bundles()
         self.log = log if log is not None else []
         self.catalog = scoring.reason_catalog()
+        self.risk_batch, self.pay_model, self.forecast_model = risk, pay, forecast     # CX-17: the real models
         self._payroll = self._attendance = self._risk = self._forecast = self._bands = None
         self._scored = {}
 
@@ -175,9 +205,20 @@ class AIServices:
         return {"month": month, "flagged": bool(explained["flagged"]), "reason_code": explained["reason_code"],
                 "reason_text": explained["reason_text"], "model_version": self.bundles["attendance"]["model_version"]}
 
-    # -- attrition risk (kit sample output of the attrition service, aggregate only: never names)
+    # -- attrition risk (aggregate only: never names). The CX-14 batch when the API passes it, else the kit sample.
     def attrition_risk(self, department: str) -> dict:
         self.log.append(f"AI attrition risk {department}")
+        if self.risk_batch is not None:
+            report, drivers = self.risk_batch["report"], self.risk_batch["drivers"]
+            group = report if department == "ALL" else report[report["department_id"] == department]
+            if group.empty:
+                raise NotFound(f"no attrition scores for {department}")
+            high = group[group["risk_band"] == "High"]
+            keys = [k for k in drivers.loc[high.index].to_numpy().ravel() if isinstance(k, str)]
+            return {"department": department, "high": len(high), "people": len(group),
+                    "company_high": int((report["risk_band"] == "High").sum()), "company_people": len(report),
+                    "drivers": collections.Counter(chat_driver_label(k) for k in keys).most_common(3),
+                    "as_of": self.risk_batch["as_of"], "model_version": self.risk_batch["model_version"], "source": "model"}
         if self._risk is None:
             self._risk = load_sheet("sample_attrition_risk")
         risk = self._risk
@@ -190,30 +231,43 @@ class AIServices:
         return {"department": department, "high": len(high), "people": len(group),
                 "company_high": int((risk["risk_band"] == "High").sum()), "company_people": len(risk),
                 "drivers": drivers.most_common(3), "as_of": str(group["as_of_date"].iloc[0]),
-                "model_version": str(group["model_version"].iloc[0])}
+                "model_version": str(group["model_version"].iloc[0]), "source": "kit sample"}
 
-    # -- headcount forecast (kit sample output of the forecasting service)
+    # -- headcount forecast: the CX-16 forecast when the API passes it, else the kit's sample output
     def headcount_forecast(self, department: str, months: list[str]) -> dict:
         self.log.append(f"AI headcount forecast {department}")
         if self._forecast is None:
-            f = load_sheet("sample_forecast")
+            f = (pd.DataFrame(self.forecast_model["rows"]) if self.forecast_model is not None
+                 else load_sheet("sample_forecast"))
             self._forecast = f[f["metric"] == "headcount_end"].assign(ym=lambda d: d["forecast_month"].astype(str).str[:7])
         f = self._forecast[(self._forecast["department_id"] == department) & (self._forecast["ym"].isin(months))]
         if f.empty:
             have = self._forecast["ym"]
             raise NotFound(f"no forecast for those months; forecasts cover {have.min()} to {have.max()}")
         return {"department": department, "rows": f.sort_values("ym")[["ym", "forecast_value", "lower_80", "upper_80"]].to_dict("records"),
-                "model_version": str(f["model_version"].iloc[0]), "trained_through": str(f["trained_through"].iloc[0])}
+                "model_version": str(f["model_version"].iloc[0]), "trained_through": str(f["trained_through"].iloc[0]),
+                "source": "model" if self.forecast_model is not None else "kit sample"}
 
-    # -- salary band (the 2026 band table for the job's department and level)
+    # -- salary band: the CX-15 model when the API passes it, else the 2026 band table for the department and level
     def salary_band(self, job_title: str) -> dict:
         self.log.append(f"AI salary band {job_title}")
         jobs = load_sheet("job_descriptions").set_index("job_title")
         dept, level = jobs.loc[job_title, "department_id"], int(jobs.loc[job_title, "job_level"])
+        if self.pay_model is not None:
+            roles = self.pay_model.roles_
+            same = roles[(roles["department_id"] == dept) & (roles["job_level"] == level)]
+            if not same.empty:              # the job ad has no role id: take that department and level's commonest role
+                role = same.sort_values("past_hires", ascending=False, kind="stable").index[0]
+                years = float(jobs.loc[job_title, "min_experience_years"])
+                r = self.pay_model.recommend(role, years)
+                return {"job_title": job_title, "department": dept, "level": level, "role_id": role,
+                        "roles_at_level": len(same), "experience": years, "low": float(r["low"]), "mid": float(r["mid"]),
+                        "high": float(r["high"]), "role_band": r["role_band_2026"],
+                        "past_hires": r["based_on_past_hires_in_role"], "model_version": r["model_version"], "source": "model"}
         if self._bands is None:
             self._bands = load_sheet("salary_training")
         rows = self._bands[(self._bands["department_id"] == dept) & (self._bands["job_level"] == level)]
         bands = rows.groupby(["band_min_2026", "band_mid_2026", "band_max_2026"]).size().sort_values(ascending=False)
         (low, mid, high), people = bands.index[0], int(bands.iloc[0])
         return {"job_title": job_title, "department": dept, "level": level, "low": float(low), "mid": float(mid),
-                "high": float(high), "bands_at_level": len(bands), "people_on_band": people}
+                "high": float(high), "bands_at_level": len(bands), "people_on_band": people, "source": "band table"}

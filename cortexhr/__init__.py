@@ -22,6 +22,8 @@ attrition attrition v2: LightGBM, nested tuning on the CX-03 folds, paired tests
 explain   every person's risk explained: SHAP drivers, plain-English reasons, the sample_attrition_risk format (CX-14)
 pay       fair pay bands: 2026-rupee offers, job-related inputs, the career-gap penalty neutralised, low / mid / high (CX-15)
 forecast  6-month headcount and exits forecast: hires + exits count models, events, 80% ranges, backtests (CX-16)
+
+The CortexHR API (api_skeleton/app) serves all of them behind /v1 and reports this version (CX-17).
 """
 
-__version__ = "0.16.0"
+__version__ = "0.17.0"
