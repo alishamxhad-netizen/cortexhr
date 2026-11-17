@@ -21,8 +21,8 @@ of real CPU), a chat turn, resume ranking or pay band 100-200 ms, health and for
 `load_test.py`: 100 simulated users start at the same moment (a barrier), each makes 3 requests across the models
 (health, pay band, forecast, two chat turns, attrition, resume ranking, payroll anomaly) = 300 requests, client timeout 60 s.
 Target: the API in a container limited like Render's free plan (0.1 CPU, 512 MB, read-only, non-root), built from
-exactly the files and pinned libraries of the image. The live service is tested the same way after deploying
-(`cx17_load_live.txt`). Runs 1-5 changed one setting at a time; run 6 repeats run 5 with the final committed files
+exactly the files and pinned libraries of the image. The live service was tested the same way after deploying
+(section 5, `cx17_load_live.txt`). Runs 1-5 changed one setting at a time; run 6 repeats run 5 with the final committed files
 (4 helper packages re-pinned to my laptop's versions and a wording fix in the chat), to show the shipped version behaves the same.
 
 | Run | Worker threads | Finished in | Failed | Health check: median / slowest | All requests: median / p95 / slowest | Memory before -> after |
@@ -56,7 +56,24 @@ exactly the files and pinned libraries of the image. The live service is tested 
 * **Keep the precomputed answers precomputed:** attrition and forecast are served from memory (a few ms even under load).
 * **Scale out only with a shared chat memory** (e.g. Redis): today conversations live in the one process.
 
-## 5. Raw outputs
+## 5. The live service (17 November 2026)
+The same test against https://cortexhr-api-xq7p.onrender.com, from my laptop in India to Render's Singapore region
+([`cx17_load_live.txt`](cx17_load_live.txt)):
+
+| | Finished in | Failed | Health check: median / slowest | All requests: median / p95 / slowest | Memory before -> after |
+|---|---|---|---|---|---|
+| Rehearsal, run 6 | 71.7 s | 0 of 300 | 0.6 s / 1.9 s | 22.4 s / 29.3 s / 37.0 s | 215 -> 221 MB |
+| **Live** | **50.4 s** | **0 of 300** | **0.8 s / 3.4 s** | **16.3 s / 20.5 s / 21.2 s** | **197 -> 203 MB** (peak 212) |
+
+* **The same picture:** every request answered, nothing failed, memory flat, and the service was still up after the
+  burst. The queue is still the limit: alone, a request takes 0.3-1.2 s; in the burst the median caller waited 16 s.
+* **Faster than the rehearsal** (6.0 requests a second instead of about 4): Render's free instance gave more CPU than
+  the hard 0.1-CPU limit I tested with. The rehearsal was the pessimistic case, which is the safe way round.
+* **Health stayed inside Render's 5 seconds:** at most 3.4 s, measured from my laptop, so including the trip to
+  Singapore (about 0.3 s even alone). That is less room than in the rehearsal: something for CX-18's monitoring to
+  watch, and a reason for the paid plan if real users depend on the service.
+
+## 6. Raw outputs
 ### Run 1 (40 threads, health in the queue)
 ```
 CortexHR load test -> http://127.0.0.1:10010 | 100 users at once x 3 requests = 300 requests | 2026-11-17 04:34 (UTC+0000)
@@ -152,4 +169,20 @@ resumes: rank two                36      0     192ms   26803    29459    29560ms
 anomaly: payroll                 36      0    1308ms   23057    25165    26162ms
 all answered requests: median 22438 ms, p95 29262 ms, slowest 37003 ms
 server memory: 215 MB before, 221 MB after (peak 221 MB); open chat sessions 81; still up after the burst: yes
+```
+### Live (Render Free, Singapore, 17 Nov 2026)
+```
+CortexHR load test -> https://cortexhr-api-xq7p.onrender.com | 100 users at once x 3 requests = 300 requests | 2026-11-17 14:10 (UTC+0530)
+finished in 50.4 s (6.0 requests/s); outcomes: 200 x300
+endpoint                         ok failed    alone   median      p95   slowest
+health                           37      0     370ms     821     3364     3369ms
+pay band: R002, 4 years          38      0     346ms   16233    19036    19178ms
+forecast: company headcount      39      0     306ms   16461    17604    17715ms
+chat: policy question            39      0     308ms   11193    19032    19180ms
+chat: signed-in question         38      0     275ms   17685    18824    19020ms
+attrition: one employee          37      0     343ms   19524    20880    21196ms
+resumes: rank two                36      0     322ms   20307    20758    21171ms
+anomaly: payroll                 36      0    1210ms   18101    19033    19421ms
+all answered requests: median 16293 ms, p95 20545 ms, slowest 21196 ms
+server memory: 197 MB before, 203 MB after (peak 212 MB); open chat sessions 81; still up after the burst: yes
 ```

@@ -9,9 +9,9 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 ## Live demo
 | What | Link | Status |
 |---|---|---|
-| **CortexHR API**: all six models under `/v1` | *the live link is added here after the first deploy*, see [Deploy it](#deploy-it-cx-17) | CX-17: deploy files ready; runs locally in one command, see [The CortexHR API](#the-cortexhr-api-cx-17) |
-| Try-it page (pick a role, get a pay band; run the smoke test from a phone) | the API's home page `/` | CX-17 |
-| API documentation (every endpoint, *Try it out*) | the API's `/docs` | CX-17 |
+| **CortexHR API**: all six models under `/v1` | **https://cortexhr-api-xq7p.onrender.com/v1/health** | ✅ live since 17 Nov 2026 (CX-17), Render Free, Singapore. After 15 quiet minutes it sleeps, and the next visit takes about a minute |
+| Try-it page (pick a role, get a pay band; run the smoke test from a phone) | **https://cortexhr-api-xq7p.onrender.com** | ✅ live (CX-17) |
+| API documentation (every endpoint, *Try it out*) | **https://cortexhr-api-xq7p.onrender.com/docs** | ✅ live (CX-17) |
 | Insights console | *added in CX-19* | not yet live |
 
 ## Progress
@@ -34,7 +34,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | | **CX-14** | Explain every person's risk | ✅ Done | [report](reports/CX-14_explain_risk_report.md) · [430-row risk report](reports/cx14_attrition_risk_2026.csv) · [10 sample rows](reports/cx14_sample_10_rows.md) · [SHAP chart](reports/figures/cx14_shap_summary.png) · [notebook](notebooks/14_explain_risk.ipynb) |
 | | **CX-15** | Recommend fair pay bands | ✅ Done | [report](reports/CX-15_pay_bands_report.md) · [metrics table](reports/cx15_metrics.md) · [gap table](reports/cx15_gap_table.md) · [gap chart](reports/figures/cx15_gaps.png) · [notebook](notebooks/15_pay_bands.ipynb) |
 | 4 · Go-live | **CX-16** | Forecast headcount and exits, with uncertainty | ✅ Done | [report](reports/CX-16_forecast_report.md) · [backtest table](reports/cx16_backtest.md) · [forecast chart](reports/figures/cx16_forecast.png) · [notebook](notebooks/16_forecast.ipynb) |
-| | **CX-17** | Release to production: one live CortexHR API | ✅ Built · live evidence after deploy | [report](reports/CX-17_live_api_report.md) · [smoke test at free-plan limits](reports/cx17_smoke_free_plan_local.txt) · [100-caller load test](reports/cx17_load_test.md) · [`main.py`](api_skeleton/app/main.py) · [`smoke_test.py`](smoke_test.py) |
+| | **CX-17** | Release to production: one live CortexHR API | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com) | [report](reports/CX-17_live_api_report.md) · [live smoke test](reports/cx17_smoke_live.txt) · [live load test](reports/cx17_load_live.txt) · [100-caller load test write-up](reports/cx17_load_test.md) · [`main.py`](api_skeleton/app/main.py) · [`smoke_test.py`](smoke_test.py) |
 | | CX-18 … CX-20 | Monitoring, console, model cards | ⏳ | |
 
 ### CX-01 headline results
@@ -231,8 +231,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 ### CX-17 headline results
 | Checklist | Result |
 |---|---|
-| `/v1/health` and every model endpoint work on the live address | 13 endpoints for the six models ([list](#endpoints-v1)); all answer at free-plan limits (0.1 CPU, 512 MB); live: *added after the first deploy* |
-| Smoke test passes against the live URL | `smoke_test.py`: health, one real prediction per model, 2 safety refusals and the try-it page = 12 checks. At free-plan limits **12 of 12** ([output](reports/cx17_smoke_free_plan_local.txt)); live: *after the first deploy* |
+| `/v1/health` and every model endpoint work on the live address | ✅ **https://cortexhr-api-xq7p.onrender.com**: 13 endpoints for the six models ([list](#endpoints-v1)); `/v1/health` ok, version 0.17.0 built from commit `d5c082e`, each model loaded once |
+| Smoke test passes against the live URL | ✅ `smoke_test.py`: health, one real prediction per model, 2 safety refusals and the try-it page = 12 checks. **Live: 12 of 12 in 6.8 s** from my laptop ([output](reports/cx17_smoke_live.txt)) and **12 of 12 in 3.5 s from my phone** ([screenshot](reports/figures/cx17_phone_smoke.jpg)); the GitHub Actions run passed too ([Smoke test (live API)](https://github.com/alishamxhad-netizen/cortexhr/actions/workflows/smoke-test.yml)); before deploying, 12 of 12 at free-plan limits ([output](reports/cx17_smoke_free_plan_local.txt)) |
 | No secret is in the repository | none is needed (no database, no paid keys, no passwords); every setting is a plain environment variable; a test scans every tracked file for 8 kinds of key and password |
 | Hosting choice and reason written down | **Render Free**, Docker, Singapore: [comparison table and why](#hosting-why-render-free) |
 
@@ -240,7 +240,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 * **Pydantic in and out on every endpoint.** Unknown fields are refused; sending gender, age or a career gap to the pay band is refused with a 422 that says it is never used.
 * **Pinned:** `requirements.txt` holds the 33 runtime packages at the exact versions the tests ran with; notebooks and tests add `requirements-dev.txt`. The Docker image installs only the runtime list.
 * **Rehearsed before deploying:** the image's files, a fresh Python 3.13 environment and the Render settings, in a container limited like the free plan (0.1 CPU, 512 MB, read-only, non-root): ready in **31 s**, **214 MB**, 12 of 12 checks.
-* **100 callers at once** ([guess, then test](reports/cx17_load_test.md)): the CPU breaks first, as guessed. All 300 requests were answered with no errors, but the median caller waited about 22 s, and the health check queued for up to 24 s (Render allows 5). Fixed: health no longer waits for a worker thread, and 2 threads instead of 40 → health at most 1.9 s.
+* **100 callers at once** ([guess, then test](reports/cx17_load_test.md)): the CPU breaks first, as guessed. All 300 requests were answered with no errors, but the median caller waited about 22 s, and the health check queued for up to 24 s (Render allows 5). Fixed: health no longer waits for a worker thread, and 2 threads instead of 40 → health at most 1.9 s. **Live** ([output](reports/cx17_load_live.txt)): 300 of 300 answered in 50 s, median wait 16 s, health at most 3.4 s, memory 197 → 203 MB, still up after the burst.
 * **The chat now answers from the real models:** risk from the CX-14 report, pay from the CX-15 recommender, headcount from the CX-16 forecast (before, the kit's samples).
 * **A try-it page** at `/`: pick a role and experience, get a pay band, without the API docs. Its *Is everything working?* button runs the smoke checks from the phone.
 * **434 tests pass.**
@@ -342,7 +342,7 @@ The live API is built by Render **from this GitHub repository**, never from loca
 1. Sign up at [render.com](https://render.com) with **GitHub** (the free plan needs no card) and allow Render to read this repository.
 2. **New + → Blueprint →** pick `cortexhr` → **Apply**. Render reads `render.yaml`: one free web service, `cortexhr-api`, in Singapore.
 3. The first build takes a few minutes (it installs the 33 pinned packages). The deploy is live when the logs show `CortexHR API 0.17.0 ready` and the health check `/v1/health` passes.
-4. Open the address Render shows (for example `https://cortexhr-api.onrender.com`; Render adds letters if the name is taken). After 15 quiet minutes the free service sleeps, and the next visit takes about a minute to wake it.
+4. Open the address Render shows (ours: `https://cortexhr-api-xq7p.onrender.com`). After 15 quiet minutes the free service sleeps, and the next visit takes about a minute to wake it.
 5. **Smoke test the live address:**
    * from the laptop: `python smoke_test.py https://<your-address> --save reports/cx17_smoke_live.txt`
    * from a phone: open the address and tap **Is everything working?** (the same 12 checks, run by the phone's browser), or in the GitHub app: **Actions → Smoke test (live API) → Run workflow** (set the repository variable `CORTEXHR_API_URL` once, or type the address).
@@ -354,17 +354,17 @@ Checked on 17 November 2026 on the providers' own pages (linked below). Prices a
 
 | Option | Memory limit | Sleep behaviour | Build limits | Price per month | Fits CortexHR? |
 |---|---|---|---|---|---|
-| **Render Free** (chosen) | 512 MB, 0.1 CPU | sleeps after 15 min without traffic; about 1 min to wake | Hobby workspace: 500 build minutes and 5 GB bandwidth a month; 750 free instance hours | **$0**, no card to start | ✅ Docker from GitHub, Singapore region, health check, logs. Measured: 214-221 MB used |
+| **Render Free** (chosen) | 512 MB, 0.1 CPU | sleeps after 15 min without traffic; about 1 min to wake | Hobby workspace: 500 build minutes and 5 GB bandwidth a month; 750 free instance hours | **$0**, no card to start | ✅ Docker from GitHub, Singapore region, health check, logs. Measured live: about 200 MB (212 MB at the peak of 100 callers) |
 | Render `0.5c-512mb` | 512 MB, 0.5 CPU | always on | same | $7 | ✅ the upgrade path: 5 times the CPU, no sleep |
 | Koyeb Free | 512 MB, 0.1 vCPU, 2 GB disk | scales to zero after 1 h without traffic | one free service per organization | $0, but their FAQ says a card is required (with a $29 hold to verify it) | ⚠️ Frankfurt or Washington only; card needed |
-| Railway Free | 0.5 GB, 1 vCPU per service | not stated | 10-min build timeout | $1 of usage a month after a 30-day $5 trial; Hobby $5 | ❌ at their rates $1 buys about 100 MB of memory for a month, and we use about 215 MB: Hobby needed |
+| Railway Free | 0.5 GB, 1 vCPU per service | not stated | 10-min build timeout | $1 of usage a month after a 30-day $5 trial; Hobby $5 | ❌ at their rates $1 buys about 100 MB of memory for a month, and we use about 200 MB: Hobby needed |
 | Fly.io | 256 MB to 1 GB (shared CPU) | can stop idle machines | | no free tier: a $1 trial for 7 days, then a card (bills under $5 are waived); 512 MB always on $3.69 | ❌ card needed |
 | Google Cloud Run | you choose | scales to zero (a cold start after idle) | | 2 million requests a month free | ⚠️ needs a billing account (sign-up asks for a card) and more setup |
 | Hugging Face Spaces (CPU Basic) | 16 GB, 2 vCPU | sleeps when unused | | free hardware, but Docker Spaces need PRO ($9) since July 2026 | ❌ not free for Docker any more |
 
-**Why Render Free:** it is the only option here that is free **without a card**, builds the existing `Dockerfile` straight from GitHub on every push, has a region near India (Singapore) and waits for `/v1/health` to pass before a new version takes traffic (a deploy that fails it is cancelled and the old version keeps serving). The service measured 214-221 MB of the 512 MB, so memory is not the limit.
+**Why Render Free:** it is the only option here that is free **without a card**, builds the existing `Dockerfile` straight from GitHub on every push, has a region near India (Singapore) and waits for `/v1/health` to pass before a new version takes traffic (a deploy that fails it is cancelled and the old version keeps serving). Live, the service uses about 200 MB of the 512 MB (212 MB at the peak of 100 callers), so memory is not the limit.
 
-**What it costs us:** 0.1 CPU queues requests when many people call at once (the median of 100 simultaneous callers waited about 22 s), and it sleeps when idle, so the first visit after a quiet spell takes about a minute. That is fine for a training demo with fictional data. **If real HR staff depended on it**, the always-on `0.5c-512mb` plan at **$7 a month** removes the sleep and gives 5 times the CPU: a small, normal business cost, and it is one line in `render.yaml` (`plan: 0.5c-512mb`).
+**What it costs us:** 0.1 CPU queues requests when many people call at once (live, the median of 100 simultaneous callers waited 16 s), and it sleeps when idle, so the first visit after a quiet spell takes about a minute. That is fine for a training demo with fictional data. **If real HR staff depended on it**, the always-on `0.5c-512mb` plan at **$7 a month** removes the sleep and gives 5 times the CPU: a small, normal business cost, and it is one line in `render.yaml` (`plan: 0.5c-512mb`).
 
 Sources: [Render free plan](https://render.com/docs/free) · [Render pricing](https://render.com/pricing) · [Render plan names (Aug 2026)](https://render.com/docs/compute-plans-update.md) · [Render health checks](https://render.com/docs/health-checks) · [Koyeb instances](https://www.koyeb.com/docs/reference/instances) · [Koyeb pricing FAQ](https://www.koyeb.com/docs/faqs/pricing) · [Railway pricing](https://railway.com/pricing) · [Fly.io pricing](https://docs.fly.io/about/pricing) · [Cloud Run pricing](https://cloud.google.com/run/pricing) · [Google Cloud free tier](https://docs.cloud.google.com/free/docs/free-cloud-features) · [Hugging Face Spaces](https://huggingface.co/docs/hub/en/spaces-overview) · [HF forum, 8 July 2026](https://discuss.huggingface.co/t/docker-sdk-now-marked-as-paid-when-creating-a-new-space/177580)
 
@@ -568,7 +568,7 @@ flowchart LR
 * The CX-14 reasons explain the model, not the person: they are drivers, not causes. The 5 models inside v2 agree on a person's #1 input for 63-80% of people. In a real company the 430-row risk report would be HR-only and never in git.
 * The pay bands learn from past offers: they say what comparable people were offered, not what a job is worth, and only penalties we know about (the career gap) are removed. Women's 1.14% like-for-like gap in past offers is reported, not corrected, until HR and legal decide.
 * The forecast expects the recent average: a real change (2026's lower attrition) shows up only gradually, and no freeze, drive or pay change is assumed ahead.
-* The live API runs on Render's free plan: it sleeps after 15 quiet minutes (the next visit waits about a minute), and on 0.1 CPU a burst of 100 callers queues (median wait about 22 s). Real users would need the always-on `0.5c-512mb` plan ($7 a month), and a limit that answers "busy, try again" (503) instead of queueing without end.
+* The live API runs on Render's free plan: it sleeps after 15 quiet minutes (the next visit waits about a minute), and on 0.1 CPU a burst of 100 callers queues (median wait 16 s live). Real users would need the always-on `0.5c-512mb` plan ($7 a month), and a limit that answers "busy, try again" (503) instead of queueing without end.
 * Signing in is a demo header (`X-Demo-User`): anyone can claim any id. Real HR data would need real sign-in, and the browser setting `CORTEXHR_CORS_ORIGINS` stays `*` until the console has an address (CX-19).
 * The API serves the 2026 attrition report and the saved forecast as they were computed; new employees or new months need the notebooks re-run and a new deploy. CX-18 adds drift monitoring to say when.
 * Next: **CX-18**, monitoring.

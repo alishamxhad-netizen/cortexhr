@@ -1,0 +1,14 @@
+CortexHR smoke test -> https://cortexhr-api-xq7p.onrender.com
+  PASS  health                       service                  200     573 ms
+  PASS  anomaly: attendance          iforest-attendance-1.0   200    1127 ms
+  PASS  anomaly: payroll             iforest-payroll-1.0      200    1182 ms
+  PASS  chat: policy question        chat intent              200     306 ms
+  PASS  chat: signed-in question     chat + HR service        200     457 ms
+  PASS  attrition: one employee      attrition-v2             200     411 ms
+  PASS  attrition: employee refused  safety                   403     453 ms
+  PASS  resumes: rank two            resume-rank-1.1          200     468 ms
+  PASS  pay band: R002, 4 years      pay-band-1.0             200     510 ms
+  PASS  pay band: gender refused     safety                   422     522 ms
+  PASS  forecast: company headcount  headcount-flow-1.0       200     401 ms
+  PASS  try-it page                  page                     200     332 ms
+12 of 12 checks passed in 6.8 s | API 0.17.0 (production), commit d5c082e, memory 195 MB | 2026-11-17 14:09 (UTC+0530)
