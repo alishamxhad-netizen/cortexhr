@@ -7,17 +7,18 @@
 | **Release files** | [`requirements.txt`](../requirements.txt) (33 exact pins) · [`Dockerfile`](../Dockerfile) · [`.dockerignore`](../.dockerignore) · [`render.yaml`](../render.yaml) · [`.github/workflows/smoke-test.yml`](../.github/workflows/smoke-test.yml) |
 | **Smoke and load tests** | [`smoke_test.py`](../smoke_test.py) and [`load_test.py`](../load_test.py), standard library only; the checks live in [`smoke_checks.json`](../api_skeleton/app/static/smoke_checks.json), shared with the try-it page |
 | **Tests** | [`tests/test_service.py`](../tests/test_service.py) (23) and [`tests/test_release.py`](../tests/test_release.py) (9); whole suite **434 passed** |
-| **Evidence** | Live API link and live smoke output: added after the first deploy (section 11) · [`cx17_smoke_free_plan_local.txt`](cx17_smoke_free_plan_local.txt) (smoke test at free-plan limits) · [`cx17_load_test.md`](cx17_load_test.md) (100 callers at once) · [`cx17_test_results.txt`](cx17_test_results.txt) |
+| **Evidence** | **Live API: https://cortexhr-api-xq7p.onrender.com** · [`cx17_smoke_live.txt`](cx17_smoke_live.txt) (live smoke test, 12 of 12) · [`cx17_load_live.txt`](cx17_load_live.txt) (100 callers, live) · [`figures/cx17_phone_smoke.jpg`](figures/cx17_phone_smoke.jpg) (from my phone, 12 of 12) · [`cx17_smoke_free_plan_local.txt`](cx17_smoke_free_plan_local.txt) (smoke test at free-plan limits, before deploying) · [`cx17_load_test.md`](cx17_load_test.md) (100 callers at once) · [`cx17_test_results.txt`](cx17_test_results.txt) |
 
 **Result:**
+* **Live since 17 November 2026** at **https://cortexhr-api-xq7p.onrender.com** (Render Free, Singapore, built from commit `d5c082e` = PR #20): 12 of 12 smoke checks from my laptop, from my phone and from GitHub Actions; 100 callers at once: 300 of 300 answered, and the service stayed up.
 * **One API for all six models:** 13 endpoints under `/v1`, every one with Pydantic input and output. The models load once at start-up, and `/v1/health` proves it (`load_counts` = 1 each).
 * **Ready for the free plan:** run from exactly the image's files and the pinned libraries, limited like Render Free (0.1 CPU, 512 MB, read-only, non-root), it was ready in 31 s, used 214 MB and passed 12 of 12 smoke checks.
 * **100 callers at once:** the CPU breaks first, as I guessed. Every request was answered and memory stayed flat, but the health check got stuck in the queue; two changes fixed it.
 
 | Checklist | Result |
 |---|---|
-| `/v1/health` and every model endpoint work on the live address | All 13 endpoints answer at free-plan limits (sections 1, 4). Live address: section 11, after the first deploy |
-| Smoke test passes against the live URL | `smoke_test.py` calls `/v1/health` and one real prediction from each model, plus 2 safety refusals and the try-it page: **12 of 12** at free-plan limits (section 4). Live run, from the laptop and the phone: section 11 |
+| `/v1/health` and every model endpoint work on the live address | ✅ https://cortexhr-api-xq7p.onrender.com: `/v1/health` ok (0.17.0, commit `d5c082e`, every model loaded once), and the smoke test's 12 calls reach every model (sections 4, 11) |
+| Smoke test passes against the live URL | ✅ `smoke_test.py` calls `/v1/health` and one real prediction from each model, plus 2 safety refusals and the try-it page: **12 of 12 live in 6.8 s** from my laptop, 12 of 12 in 3.5 s from my phone, and a passing GitHub Actions run (section 11) |
 | No secret is in the repository | None is needed: no database, no paid keys, no passwords. All 8 settings are plain environment variables, listed in `render.yaml`. A test scans every tracked file for 8 kinds of key and password (section 8) |
 | Hosting choice and reason written down | **Render Free** (Docker, Singapore), compared with 6 other options on memory, sleep, build limits and price (section 5) |
 
@@ -52,8 +53,8 @@ I wrote the list first (it is in the [README](../README.md#endpoints-v1)), with 
 
 ## 3. Loaded once at start-up, with pinned library versions
 * **Once:** FastAPI's `lifespan` loads the two anomaly detectors, the chat model, the 2026 risk report (with each person's drivers), the resume ranker, the pay-band model and the forecast, then builds the chatbot's services from them. `/v1/health` shows `load_counts` = 1 for each, and a test calls endpoints many times and checks the count never moves.
-* **How long:** about 2 s on my laptop. At 0.1 CPU, 31 s from start to ready, of which the models are 12.7 s (the rest is importing pandas, scikit-learn, LightGBM and SHAP). Render allows 15 minutes for a new deploy to pass its health check, so that is fine.
-* **Memory:** 214 MB of the free plan's 512 MB, and 221 MB after 100 callers at once. Requests add almost nothing, because they share the loaded models (section 7).
+* **How long:** about 2 s on my laptop. At 0.1 CPU, 31 s from start to ready, of which the models are 12.7 s (the rest is importing pandas, scikit-learn, LightGBM and SHAP). Render allows 15 minutes for a new deploy to pass its health check, so that is fine. **Live:** the models loaded in 10.3 s.
+* **Memory:** 214 MB of the free plan's 512 MB in the rehearsal, and 221 MB after 100 callers at once; **live** 195-203 MB, 212 MB at the peak of 100 callers. Requests add almost nothing, because they share the loaded models (section 7).
 * **Pinned:** `requirements.txt` lists the 11 libraries the code imports and the 22 they bring with them, each at the exact version the 434 tests ran with (`==`). A fresh Python 3.13 environment from that file installs exactly those versions, and `pip check` finds no conflict. Without the pins, a rebuild next month could pull a new scikit-learn that cannot read the saved models.
 * **Runtime only:** the image does not install statsmodels, matplotlib, Jupyter or pytest; `requirements-dev.txt` adds them for notebooks and tests. A test starts the API with statsmodels and matplotlib blocked, to prove the live service never needs them.
 
@@ -102,7 +103,7 @@ Checked on 17 November 2026 on the providers' own pages. Prices per month.
 | **Render Free** (chosen) | 512 MB, 0.1 CPU | sleeps after 15 min without traffic; about 1 min to wake | Hobby workspace: 500 build minutes and 5 GB bandwidth a month; 750 free instance hours | **$0**, no card to start | ✅ Docker from GitHub, Singapore, health checks, logs |
 | Render `0.5c-512mb` | 512 MB, 0.5 CPU | always on | same | $7 | ✅ the upgrade path |
 | Koyeb Free | 512 MB, 0.1 vCPU, 2 GB disk | scales to zero after 1 h without traffic | one free service per organization | $0, but their FAQ says a card is required (with a $29 hold) | ⚠️ Frankfurt or Washington only; card |
-| Railway Free | 0.5 GB, 1 vCPU per service | not stated | 10-min build timeout | $1 of usage a month after a 30-day $5 trial; Hobby $5 | ❌ $1 buys about 100 MB of memory for a month; we use about 215 MB |
+| Railway Free | 0.5 GB, 1 vCPU per service | not stated | 10-min build timeout | $1 of usage a month after a 30-day $5 trial; Hobby $5 | ❌ $1 buys about 100 MB of memory for a month; we use about 200 MB |
 | Fly.io | 256 MB to 1 GB (shared CPU) | can stop idle machines | | no free tier: a $1 trial for 7 days, then a card (bills under $5 are waived); 512 MB always on $3.69 | ❌ card |
 | Google Cloud Run | you choose | scales to zero (a cold start after idle) | | 2 million requests a month free | ⚠️ billing account (sign-up asks for a card), more setup |
 | Hugging Face Spaces (CPU Basic) | 16 GB, 2 vCPU | sleeps when unused | | free hardware, but Docker Spaces need PRO ($9) since July 2026 | ❌ not free for Docker |
@@ -110,13 +111,13 @@ Checked on 17 November 2026 on the providers' own pages. Prices per month.
 **Why Render Free, with evidence:**
 1. **Free without a card**, the only option here that is: nothing to pay or cancel for a training project.
 2. **It builds my `Dockerfile` from GitHub on every push to `main`.** The live service is always the reviewed, merged code, never files from my laptop.
-3. **Memory fits:** I measured 214-221 MB of the 512 MB at its CPU limit (section 3).
+3. **Memory fits:** I measured 214-221 MB of the 512 MB at its CPU limit before deploying, and about 200 MB live (section 3).
 4. **Singapore** is its nearest region to India.
 5. **Safe deploys:** Render waits for `/v1/health` to pass before a new version takes traffic; a deploy that fails it is cancelled and the old version keeps serving.
 
 **What it costs:** 0.1 CPU queues requests in a burst (section 7), and the service sleeps after 15 quiet minutes, so the first visit after that waits about a minute. For a demo with fictional data, that is acceptable.
 
-**My decision about paying:** I stay on Free for the training demo, where a minute's wake-up hurts nobody. If HR staff relied on it during the working day, a pause would hurt real users, so I would move to Render's always-on `0.5c-512mb` plan, **$7 a month**: no sleep and 5 times the CPU (my estimate from the load test: the 100-caller burst would take about 15 s instead of 72 s). It is one line in `render.yaml` (`plan: 0.5c-512mb`), a small and normal cost next to the time of the people waiting.
+**My decision about paying:** I stay on Free for the training demo, where a minute's wake-up hurts nobody. If HR staff relied on it during the working day, a pause would hurt real users, so I would move to Render's always-on `0.5c-512mb` plan, **$7 a month**: no sleep and 5 times the CPU (my estimate from the rehearsal: the 100-caller burst would take about 15 s instead of 72 s). It is one line in `render.yaml` (`plan: 0.5c-512mb`), a small and normal cost next to the time of the people waiting.
 
 Sources: [Render free plan](https://render.com/docs/free) · [Render pricing](https://render.com/pricing) · [Render plan names (Aug 2026)](https://render.com/docs/compute-plans-update.md) · [Render health checks](https://render.com/docs/health-checks) · [Koyeb instances](https://www.koyeb.com/docs/reference/instances) · [Koyeb pricing FAQ](https://www.koyeb.com/docs/faqs/pricing) · [Railway pricing](https://railway.com/pricing) · [Fly.io pricing](https://docs.fly.io/about/pricing) · [Cloud Run pricing](https://cloud.google.com/run/pricing) · [Google Cloud free tier](https://docs.cloud.google.com/free/docs/free-cloud-features) · [Hugging Face Spaces](https://huggingface.co/docs/hub/en/spaces-overview) · [HF forum, 8 July 2026](https://discuss.huggingface.co/t/docker-sdk-now-marked-as-paid-when-creating-a-new-space/177580)
 
@@ -133,20 +134,23 @@ Full write-up: [`cx17_load_test.md`](cx17_load_test.md).
 
 **My guess, written before testing:** the CPU, not the memory. 300 requests need about 6 s of CPU, which is a minute at 0.1 CPU, so requests queue for tens of seconds, the late ones may time out, chat queues most (it answers one turn at a time), memory stays around 230-260 MB, and Render's 5-second health check fails in the queue.
 
-**The test:** `load_test.py` starts 100 simulated users at the same moment, each making 3 requests across the models (300 requests), against the API at free-plan limits.
+**The test:** `load_test.py` starts 100 simulated users at the same moment, each making 3 requests across the models (300 requests): first against the API at free-plan limits on my side (runs 1-6), then against the live service.
 
 | Run | Worker threads | Finished in | Failed | Health check: median / slowest | All requests: median / slowest | Memory |
 |---|---|---|---|---|---|---|
 | 1. as first built | 40, health in the same queue | 79.6 s | 0 of 300 | 16.2 s / 23.6 s | 25.4 s / 44.9 s | 234 → 257 MB |
 | 2. health made `async` | 40 | 82.1 s | 0 | 4.7 s / 18.4 s | 23.8 s / 52.9 s | 231 → 245 MB |
 | 5. | 2 | 72.8 s | 0 | 0.5 s / 1.8 s | 22.6 s / 31.2 s | 232 → 239 MB |
-| **6. shipped: run 5 again with the final files** | **2** | **71.7 s** | **0** | **0.6 s / 1.9 s** | **22.4 s / 37.0 s** | **215 → 221 MB** |
+| 6. shipped: run 5 again with the final files | 2 | 71.7 s | 0 | 0.6 s / 1.9 s | 22.4 s / 37.0 s | 215 → 221 MB |
+| **Live on Render, 17 Nov 14:10** ([output](cx17_load_live.txt)) | **2** | **50.4 s** | **0** | **0.8 s / 3.4 s** | **16.3 s / 21.2 s** | **197 → 203 MB** (peak 212) |
 
 (runs 3 and 4, with 8 and 4 threads, are in the write-up)
 
 * **Right:** the CPU broke first; memory stayed flat; chat queued the most.
 * **Wrong:** nothing timed out and nothing failed. The queue was slow, not broken.
 * **The real danger was the health check.** Stuck 16-24 s behind model calls, it would have failed Render's 5-second limit, and Render restarts an instance that keeps failing, in the middle of the burst (30 s of start-up, making it worse). Fixed by making `/v1/health` `async` (it no longer waits for a worker thread) and running 2 worker threads instead of 40 (`CORTEXHR_THREADS=2`): on a tenth of a CPU, 40 threads only fight over it.
+* **Live was faster than my rehearsal:** the burst took 50 s instead of 72 s and the median wait was 16 s instead of 22 s, so Render's free instance gave more CPU than the hard 0.1-CPU limit I tested with. The rehearsal was the pessimistic case, which is the safe way round.
+* **Live, the health check stayed inside Render's 5 seconds** (3.4 s at worst, measured from my laptop, so including the trip to Singapore), but with less room than in the rehearsal: something for the CX-18 monitoring to watch.
 * **What a company would add:** more CPU (the $7 plan), a limit that answers "busy, try again" (503) instead of queueing without end, and a shared chat memory (such as Redis) before running more than one copy.
 
 ## 8. Secrets and safety
@@ -161,21 +165,42 @@ Full write-up: [`cx17_load_test.md`](cx17_load_test.md).
 Until CX-16 the chat's attrition, forecast and salary answers came from the kit's sample outputs. The API now gives it the CX-14 risk report, the CX-16 forecast and the CX-15 pay-band model, and each reply names the model version. For example, *"how many high risk employees in sales"* now answers *"1 of 45 employees in Sales (2%) is in the high-risk band (company: 10%) … (Model attrition-v2, scores as of 30 September 2026.)"*, where the kit's sample said 4 of 45.
 
 ## 10. Limits
-* **Free-plan speed:** a 100-caller burst waits a median of about 22 s; the first visit after 15 quiet minutes waits about a minute.
+* **Free-plan speed:** a 100-caller burst waits a median of 16 s live (22 s in the stricter rehearsal); the first visit after 15 quiet minutes waits about a minute.
 * **Chat memory is in the process:** a restart, a sleep or a new deploy forgets open conversations.
 * **Saved results:** the risk report and forecast are served as computed; new employees or months need the notebooks re-run and a new deploy (CX-18 monitors drift to say when).
 * **Demo sign-in and an open browser setting** (`CORTEXHR_CORS_ORIGINS=*`) until the console exists (CX-19).
 * **The 2 MB limit reads the `Content-Length` header;** an upload without it is limited only by the schema limits above.
 * **Render Free is not meant for production** (Render's own words), and its 5 GB of monthly bandwidth suspends free services when used up, if no card is on file. Our answers are a few kilobytes each.
 
-## 11. Live evidence (after the first deploy)
-| Evidence | Where | Status |
+## 11. Live evidence (17 November 2026)
+Deployed with the Render Blueprint from `main` after PR #20 was merged: Render built the `Dockerfile` from GitHub, and `/v1/health` reports the commit it runs (`d5c082e`).
+
+| Evidence | Where | Result |
 |---|---|---|
-| Live API link | README *Live demo* | added after the first deploy |
-| Smoke test against the live URL, from the laptop | `reports/cx17_smoke_live.txt` | added after the first deploy |
-| Smoke test from the phone (try-it page button) | screenshot in the CX-17 PR | added after the first deploy |
-| GitHub Actions smoke run | link in the CX-17 PR | added after the first deploy |
-| 100 callers against the live service | `reports/cx17_load_live.txt` | added after the first deploy |
+| Live API link | **https://cortexhr-api-xq7p.onrender.com** (also in the README's *Live demo*) | ✅ `/v1/health`: ok, 0.17.0, production, commit `d5c082e`, every model loaded once, models loaded in 10.3 s, 200 MB |
+| Smoke test against the live URL, from my laptop | [`cx17_smoke_live.txt`](cx17_smoke_live.txt) | ✅ 12 of 12 in 6.8 s |
+| Smoke test from my phone (the try-it page's *Run the smoke test* button) | [`figures/cx17_phone_smoke.jpg`](figures/cx17_phone_smoke.jpg) | ✅ 12 of 12 in 3.5 s, 14:12 |
+| 100 callers against the live service | [`cx17_load_live.txt`](cx17_load_live.txt) | ✅ 300 of 300 in 50.4 s, median 16.3 s, still up after the burst |
+| GitHub Actions smoke run | [*Actions → Smoke test (live API)*](https://github.com/alishamxhad-netizen/cortexhr/actions/workflows/smoke-test.yml) | ✅ run #1 passed in 32 s (started by hand on `main`); it can be run again any time, also from the GitHub phone app |
+
+Live, each check takes 0.3-0.5 s even when the work is tiny (the forecast is a table lookup: 4 ms in the rehearsal, 401 ms live), so most of that time is the trip to Singapore and back through Render's proxy; the smoke test opens a new secure connection for every call. A phone's browser keeps one connection open between checks, which is likely why the same 12 checks took 3.5 s there (about 0.13 s each for the small ones) instead of 6.8 s.
+
+```
+CortexHR smoke test -> https://cortexhr-api-xq7p.onrender.com
+  PASS  health                       service                  200     573 ms
+  PASS  anomaly: attendance          iforest-attendance-1.0   200    1127 ms
+  PASS  anomaly: payroll             iforest-payroll-1.0      200    1182 ms
+  PASS  chat: policy question        chat intent              200     306 ms
+  PASS  chat: signed-in question     chat + HR service        200     457 ms
+  PASS  attrition: one employee      attrition-v2             200     411 ms
+  PASS  attrition: employee refused  safety                   403     453 ms
+  PASS  resumes: rank two            resume-rank-1.1          200     468 ms
+  PASS  pay band: R002, 4 years      pay-band-1.0             200     510 ms
+  PASS  pay band: gender refused     safety                   422     522 ms
+  PASS  forecast: company headcount  headcount-flow-1.0       200     401 ms
+  PASS  try-it page                  page                     200     332 ms
+12 of 12 checks passed in 6.8 s | API 0.17.0 (production), commit d5c082e, memory 195 MB | 2026-11-17 14:09 (UTC+0530)
+```
 
 ## 12. Tests (evidence: [`cx17_test_results.txt`](cx17_test_results.txt))
 `python -m pytest` → **434 passed** (32 new). On the oldest supported versions (pandas 2.2.3, scikit-learn 1.7.2, FastAPI 0.115): 431 passed, 3 skipped (two compare saved models across scikit-learn versions, as before; one checks the exact pins, which only applies in the pinned environment).

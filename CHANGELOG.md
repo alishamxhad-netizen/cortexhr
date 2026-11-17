@@ -29,6 +29,7 @@ Release notes for CortexHR. One entry per merged task.
 - At free-plan limits (0.1 CPU, 512 MB, read-only, non-root): ready in 31 s, 214 MB, 12 of 12 smoke checks.
 - 100 callers at once: 300 of 300 answered, median 22 s; the health check fixed from 16-24 s to at most 1.9 s (async + 2 worker threads).
 - Hosting: Render Free, Docker, Singapore; the $7 always-on plan if real users depend on it.
+- **Live since 17 Nov 2026: https://cortexhr-api-xq7p.onrender.com** (built by Render from `main`, commit `d5c082e`): smoke test 12 of 12 from the laptop (6.8 s), from a phone (3.5 s) and from GitHub Actions; 100 callers at once: 300 of 300 answered in 50.4 s, median 16.3 s, health at most 3.4 s, 197 → 203 MB. Evidence: `reports/cx17_smoke_live.txt`, `reports/cx17_load_live.txt`, `reports/figures/cx17_phone_smoke.jpg`.
 
 ## [0.16.0] · CX-16 Forecast Headcount and Exits, with Uncertainty
 ### Added

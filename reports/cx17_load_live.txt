@@ -1,0 +1,13 @@
+CortexHR load test -> https://cortexhr-api-xq7p.onrender.com | 100 users at once x 3 requests = 300 requests | 2026-11-17 14:10 (UTC+0530)
+finished in 50.4 s (6.0 requests/s); outcomes: 200 x300
+endpoint                         ok failed    alone   median      p95   slowest
+health                           37      0     370ms     821     3364     3369ms
+pay band: R002, 4 years          38      0     346ms   16233    19036    19178ms
+forecast: company headcount      39      0     306ms   16461    17604    17715ms
+chat: policy question            39      0     308ms   11193    19032    19180ms
+chat: signed-in question         38      0     275ms   17685    18824    19020ms
+attrition: one employee          37      0     343ms   19524    20880    21196ms
+resumes: rank two                36      0     322ms   20307    20758    21171ms
+anomaly: payroll                 36      0    1210ms   18101    19033    19421ms
+all answered requests: median 16293 ms, p95 20545 ms, slowest 21196 ms
+server memory: 197 MB before, 203 MB after (peak 212 MB); open chat sessions 81; still up after the burst: yes
