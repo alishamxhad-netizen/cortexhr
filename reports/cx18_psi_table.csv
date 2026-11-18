@@ -1,0 +1,9 @@
+input,column,share of the model (%),PSI,verdict,missing then (%),missing now (%),missing verdict,mean then,mean now
+Engagement survey score,last_engagement_score,21.7,0.063,OK,22.1,17.0,OK,3.442,3.521
+Months since the last raise,months_since_last_raise,12.2,3.835,ALERT (acknowledged),0.0,0.0,OK,10.99,5.012
+Manager changes in 12 months,manager_changes_12m,10.3,0.001,OK,0.0,0.0,OK,0.31,0.34
+Tenure in months,tenure_months,9.1,0.209,WATCH,0.0,0.0,OK,37.776,42.977
+Work-from-home share (3 months),wfh_share_3m,7.1,0.106,WATCH,0.0,0.0,OK,0.379,0.385
+Pay against the role midpoint,comp_ratio,6.1,0.104,WATCH,0.0,0.0,OK,1.033,1.008
+Last performance rating,last_performance_rating,5.1,0.008,OK,7.6,22.6,WATCH,3.32,3.423
+Commute in km,commute_distance_km,3.5,0.017,OK,2.3,0.0,OK,12.414,11.77

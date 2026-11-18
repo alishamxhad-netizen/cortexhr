@@ -1,5 +1,5 @@
 {
- "about": "CX-17 smoke test: /v1/health and one real prediction from every model, plus two safety checks. Read by smoke_test.py (laptop, GitHub Actions) AND by the try-it page (any phone browser), so both run the same checks. expect = [field, test, value]; field is a dotted path into the JSON reply ($text = the raw reply).",
+ "about": "CX-17 smoke test: /v1/health and one real prediction from every model, plus two safety checks and (CX-18) the monitor's latest status. Read by smoke_test.py (laptop, GitHub Actions) AND by the try-it page (any phone browser), so both run the same checks. expect = [field, test, value]; field is a dotted path into the JSON reply ($text = the raw reply).",
  "demo_users": {
   "hr": "EMP-0011",
   "employee": "EMP-0188",
@@ -365,6 +365,44 @@
      "rows.5.upper_80",
      "ge",
      449.2
+    ]
+   ]
+  },
+  {
+   "name": "monitoring: latest status",
+   "model": "monitor-1.0",
+   "method": "GET",
+   "path": "/v1/monitoring",
+   "status": 200,
+   "expect": [
+    [
+     "status",
+     "in",
+     [
+      "OK",
+      "WATCH",
+      "ALERT"
+     ]
+    ],
+    [
+     "monitor_version",
+     "eq",
+     "monitor-1.0"
+    ],
+    [
+     "drift.features",
+     "len",
+     8
+    ],
+    [
+     "fairness.twins.comparisons",
+     "eq",
+     250
+    ],
+    [
+     "fairness.pay.comparisons",
+     "len",
+     5
     ]
    ]
   },

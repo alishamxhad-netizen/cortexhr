@@ -27,7 +27,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 # only what the API reads: code, saved models, the kit's data sheets and the mock HR service it runs inside itself
-COPY cortexhr_helpers.py smoke_test.py load_test.py ./
+COPY cortexhr_helpers.py smoke_test.py load_test.py monitor.py ./
 COPY cortexhr ./cortexhr
 COPY api_skeleton ./api_skeleton
 COPY models ./models

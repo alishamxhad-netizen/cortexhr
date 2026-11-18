@@ -16,6 +16,7 @@ more years would mostly reward age and penalise career breaks (see the CX-11 rep
 """
 from __future__ import annotations
 
+import functools
 import re
 from dataclasses import dataclass
 
@@ -151,18 +152,25 @@ class ResumeRanker:
         self.vectorizer_ = TfidfVectorizer(stop_words="english", sublinear_tf=True, vocabulary=ad_words).fit(masked + ads)
         self.ad_vectors_ = self.vectorizer_.transform(ads)
         self.text_scale_ = float(cosine_similarity(self.vectorizer_.transform(masked), self.ad_vectors_).max())
+        self._read = functools.lru_cache(maxsize=512)(self._read_text)       # CX-18: see _read_text
         return self
+
+    def _read_text(self, text: str) -> tuple:
+        """What the screener reads from one resume, whatever the job: the masked text, the skills found and its word
+        vector. Cached for the last 512 resumes since CX-18: the monitor's twin test scores every resume against all
+        10 jobs, which read each resume 10 times (3.9 s; cached, the same scores in a fraction of that)."""
+        clean = self.prepare(text)
+        return clean, frozenset(find_skills(clean, self.vocabulary_)), self.vectorizer_.transform([clean])
 
     def score(self, text: str, job_id: str) -> dict:
         """One resume against one job: the points, the evidence behind them, and the years (shown, not scored)."""
         job = self.jobs_.loc[job_id]
-        clean = self.prepare(text)
-        found = find_skills(clean, self.vocabulary_)
+        clean, found, vector = self._read(text)
         required, nice = split_skills(job["required_skills"]), split_skills(job["nice_to_have_skills"])
         got_req = [s for s in required if has_skill(found, s)]
         got_nice = [s for s in nice if has_skill(found, s)]
         row = list(self.jobs_.index).index(job_id)
-        cosine = float(cosine_similarity(self.vectorizer_.transform([clean]), self.ad_vectors_[row])[0, 0])
+        cosine = float(cosine_similarity(vector, self.ad_vectors_[row])[0, 0])
         text_match = min(1.0, cosine / self.text_scale_)
         points = {"required": WEIGHTS["required"] * len(got_req) / len(required),
                   "nice": WEIGHTS["nice"] * len(got_nice) / len(nice) if nice else 0.0,

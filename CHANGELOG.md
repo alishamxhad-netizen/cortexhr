@@ -1,6 +1,31 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.18.0] · CX-18 Watch the Models: Drift and Fairness Monitoring
+### Added
+- `cortexhr/monitoring.py` (`monitor-1.0`):
+  - `drift_check()`: `cortexhr_helpers.psi` between `attrition_dataset` and `attrition_scoring_2026` for the 8 inputs attrition-v2 leans on most (`DRIFT_FEATURES`, 75% of its |SHAP| on 2026; `input_importance()` recomputes the shares), a verdict per input (below 0.10 OK, 0.10-0.25 WATCH, above 0.25 ALERT), and the missing share beside it (more than 10 points of change: WATCH);
+  - acknowledged alerts (`ACKNOWLEDGED`: owner, reason, review date and the evidence that must stay true, checked in every run); `same_date_last_year()`;
+  - `twin_check()` (the CX-12 twin test on the screener in use) and `pay_gap_check()` (the CX-15 like-for-like pay gaps of the recommendation, by career gap and, with protected data, by gender; SKIPPED without it); `twin_table()` and `like_for_like()` give exactly `fairness.twin_gaps` and `fairness.matched_gap`'s numbers in one numpy pass;
+  - `run()` (one report, one status: the worst check), `exit_code()`, `format_report()`, `format_markdown()`, `compare_with_live()`, `add_live()`, `fingerprints()`, `find_protected()`, `load_protected()`, `make_secret()`; `ALERT_PLAN` (the 4 steps).
+- `monitor.py`: prints the report; exit code 0 = OK or WATCH, 1 = ALERT, 2 = the monitor failed; `--live URL` (compare with the live service), `--json`, `--markdown`, `--protected FILE`, `--today`, `--make-secret FILE`.
+- `.github/workflows/monitor.yml`: *Monitor (drift and fairness)* every 6 hours (`17 */6 * * *`) and by hand; read-only permission; the optional secret `CORTEXHR_PROTECTED_GZ_B64` (only id and gender) decoded outside the repository; the report in the run summary and kept 30 days.
+- `GET /v1/monitoring` (`MonitoringOut` and its parts in `schemas.py`): the monitor run at start-up on the data and models the service serves; `/v1/health` shows its status. A 13th smoke check calls it.
+- `cortexhr/pay.py`: `PayBandRecommender.predict_mids()` (vectorised `predict_mid`, same numbers).
+- `notebooks/18_monitoring.ipynb`; `tests/test_monitoring.py` (19 tests) and 1 in `tests/test_service.py`: 454 in total.
+- `reports/CX-18_monitoring_report.md`, `cx18_psi_table.md` / `.csv`, `figures/cx18_drift.png`, `cx18_monitor_output.txt`, `cx18_monitor_report.md`, `cx18_free_plan_check.txt`, `cx18_test_results.txt`.
+
+### Changed
+- `cortexhr/resumes.py`: the screener caches its reading of each resume text (512 per screener, set in `fit`); scores unchanged (tested); scoring 1,850 resume-job pairs 3.9 s → 1.1 s.
+- `.github/workflows/smoke-test.yml`: `actions/checkout@v7` and `setup-python@v7` (GitHub removed Node 20 from its runners in September 2026); 13 checks.
+- `Dockerfile` copies `monitor.py`; `.gitignore` ignores `Claude outputs/` (where the desktop app saves the update zips).
+- `cortexhr.__version__` and the API: 0.18.0. README: monitoring section, endpoint list, architecture; `docs/api_notes.md`: the monitoring endpoint.
+
+### Results
+- **Status: WATCH.** Drift: 1 ALERT (acknowledged), 3 WATCH, 4 OK, plus a missing-value WATCH (last performance rating missing for 22.6% against 7.6%). Twin resumes OK (250 comparisons, gap 0). Pay gaps OK (all within ±0.1 points; past offers −1.6 to −3.8 by career gap, −1.23 for women).
+- **The ALERT** (months since the last raise, PSI 3.835) is not a workforce change: against the same date last year (30 Sep 2025, 389 real rows) the PSI is 0.012. The 2,000 synthetic history rows ignore the April raise cycle. Acknowledged until 31 March 2027 by the model owner; fix in attrition v3.
+- At free-plan limits (0.1 CPU, 512 MB): the monitor adds about 4 s to the start-up (ready in 12.3 s, 217 MB); 13 of 13 smoke checks; `monitor.py --live` agrees with the service.
+
 ## [0.17.0] · CX-17 Release to Production: One Live CortexHR API
 ### Added
 - **One API for all six models** (`api_skeleton/app/main.py`, version 0.17.0 = `cortexhr.__version__`):

@@ -1,6 +1,6 @@
 # API notes
 
-How each endpoint was designed before it was built: its inputs, its outputs and what it must never accept. Since CX-17 all of them are built; the full list of 13 endpoints is in the [README](../README.md#endpoints-v1), and each section below ends with **what changed when it was built**.
+How each endpoint was designed before it was built: its inputs, its outputs and what it must never accept. Since CX-17 all of them are built; the full list of 14 endpoints (13 in CX-17, then `/v1/monitoring` in CX-18) is in the [README](../README.md#endpoints-v1), and each section below ends with **what changed when it was built**.
 
 ## Resume ranking (idea from CX-11; built in CX-17)
 
@@ -162,3 +162,21 @@ How each endpoint was designed before it was built: its inputs, its outputs and 
 - **Who:** HR and Admin only (an employee gets 403, no sign-in 401), like `GET /v1/attrition/risk/{employee_id}` (CX-14): an individual risk score is sensitive.
 - **Query:** `band` High / Medium / Low, `department_id` D01-D10, `limit` 1-100 (default 20); anything else → 422.
 - **Output:** `model_version`, `as_of`, `matching` (people who match), `returned`, and `rows` in the `sample_attrition_risk` format, each with its 3 drivers and the human-review note.
+
+## Monitoring status (new in CX-18)
+`GET /v1/monitoring` returns the latest drift and fairness status, so anyone (a person, the scheduled job, a dashboard) can see whether the models still work on the people they score.
+- **Who:** anyone. It holds group numbers only: PSI per input, twin-resume gaps, like-for-like pay gaps. No person's data, no score of anyone.
+- **When it is computed:** once at start-up, after the models load, by the same `cortexhr.monitoring.run()` as `monitor.py`, on the data and models the service serves. A new deploy or a restart (the free plan restarts on each wake-up) runs it again. The endpoint is `async` and only returns the stored result, so it answers at once.
+- **Output** (`MonitoringOut` in `schemas.py`):
+  - `status` (OK / WATCH / ALERT: the worst check), `monitor_version`, `checked_at`, `where`, `seconds`, `summary` (3 lines);
+  - `drift`: the PSI table, one row per input with its verdict, missing shares, means and any acknowledgement (owner, reason, review date, the evidence and whether it still holds);
+  - `fairness`: `twins` (250 comparisons, largest gap, people between) and `pay` (the like-for-like rows, each with its verdict);
+  - `thresholds`, `data` (a fingerprint of each data file), `models`, `if_alert` (the 4-step plan) and `schedule`.
+- **Health:** `/v1/health` carries `monitoring` with `monitor_version`, `status` and `checked_at`.
+- **Protected data:** the live service has none, so the gender rows say SKIPPED ("the live service holds no protected data; the scheduled job checks gender"). That is a choice, not a gap: the scheduled job checks gender from an encrypted secret.
+- **Who checks the endpoint:** every scheduled run of `monitor.py --live` fetches it and compares what both can see (monitor version, data fingerprints, every PSI and verdict, the twin result, the career-gap rows). A difference is a WATCH ("Is the latest version deployed?"); so is no answer.
+
+### Why these choices
+- **Computed at start-up, not on each call:** the monitor takes about 4 s on a tenth of a CPU, too long for a request, and its inputs only change with a deploy.
+- **No protected data in the live service:** it never needs gender to serve its models, so it never has it.
+- **Not built (yet):** a forecast freshness warning (the CX-16 idea above); the monitor watches the attrition inputs, the twin test and the pay gaps only.

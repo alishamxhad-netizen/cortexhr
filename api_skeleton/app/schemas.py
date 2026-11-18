@@ -348,3 +348,98 @@ class ForecastOut(BaseModel):
     method: str
     note: str
     rows: list[ForecastRow]
+
+
+# ------------------------------------------------------------------ CX-18 monitoring
+Verdict = Literal["OK", "WATCH", "ALERT"]
+
+
+class AcknowledgedOut(BaseModel):
+    feature: str
+    until: str
+    owner: str
+    reason: str
+    max_psi_vs_last_year: float
+    psi_vs_last_year: float | None
+    holds: bool
+    why_not: str | None
+
+
+class DriftFeatureOut(BaseModel):
+    feature: str
+    label: str
+    model_share_pct: float = Field(description="share of the attrition model's total |SHAP| on the 2026 batch")
+    psi: float
+    verdict: Verdict = Field(description="PSI below 0.10 OK, 0.10 to 0.25 WATCH, above 0.25 ALERT")
+    counts_as: Verdict = Field(description="the verdict after an acknowledgement (an acknowledged ALERT counts as WATCH)")
+    missing_reference_pct: float
+    missing_current_pct: float
+    missing_verdict: Verdict
+    mean_reference: float
+    mean_current: float
+    acknowledged: AcknowledgedOut | None
+
+
+class DriftOut(BaseModel):
+    status: Verdict
+    reference: str
+    current: str
+    same_date_last_year_rows: int
+    features: list[DriftFeatureOut]
+    counts: dict[str, int]
+
+
+class TwinsOut(BaseModel):
+    status: Verdict
+    model_version: str
+    pairs: int
+    comparisons: int
+    largest_gap_points: float
+    mean_gap_points: float
+    pairs_with_a_gap: int
+    most_people_between: int
+    own_job: dict[str, float | int]
+    worst: list[dict[str, str | float | int]]
+    rule: str
+
+
+class PayGapRowOut(BaseModel):
+    compare: str
+    by: str
+    status: Literal["OK", "WATCH", "ALERT", "SKIPPED"]
+    people: str | None = None
+    model_like_for_like: float | None = None
+    model_raw: float | None = None
+    past_offers_like_for_like: float | None = None
+    why: str | None = None
+
+
+class PayGapsOut(BaseModel):
+    status: Verdict
+    model_version: str
+    hires: int
+    comparisons: list[PayGapRowOut]
+    gender_checked: bool
+    rule: str
+
+
+class FairnessOut(BaseModel):
+    status: Verdict
+    twins: TwinsOut
+    pay: PayGapsOut
+
+
+class MonitoringOut(BaseModel):
+    monitor_version: str
+    status: Verdict = Field(description="the worst check: OK < WATCH < ALERT")
+    checked_at: str
+    where: str
+    seconds: float
+    summary: list[str]
+    drift: DriftOut
+    fairness: FairnessOut
+    thresholds: dict
+    data: dict[str, str] = Field(description="fingerprints of the input files (first 12 characters of their MD5)")
+    models: dict[str, str]
+    if_alert: list[str] = Field(description="the 4-step plan for an ALERT")
+    schedule: str

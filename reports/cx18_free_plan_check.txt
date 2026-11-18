@@ -1,0 +1,29 @@
+# CX-18 · The API with GET /v1/monitoring at free-plan limits, before deploying
+# The image's files (what the Dockerfile copies), the pinned requirements.txt in a fresh Python 3.13 venv and the
+# render.yaml settings, in a container limited like Render's free plan: 0.1 CPU, 512 MB, read-only, non-root.
+# Start-up log (the monitor runs once, after the models):
+#   2026-11-18 03:29:00 INFO loaded anomaly
+#   2026-11-18 03:29:07 INFO loaded forecast
+#   2026-11-18 03:29:11 INFO monitor: WATCH
+#   2026-11-18 03:29:11 INFO CortexHR API 0.18.0 ready in 12.3s (production), memory 217 MB
+
+CortexHR smoke test -> http://127.0.0.1:10010
+  (the service was asleep: it took 25 s to wake up)
+  PASS  health                       service                  200      85 ms
+  PASS  anomaly: attendance          iforest-attendance-1.0   200     594 ms
+  PASS  anomaly: payroll             iforest-payroll-1.0      200     701 ms
+  PASS  chat: policy question        chat intent              200       7 ms
+  PASS  chat: signed-in question     chat + HR service        200      98 ms
+  PASS  attrition: one employee      attrition-v2             200       2 ms
+  PASS  attrition: employee refused  safety                   403       2 ms
+  PASS  resumes: rank two            resume-rank-1.1          200      92 ms
+  PASS  pay band: R002, 4 years      pay-band-1.0             200       2 ms
+  PASS  pay band: gender refused     safety                   422       1 ms
+  PASS  forecast: company headcount  headcount-flow-1.0       200       2 ms
+  PASS  monitoring: latest status    monitor-1.0              200       1 ms
+  PASS  try-it page                  page                     200      94 ms
+13 of 13 checks passed in 1.7 s | API 0.18.0 (production), commit local, memory 218 MB | 2026-11-18 03:29 (UTC+0000)
+
+# monitor.py --live against it (the scheduled job's comparison):
+4. Live service (OK): up, and its GET /v1/monitoring reports the same results for the same data (status WATCH, checked 2026-11-18T03:29:08+00:00).
+
