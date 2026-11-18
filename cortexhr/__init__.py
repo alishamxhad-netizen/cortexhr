@@ -23,7 +23,10 @@ explain   every person's risk explained: SHAP drivers, plain-English reasons, th
 pay       fair pay bands: 2026-rupee offers, job-related inputs, the career-gap penalty neutralised, low / mid / high (CX-15)
 forecast  6-month headcount and exits forecast: hires + exits count models, events, 80% ranges, backtests (CX-16)
 
+monitoring  drift (PSI on the attrition model's 8 most important inputs) and the fairness re-runs: twin resumes and
+          pay gaps, OK / WATCH / ALERT, acknowledged alerts; run by monitor.py on a schedule and at API start-up (CX-18)
+
 The CortexHR API (api_skeleton/app) serves all of them behind /v1 and reports this version (CX-17).
 """
 
-__version__ = "0.17.0"
+__version__ = "0.18.0"

@@ -13,6 +13,7 @@
   GET  /v1/pay/roles                   the roles with a 2026 band                                     (CX-15)
   POST /v1/pay/band                    low / mid / high for a role and prior experience               (CX-15)
   GET  /v1/forecast                    6-month forecast with 80% ranges                               (CX-16)
+  GET  /v1/monitoring                  drift of the attrition inputs + fairness re-runs (latest run)  (CX-18)
 
 Models are read ONCE, in the lifespan below, never per request. Settings come from environment variables
 (settings.py). Run from the repo folder:  python -m uvicorn api_skeleton.app.main:app --port 8000   then open /
@@ -43,19 +44,21 @@ from pydantic import BaseModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))   # the repo folder, so `cortexhr` imports
 
-from cortexhr import __version__, chat, dialogue, explain, hr_services, pay, resumes, scoring  # noqa: E402
+from cortexhr import __version__, chat, dialogue, explain, hr_services, monitoring, pay, resumes, scoring  # noqa: E402
 from cortexhr import forecast as fc  # noqa: E402
 from cortexhr.paths import load_sheet  # noqa: E402
 
 from .schemas import (FORECAST_METRICS, MAX_BATCH_ROWS, AnomalyOut, AttendanceBatchIn, AttendanceIn,  # noqa: E402
-                      BatchOut, ChatIn, ChatOut, ForecastOut, JobOut, PayBandIn, PayBandOut, PayrollBatchIn,
-                      PayrollIn, ResumeRankIn, ResumeRankOut, RiskListOut, RiskOut, RoleOut)
+                      BatchOut, ChatIn, ChatOut, ForecastOut, JobOut, MonitoringOut, PayBandIn, PayBandOut,
+                      PayrollBatchIn, PayrollIn, ResumeRankIn, ResumeRankOut, RiskListOut, RiskOut, RoleOut)
 from .settings import load_settings  # noqa: E402
 
 API_VERSION = __version__          # one version for the package and the API (0.17.0 = CX-17)
 MAX_BODY_BYTES = 2_000_000          # 2 MB: a full 1,000-row batch is about 0.6 MB
 STATIC_DIR = Path(__file__).parent / "static"
 LIBRARIES = ["fastapi", "pydantic", "pandas", "numpy", "scikit-learn", "lightgbm", "shap"]
+SCHEDULE = ("GitHub Actions 'Monitor (drift and fairness)' runs monitor.py every 6 hours with the gender data too, and "
+            "compares its result with this one (.github/workflows/monitor.yml)")
 log = logging.getLogger("cortexhr.api")
 SETTINGS = load_settings()          # read once at import: CORS needs it before the app starts
 
@@ -112,13 +115,20 @@ async def lifespan(app: FastAPI):
                                                   store=dialogue.SessionStore(max_sessions=settings.max_sessions),
                                                   today=settings.today_date())
     app.state.jobs = jobs.set_index("job_id")
+    # CX-18: the monitor runs once here, on the data and models this service uses (so again after every deploy or
+    # restart). It reuses the loaded screener and pay model. No protected data is ever in the service: gender is checked
+    # by the scheduled job only.
+    app.state.monitoring = monitoring.run(ranker=app.state.ranker, recommender=app.state.pay,
+                                          where="live service: run at start-up on the data and models it serves",
+                                          protected_note="the live service holds no protected data; the scheduled job checks gender")
+    log.info("monitor: %s", app.state.monitoring["status"])
     app.state.started_at = datetime.now().isoformat(timespec="seconds")
     app.state.startup_seconds = round(time.perf_counter() - started, 1)
     log.info("CortexHR API %s ready in %.1fs (%s), memory %s MB", API_VERSION, app.state.startup_seconds,
              settings.env, _memory_mb()["memory_mb"])
     yield
     app.state.dialogue.hr.http.close()
-    for name in ["bundles", "chatbot", "dialogue", "risk", "ranker", "pay", "forecast"]:
+    for name in ["bundles", "chatbot", "dialogue", "risk", "ranker", "pay", "forecast", "monitoring"]:
         setattr(app.state, name, None)
 
 
@@ -300,6 +310,7 @@ async def health():
         "resumes": {"model_version": resumes.MODEL_VERSION, "jobs": len(app.state.jobs)},
         "pay_band": {"model_version": rec.to_dict()["model_version"], "roles": len(rec.roles_)},
         "forecast": {"model_version": f["model_version"], "trained_through": f["trained_through"], "rows": len(f["rows"])},
+        "monitoring": {k: app.state.monitoring[k] for k in ("monitor_version", "status", "checked_at")},
         "settings": s.public(),
         "limits": {"batch_rows": MAX_BATCH_ROWS, "request_bytes": MAX_BODY_BYTES, "resumes_per_call": 50},
     }
@@ -436,3 +447,14 @@ def forecast(department_id: str = Query("ALL", pattern=r"^(ALL|D\d{2})$"),
                                                                      f"Available: {', '.join(have)}."})
     return {"model_version": f["model_version"], "trained_through": f["trained_through"], "department_id": department_id,
             "metric": metric, "method": rows[0]["method"], "note": f["note"], "rows": rows}
+
+
+# ------------------------------------------------------------------ monitoring (CX-18)
+@app.get("/v1/monitoring", response_model=MonitoringOut, tags=["monitoring"])
+async def monitoring_status():
+    """The monitor's latest result for this service: drift of the attrition model's 8 most important inputs (PSI:
+    below 0.10 OK, 0.10 to 0.25 WATCH, above 0.25 ALERT) and the fairness re-runs (twin resumes, pay gaps by career
+    gap). Run at start-up, so after every deploy or restart; the scheduled job runs the same checks every 6 hours, with
+    the gender data too, and compares its result with this one. Group numbers only: no person is in it.
+    `async` like /v1/health: it only reads a result already in memory."""
+    return app.state.monitoring | {"schedule": SCHEDULE}

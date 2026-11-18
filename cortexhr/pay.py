@@ -232,6 +232,16 @@ class PayBandRecommender:
                     + p["prior_experience_years"] * prior_experience_years + p["job_level"].get(str(int(job_level)), 0.0))
         return float(np.exp(log_pred))
 
+    def predict_mids(self, frame: pd.DataFrame) -> np.ndarray:
+        """predict_mid() for many hires at once (columns role_id, job_level, prior_experience_years): the same formula
+        in the same order. The CX-18 monitor uses it to re-run the CX-15 gap test on every past hire."""
+        p = self.params_
+        band_mid = self.roles_.loc[frame["role_id"], "band_mid_2026"].to_numpy(float)
+        level = np.array([p["job_level"].get(str(int(v)), 0.0) for v in frame["job_level"]], float)
+        log_pred = (p["intercept"] + p["log_band_mid"] * np.log(band_mid)
+                    + p["prior_experience_years"] * frame["prior_experience_years"].to_numpy(float) + level)
+        return np.exp(log_pred)
+
     def recommend(self, role_id: str, prior_experience_years: float, job_level: int | None = None,
                   market_index: float = 1.0) -> dict:
         """A band for one hire, from job-related inputs only. market_index > 1 for offers after April 2026 (5.5% a year)."""
