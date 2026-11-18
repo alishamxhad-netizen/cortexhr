@@ -1,0 +1,45 @@
+# CX-18 · tests/test_monitoring.py (19 tests: drift, fairness re-runs, one status, monitor.py, the schedule)
+test_psi_verdicts_follow_the_kit_thresholds PASSED
+test_the_8_inputs_are_the_ones_the_model_leans_on_most PASSED
+test_drift_is_the_kit_psi_between_the_two_files PASSED
+test_the_raise_alert_comes_from_the_history_rows_and_is_acknowledged PASSED
+test_an_acknowledgement_expires_and_needs_its_evidence PASSED
+test_missing_values_are_checked_next_to_psi PASSED
+test_a_planted_shift_raises_an_alert PASSED
+test_twins_get_the_same_score_from_the_screener_in_use PASSED
+test_the_twin_check_fails_without_masking_and_counts_people_exactly PASSED
+test_the_screener_cache_changes_no_score PASSED
+test_pay_gaps_rerun_the_cx15_test PASSED
+test_a_planted_pay_penalty_raises_an_alert PASSED
+test_gender_is_checked_only_with_protected_data PASSED
+test_the_gender_secret_round_trip PASSED
+test_one_report_one_status PASSED
+test_the_alert_plan_is_printed_with_an_alert PASSED
+test_the_live_comparison PASSED
+test_monitor_py_prints_one_report_and_returns_the_status PASSED
+test_the_schedule_runs_the_monitor_safely PASSED
+
+# CX-18 · tests/test_service.py (1 new test: the live endpoint)
+test_monitoring_endpoint_returns_the_latest_status PASSED
+
+# Changed for CX-18 (13 smoke checks, 14 routes in the README, monitor.py in the image)
+test_the_smoke_test_passes_against_the_app PASSED
+test_the_smoke_test_explains_a_failure PASSED
+test_every_v1_endpoint_is_listed_in_the_readme PASSED
+test_try_it_page_and_its_checks PASSED
+test_dockerfile_builds_the_runtime_image PASSED
+
+# Whole suite (the pinned versions: pandas 3.0.6 / scikit-learn 1.9.1 / FastAPI 0.156.4 / Pydantic 2.14.1)
+454 passed in 96.65s
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0 / Pydantic 2.9.2)
+451 passed, 3 skipped in 94.98s (the same 3 as in CX-17: 2 compare saved models across scikit-learn versions, by
+design; the third checks the exact pins, which only applies in the pinned environment)
+
+# monitor.py
+python monitor.py                     -> STATUS: WATCH, exit code 0, about 1.5 s
+python monitor.py --today 2027-04-01  -> STATUS: ALERT (the acknowledgement has expired), exit code 1
+
+# The image's files at free-plan limits (0.1 CPU, 512 MB, read-only, non-root)
+ready in 12.3 s, 217 MB; the monitor about 4 s of the start-up; smoke_test.py 13 of 13; monitor.py --live: the same
+results for the same data (cx18_free_plan_check.txt)
