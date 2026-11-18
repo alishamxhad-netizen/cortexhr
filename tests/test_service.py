@@ -11,7 +11,7 @@ import smoke_test
 from api_skeleton.app import main
 from api_skeleton.app.main import API_VERSION, app
 from api_skeleton.app.settings import load_settings
-from cortexhr import hr_services
+from cortexhr import hr_services, monitoring
 
 HR, ADMIN, EMP = "EMP-0011", "EMP-0099", "EMP-0188"
 ANALYST = ("Data Analyst with 3 years of experience. Skills: SQL, Python, Excel, Power BI, Tableau, statistics, data cleaning, "
@@ -50,8 +50,8 @@ def test_the_smoke_test_passes_against_the_app(client):
     results = smoke_test.run(send, smoke_test.load_checks())
     assert all(r["ok"] for r in results), [r for r in results if not r["ok"]]
     covered = {r["model"] for r in results}
-    assert len(results) == 12 and {"iforest-attendance-1.0", "iforest-payroll-1.0", "chat intent", "attrition-v2",
-                                   "resume-rank-1.1", "pay-band-1.0", "headcount-flow-1.0"} <= covered
+    assert len(results) == 13 and {"iforest-attendance-1.0", "iforest-payroll-1.0", "chat intent", "attrition-v2",
+                                   "resume-rank-1.1", "pay-band-1.0", "headcount-flow-1.0", "monitor-1.0"} <= covered
 
 
 def test_the_smoke_test_explains_a_failure():
@@ -66,7 +66,7 @@ def test_every_v1_endpoint_is_listed_in_the_readme():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     routes = {r.path for r in app.routes if getattr(r, "path", "").startswith("/v1/")}
     missing = sorted(p for p in routes if f"`{p}`" not in readme)
-    assert len(routes) == 13 and not missing, missing
+    assert len(routes) == 14 and not missing, missing
 
 
 # ------------------------------------------------------------------ pay bands
@@ -213,3 +213,16 @@ def test_try_it_page_and_its_checks(client):
     for needed in ["AI-generated, for human review", "/v1/pay/band", "/v1/pay/roles", "/static/smoke_checks.json"]:
         assert needed in page.text
     assert client.get("/static/smoke_checks.json").json()["checks"] == smoke_test.load_checks()["checks"]
+
+
+# ------------------------------------------------------------------ monitoring (CX-18)
+def test_monitoring_endpoint_returns_the_latest_status(client):
+    m = client.get("/v1/monitoring").json()
+    assert m["status"] in ("OK", "WATCH", "ALERT") and m["monitor_version"] == "monitor-1.0" and "every 6 hours" in m["schedule"]
+    assert [f["feature"] for f in m["drift"]["features"]] == [f.column for f in monitoring.DRIFT_FEATURES]
+    gender = [c for c in m["fairness"]["pay"]["comparisons"] if c["by"] == "gender"]
+    assert gender and all(c["status"] == "SKIPPED" and "no protected data" in c["why"] for c in gender)   # never in the service
+    assert client.get("/v1/health").json()["monitoring"] == {k: m[k] for k in ("monitor_version", "status", "checked_at")}
+    # what the scheduled job does: a fresh run on the same data agrees with the live answer
+    assert monitoring.compare_with_live(monitoring.run(), m)["status"] == "OK"
+    assert inspect.iscoroutinefunction(main.monitoring_status)   # reads memory only, like /v1/health

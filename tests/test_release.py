@@ -65,7 +65,7 @@ def test_dockerfile_builds_the_runtime_image():
     assert re.search(r"^FROM python:3\.13-slim$", d, re.M)
     assert "libgomp1" in d                                                    # LightGBM's OpenMP runtime
     assert d.index("COPY requirements.txt") < d.index("pip install -r requirements.txt") < d.index("COPY cortexhr ")
-    for needed in ["cortexhr_helpers.py", "cortexhr ./cortexhr", "api_skeleton ./api_skeleton", "models ./models",
+    for needed in ["cortexhr_helpers.py", "monitor.py", "cortexhr ./cortexhr", "api_skeleton ./api_skeleton", "models ./models",
                    "mock_services ./mock_services", "03_Data/csv ./03_Data/csv"]:
         assert needed in d, needed
     assert re.search(r"^USER cortexhr$", d, re.M) and "${PORT:-10000}" in d and "--host 0.0.0.0" in d
