@@ -4,9 +4,9 @@
     python smoke_test.py                      # CORTEXHR_API_URL, else http://127.0.0.1:8000
     python smoke_test.py URL --save reports/cx17_smoke_live.txt
 
-It runs the 12 checks in api_skeleton/app/static/smoke_checks.json: /v1/health, one real prediction from each
-model (anomaly x2, chat x2, attrition, resumes, pay band, forecast), the try-it page, and two safety checks
-(an employee cannot read someone's risk; a pay band refuses gender). The try-it page runs the SAME file in a
+It runs the 13 checks in api_skeleton/app/static/smoke_checks.json: /v1/health, one real prediction from each
+model (anomaly x2, chat x2, attrition, resumes, pay band, forecast), the monitor's latest status (CX-18), the try-it
+page, and two safety checks (an employee cannot read someone's risk; a pay band refuses gender). The try-it page runs the SAME file in a
 phone's browser, so "run the smoke test from your phone" is one tap.
 
 Standard library only (no pip install), so it also runs in GitHub Actions and in phone Python apps.

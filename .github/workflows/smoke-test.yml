@@ -20,11 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7          # CX-18: latest versions (GitHub removed Node 20 in Sept 2026)
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Run the 12 checks (standard library only, nothing to install)
+      - name: Run the 13 checks (standard library only, nothing to install)
         env:
           CORTEXHR_API_URL: ${{ inputs.url || vars.CORTEXHR_API_URL }}
         run: |

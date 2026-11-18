@@ -1,0 +1,58 @@
+# CX-18: the monitor on a schedule. Every 6 hours GitHub runs monitor.py on this repository's data and models: drift of
+# the attrition model's 8 most important inputs (PSI), the twin-resume test and the pay-gap test. It then compares the
+# result with the live service's GET /v1/monitoring (address: the repository variable CORTEXHR_API_URL).
+# Green = OK or WATCH (read the summary); red = an ALERT or a failed monitor, and GitHub notifies the person who last
+# changed the schedule (by e-mail if Settings > Notifications > System > Actions says so).
+# Also by hand, from a computer or the GitHub app: Actions > "Monitor (drift and fairness)" > Run workflow.
+name: Monitor (drift and fairness)
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"       # 00:17, 06:17, 12:17 and 18:17 UTC = 05:47, 11:47, 17:47 and 23:47 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install the pinned libraries (the same as the live service)
+        run: pip install -r requirements.txt
+      - name: Gender data for the pay check (optional secret, never in the repository)
+        env:
+          PROTECTED: ${{ secrets.CORTEXHR_PROTECTED_GZ_B64 }}
+        run: |
+          if [ -z "$PROTECTED" ]; then
+            echo "Gender check: skipped (no CORTEXHR_PROTECTED_GZ_B64 secret; see the README, Monitoring)."
+          elif printf '%s' "$PROTECTED" | tr -d ' \r\n' | base64 -d | gunzip > "$RUNNER_TEMP/protected.csv"; then
+            echo "CORTEXHR_PROTECTED_FILE=$RUNNER_TEMP/protected.csv" >> "$GITHUB_ENV"
+            echo "Gender check: on. The secret was decoded into a temporary file outside the repository."
+          else
+            echo "::error::The CORTEXHR_PROTECTED_GZ_B64 secret could not be decoded. Make it again: python monitor.py --make-secret FILE"
+            exit 1
+          fi
+      - name: Run the monitor (red on an ALERT, or if the monitor itself fails)
+        env:
+          LIVE_URL: ${{ vars.CORTEXHR_API_URL }}
+        run: python monitor.py --live "$LIVE_URL" --json monitor_report.json --markdown "$GITHUB_STEP_SUMMARY"
+      - name: Keep the report for 30 days (group numbers only, no person)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: monitor-report
+          path: monitor_report.json
+          retention-days: 30
+          if-no-files-found: ignore
