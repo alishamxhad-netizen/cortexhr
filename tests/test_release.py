@@ -1,5 +1,5 @@
-"""Tests for the CX-17 release files: pinned requirements, the Dockerfile, render.yaml, the smoke-test workflow,
-and no secrets anywhere in the repository."""
+"""Tests for the release files: pinned requirements, the Dockerfiles, render.yaml (the API, CX-17, and the console,
+CX-19), the smoke-test workflow, and no secrets anywhere in the repository."""
 import os
 import re
 import subprocess
@@ -94,6 +94,51 @@ def test_smoke_workflow_runs_the_smoke_test_safely():
     steps = wf["jobs"]["smoke"]["steps"]
     run = next(s for s in steps if "run" in s)
     assert "python smoke_test.py" in run["run"] and "${{" not in run["run"]  # input passed as env, not pasted into shell
+
+
+# ------------------------------------------------------------------ the Insights Console (CX-19)
+def test_console_requirements_are_pinned_and_agree_with_the_api():
+    console = pins("console/requirements.txt")
+    assert console["gradio"] == "6.30.0" and {"httpx", "fastapi", "uvicorn"} <= set(console)
+    api = pins()
+    shared = set(console) & set(api)
+    assert {"fastapi", "uvicorn", "pydantic", "pandas", "numpy", "starlette"} <= shared
+    assert all(console[n] == api[n] for n in shared), [n for n in shared if console[n] != api[n]]   # one environment
+    assert "-r console/requirements.txt" in (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
+    try:
+        version("gradio")
+    except PackageNotFoundError:
+        pytest.skip("Gradio is not installed here (the oldest-versions check)")
+    for name in ["gradio", "gradio_client", "httpx", "fastapi", "uvicorn"]:   # what the console imports (as for the API)
+        assert version(name) == console[name.lower()], name
+
+
+def test_console_dockerfile_builds_a_small_image_from_the_console_folder():
+    d = (ROOT / "console" / "Dockerfile").read_text(encoding="utf-8")
+    assert re.search(r"^FROM python:3\.13-slim$", d, re.M) and "GRADIO_ANALYTICS_ENABLED=False" in d
+    assert d.index("COPY requirements.txt") < d.index("pip install -r console/requirements.txt") < d.index("COPY . console/")
+    assert re.search(r"^USER cortexhr$", d, re.M) and "python -m console --host 0.0.0.0 --port ${PORT:-10000}" in d
+    assert "libgomp1" not in d and "models" not in d                          # no models in the console
+    ignored = (ROOT / "console" / ".dockerignore").read_text(encoding="utf-8").split()
+    assert {"**/__pycache__", "make_examples.py"} <= set(ignored)
+
+
+def test_render_blueprint_runs_the_console_next_to_the_api():
+    api, console = yaml.safe_load((ROOT / "render.yaml").read_text(encoding="utf-8"))["services"]
+    assert (api["name"], console["name"]) == ("cortexhr-api", "cortexhr-console")
+    assert (console["type"], console["runtime"], console["plan"], console["branch"]) == ("web", "docker", "free", "main")
+    assert console["dockerfilePath"] == "./console/Dockerfile" and console["dockerContext"] == "./console"
+    assert console["healthCheckPath"] == "/healthz" and console["autoDeployTrigger"] == "commit"
+    assert console["buildFilter"] == {"paths": ["console/**"]}               # rebuilt only when the console changes
+    env = {e["key"]: e["value"] for e in console["envVars"]}
+    assert env == {"CORTEXHR_API_URL": "https://cortexhr-api-xq7p.onrender.com"} and "sync" not in str(console["envVars"])
+    from console.api import api_url                                           # the address is valid for the console
+    assert api_url(env) == env["CORTEXHR_API_URL"]
+    # the API skips a rebuild only for folders its image never copies
+    ignored = api["buildFilter"]["ignoredPaths"]
+    assert "console/**" in ignored
+    copied = re.findall(r"^COPY (\S+)", (ROOT / "Dockerfile").read_text(encoding="utf-8"), re.M)
+    assert not any(src.split("/")[0] + "/**" in ignored for src in copied), copied
 
 
 # ------------------------------------------------------------------ no secrets
