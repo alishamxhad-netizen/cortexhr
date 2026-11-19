@@ -12,8 +12,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | **CortexHR API**: all six models under `/v1` | **https://cortexhr-api-xq7p.onrender.com/v1/health** | ✅ live since 17 Nov 2026 (CX-17), Render Free, Singapore. After 15 quiet minutes it sleeps, and the next visit takes about a minute |
 | Try-it page (pick a role, get a pay band; run the smoke test from a phone) | **https://cortexhr-api-xq7p.onrender.com** | ✅ live (CX-17) |
 | API documentation (every endpoint, *Try it out*) | **https://cortexhr-api-xq7p.onrender.com/docs** | ✅ live (CX-17) |
-| Monitoring: the latest drift and fairness status | **https://cortexhr-api-xq7p.onrender.com/v1/monitoring** | CX-18: live after this version is deployed |
-| The scheduled monitor (every 6 hours) | [Actions → Monitor (drift and fairness)](https://github.com/alishamxhad-netizen/cortexhr/actions/workflows/monitor.yml) | CX-18 |
+| Monitoring: the latest drift and fairness status | **https://cortexhr-api-xq7p.onrender.com/v1/monitoring** | CX-18 · live since 18 Nov ([answer](reports/cx18_monitoring_live.json)) |
+| The scheduled monitor (every 6 hours) | [Actions → Monitor (drift and fairness)](https://github.com/alishamxhad-netizen/cortexhr/actions/workflows/monitor.yml) | CX-18 · first scheduled run 19 Nov ([screenshot](reports/figures/cx18_scheduled_run.png)) |
 | Insights console | *added in CX-19* | not yet live |
 
 ## Progress
@@ -37,7 +37,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | | **CX-15** | Recommend fair pay bands | ✅ Done | [report](reports/CX-15_pay_bands_report.md) · [metrics table](reports/cx15_metrics.md) · [gap table](reports/cx15_gap_table.md) · [gap chart](reports/figures/cx15_gaps.png) · [notebook](notebooks/15_pay_bands.ipynb) |
 | 4 · Go-live | **CX-16** | Forecast headcount and exits, with uncertainty | ✅ Done | [report](reports/CX-16_forecast_report.md) · [backtest table](reports/cx16_backtest.md) · [forecast chart](reports/figures/cx16_forecast.png) · [notebook](notebooks/16_forecast.ipynb) |
 | | **CX-17** | Release to production: one live CortexHR API | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com) | [report](reports/CX-17_live_api_report.md) · [live smoke test](reports/cx17_smoke_live.txt) · [live load test](reports/cx17_load_live.txt) · [100-caller load test write-up](reports/cx17_load_test.md) · [`main.py`](api_skeleton/app/main.py) · [`smoke_test.py`](smoke_test.py) |
-| | **CX-18** | Watch the models: drift and fairness monitoring | ✅ Built · scheduled-run evidence after the deploy | [report](reports/CX-18_monitoring_report.md) · [PSI table](reports/cx18_psi_table.md) · [monitor output](reports/cx18_monitor_output.txt) · [`monitor.py`](monitor.py) · [workflow](.github/workflows/monitor.yml) · [notebook](notebooks/18_monitoring.ipynb) |
+| | **CX-18** | Watch the models: drift and fairness monitoring | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com/v1/monitoring) | [report](reports/CX-18_monitoring_report.md) · [PSI table](reports/cx18_psi_table.md) · [monitor output](reports/cx18_monitor_output.txt) · [live smoke test](reports/cx18_smoke_live.txt) · [scheduled run](reports/figures/cx18_scheduled_run.png) · [`monitor.py`](monitor.py) · [workflow](.github/workflows/monitor.yml) · [notebook](notebooks/18_monitoring.ipynb) |
 | | CX-19 … CX-20 | Console, model cards | ⏳ | |
 
 ### CX-01 headline results
@@ -253,8 +253,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 |---|---|
 | PSI table with a verdict per feature | ✅ the 8 inputs the attrition model leans on most (75% of its weight on the 2026 batch): **1 ALERT, 3 WATCH, 4 OK** ([table](reports/cx18_psi_table.md), [chart](reports/figures/cx18_drift.png)), plus a missing-value WATCH that PSI cannot see: last performance rating missing for 22.6% of people, against 7.6% |
 | Fairness checks re-run automatically | ✅ in every run: **twin resumes** (250 comparisons, largest gap 0 points) and **pay gaps** of the recommendation by career gap and gender (all within ±0.1 points of the band midpoint, against up to −3.8 in past offers): both OK. Each check is shown to fail on a planted problem |
-| Schedule is running | GitHub Actions *Monitor (drift and fairness)*, every 6 hours ([workflow](.github/workflows/monitor.yml)); *screenshot of the first scheduled run added after the deploy* |
-| Live endpoint returns the latest status | `GET /v1/monitoring`: the service runs the monitor at start-up on the data and models it serves; the scheduled job checks it says the same. *Live answer added after the deploy* |
+| Schedule is running | ✅ GitHub Actions *Monitor (drift and fairness)*, every 6 hours ([workflow](.github/workflows/monitor.yml)): run #2, **started by the schedule** on 19 Nov, passed in 1 min 21 s ([screenshot](reports/figures/cx18_scheduled_run.png)); run #1, by hand, passed in 48 s with gender checked and the live service agreeing |
+| Live endpoint returns the latest status | ✅ `GET /v1/monitoring` on the live service answers **WATCH**, with the same results and data fingerprints as the repository ([answer](reports/cx18_monitoring_live.json)); the service runs the monitor at start-up (4.7 s on the free plan) and the scheduled job checks it says the same. Live smoke test 13 of 13 ([output](reports/cx18_smoke_live.txt)) |
 
 * **Status: WATCH.** Nothing is broken; tenure (0.21), work from home (0.11), pay against the midpoint (0.10) and the missing ratings are to keep an eye on.
 * **The ALERT was investigated before anything else:** months since the last raise, PSI 3.8. Against the **same date last year** (30 Sep 2025, real rows) it is **0.012**. The workforce did not change: the 2,000 synthetic history rows in the training data ignore the April raise cycle. The ALERT is **acknowledged** until 31 March 2027, with an owner, a reason and the evidence that must stay true. It then counts as WATCH but stays in every report; when the date passes or the evidence fails, it is an ALERT again.
@@ -411,9 +411,10 @@ python monitor.py --today 2027-04-01      # as if on that date: the acknowledgem
 * Each run puts the report in the run's **summary** and keeps the JSON for 30 days.
 * It compares its result with the live `GET /v1/monitoring`, using the repository variable `CORTEXHR_API_URL`.
 * Green means OK or WATCH. **Red means an ALERT** (or a failed monitor), and GitHub notifies the person who last changed the schedule (by e-mail if *Settings → Notifications → System → Actions* says so).
-* GitHub may start a scheduled run late, or at very busy times skip it; the next one comes 6 hours later.
+* GitHub may start a scheduled run late, or at very busy times skip it; the next one comes 6 hours later. It did both: no run came for the first slot (17:47 on 18 Nov), and the first scheduled run started at 02:06 on 19 Nov.
+* A run takes about a minute (48 s by hand; 1 min 21 s at night, when it also wakes the free service). GitHub rounds each job up to whole minutes, so the schedule uses at most about 240 minutes a month: about $1.44 of the $12 that GitHub Free includes.
 
-**The live endpoint:** the API runs the same monitor at start-up, on the data and models it serves (so again after every deploy or restart), and `GET /v1/monitoring` returns that result. `/v1/health` shows its status too.
+**The live endpoint:** the API runs the same monitor at start-up, on the data and models it serves (so again after every deploy or restart), and `GET /v1/monitoring` returns that result. `/v1/health` shows its status too. Live since 18 Nov: WATCH; the monitor took 4.7 s of the start-up on the free plan ([answer](reports/cx18_monitoring_live.json)).
 
 **Gender stays out of the repository and the live service.** It comes from the vault (`unlock_CX-15_protected_attributes.csv`, git-ignored).
 * **On a computer:** `monitor.py` uses the vault when it is in `04_Validation_Vault` (in or next to the repo folder), in `--protected FILE`, or in `CORTEXHR_PROTECTED_FILE`.
@@ -642,6 +643,6 @@ flowchart LR
 * The live API runs on Render's free plan: it sleeps after 15 quiet minutes (the next visit waits about a minute), and on 0.1 CPU a burst of 100 callers queues (median wait 16 s live). Real users would need the always-on `0.5c-512mb` plan ($7 a month), and a limit that answers "busy, try again" (503) instead of queueing without end.
 * Signing in is a demo header (`X-Demo-User`): anyone can claim any id. Real HR data would need real sign-in, and the browser setting `CORTEXHR_CORS_ORIGINS` stays `*` until the console has an address (CX-19).
 * The API serves the 2026 attrition report and the saved forecast as they were computed; new employees or new months need the notebooks re-run and a new deploy. Since CX-18 the monitor says when the people scored drift away from the training data.
-* The kit's data never changes, so every scheduled run gives the same answer; in a company the job would read each month's scoring batch and new offers. Drift is a warning, not proof of worse predictions: the 2026 outcomes are known only in September 2027.
+* The kit's data never changes, so every scheduled run gives the same answer; in a company the job would read each month's scoring batch and new offers. Drift is a warning, not proof of worse predictions: the 2026 outcomes are known only in September 2027. GitHub's schedule is best effort (the first slot produced no run, the first scheduled run came over 2 hours late): fine for a check every few hours, not for one that must run at a set minute.
 * PSI with decile bins is fragile for values that repeat: against last year's snapshot, a work-from-home share of 0.015 instead of 0.016 crosses a bin edge and gives a PSI of 0.39 while the averages hardly move. Read the chart before acting. The monitor watches 8 of the attrition model's inputs, not the anomaly detectors, the chatbot or the forecast; and gender gaps in attrition risk (the vault has gender for those rows too) are not monitored yet.
 * Next: **CX-19**, the Insights Console.

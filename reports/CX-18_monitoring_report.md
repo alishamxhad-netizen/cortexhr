@@ -7,7 +7,7 @@
 | **Schedule** | [`.github/workflows/monitor.yml`](../.github/workflows/monitor.yml): GitHub Actions every 6 hours, and on demand |
 | **Notebook** | [`notebooks/18_monitoring.ipynb`](../notebooks/18_monitoring.ipynb): choosing the 8 inputs, the PSI table, the ALERT investigated, the fairness re-runs |
 | **Tests** | [`tests/test_monitoring.py`](../tests/test_monitoring.py) (19) and 1 in [`tests/test_service.py`](../tests/test_service.py); whole suite **454 passed** |
-| **Evidence** | [`cx18_psi_table.md`](cx18_psi_table.md) (PSI table) · [`figures/cx18_drift.png`](figures/cx18_drift.png) · [`cx18_monitor_output.txt`](cx18_monitor_output.txt) and [`cx18_monitor_report.md`](cx18_monitor_report.md) (one full run) · [`cx18_free_plan_check.txt`](cx18_free_plan_check.txt) (the endpoint at free-plan limits) · [`cx18_test_results.txt`](cx18_test_results.txt) · the scheduled run and the live endpoint: section 10, after the deploy |
+| **Evidence** | [`cx18_psi_table.md`](cx18_psi_table.md) (PSI table) · [`figures/cx18_drift.png`](figures/cx18_drift.png) · [`cx18_monitor_output.txt`](cx18_monitor_output.txt) and [`cx18_monitor_report.md`](cx18_monitor_report.md) (one full run) · [`cx18_free_plan_check.txt`](cx18_free_plan_check.txt) (the endpoint at free-plan limits) · [`cx18_test_results.txt`](cx18_test_results.txt) · **live (section 10):** [`cx18_monitoring_live.json`](cx18_monitoring_live.json) (the live answer) · [`cx18_smoke_live.txt`](cx18_smoke_live.txt) (13 of 13) · [`figures/cx18_scheduled_run.png`](figures/cx18_scheduled_run.png) (the scheduled run) |
 
 **Result:**
 * **One monitor, one status: WATCH.** Nothing is broken.
@@ -19,8 +19,8 @@
 |---|---|
 | PSI table with a verdict per feature | ✅ 8 inputs (75% of the model's weight on 2026): **1 ALERT, 3 WATCH, 4 OK**, plus a missing-value WATCH that PSI cannot see (section 2) |
 | Fairness checks re-run automatically | ✅ the twin-resume test (CX-12) and the pay-gap test (CX-15) run in every monitor run: both OK (section 4) |
-| Schedule is running | the workflow is ready (section 6); the screenshot of its first scheduled run is added after the merge (section 10) |
-| Live endpoint returns the latest status | `GET /v1/monitoring` works at free-plan limits, and a fresh run agrees with it (section 7); the live answer is added after the deploy (section 10) |
+| Schedule is running | ✅ GitHub Actions every 6 hours: run **#2, started by the schedule** on 19 Nov at 02:06 India time, passed in 1 min 21 s ([screenshot](figures/cx18_scheduled_run.png)). Run #1, by hand on 18 Nov, passed in 48 s with gender checked and the live service agreeing (section 10) |
+| Live endpoint returns the latest status | ✅ https://cortexhr-api-xq7p.onrender.com/v1/monitoring answers **WATCH**, with the same results and data fingerprints as the repository ([answer](cx18_monitoring_live.json)); the live smoke test passed 13 of 13 (sections 7 and 10) |
 
 ## 1. What is watched, and why these 8 inputs
 Drift in an input the model ignores does not matter; drift in one it leans on does. So the 8 are the columns that the **model in use (attrition-v2)** relies on most. The measure is each column's share of the model's total |SHAP| on the 2026 batch; one-hot and engineered inputs count for the column they come from (`mon.input_importance`). Each input also has to be a **number in both files**, because `psi()` compares numbers.
@@ -141,8 +141,10 @@ The full output is in [`cx18_monitor_output.txt`](cx18_monitor_output.txt), and 
 * a failed scheduled run notifies a person: "Notifications for scheduled workflows are sent to the user who last modified the cron syntax in the workflow file" (that is me). It arrives by e-mail if Settings → Notifications → System → Actions says so.
 
 **When:** `cron: "17 */6 * * *"`, every 6 hours: 00:17, 06:17, 12:17 and 18:17 UTC, which is 05:47, 11:47, 17:47 and 23:47 in India.
-* **Why minute 17:** GitHub warns that the schedule event "can be delayed during periods of high loads", that "High load times include the start of every hour", and that at high enough load "some queued jobs may be dropped". Its advice is to "schedule your workflow to run at a different time of the hour". So a run can come late or, rarely, not at all; the next one comes 6 hours later.
-* **Why every 6 hours:** often enough to catch a bad deploy or a data change within the working day, and cheap. A run should take 2 to 3 minutes, mostly installing packages and waking the free service; the monitor itself takes about 1.5 s. At 3 minutes, 4 runs a day is about 360 minutes a month. A private repository on GitHub Free includes $12 of Actions use a month, about 2,000 minutes on the standard Linux runner. The first runs will show the real time.
+* **Why minute 17:** GitHub warns that the schedule event "can be delayed during periods of high loads", that "High load times include the start of every hour", and that at high enough load "some queued jobs may be dropped". Its advice is to "schedule your workflow to run at a different time of the hour". So a run can come late or not at all; the next one comes 6 hours later. **That is what happened:** no run came for the first slot after the merge (17:47 on 18 Nov), and the first scheduled run started at 02:06 on 19 Nov, more than 2 hours after the 23:47 slot. At 07:37 the 05:47 run had not started yet.
+* **Why every 6 hours:** often enough to catch a bad deploy or a data change within the working day, and cheap.
+  * **Run time:** 48 s by hand (the service was awake) and 1 min 21 s on the schedule at night (most likely the extra time is waking the free service). Installing the packages takes most of it; the monitor itself takes about 1.5 s.
+  * **Cost:** GitHub "rounds the minutes and partial minutes each job uses up to the nearest whole minute", so a run costs 1 or 2 minutes. 4 runs a day is at most about 240 minutes a month: about $1.44 at $0.006 a minute, of the $12 of Actions use that GitHub Free includes each month for private repositories.
 * **Only from `main`:** "Scheduled workflows will only run on the default branch", so the schedule starts once this PR is merged.
 
 **What a run does:**
@@ -167,7 +169,12 @@ The run is **green on OK or WATCH** and **red on an ALERT or a failed monitor**.
 * **Group numbers only:** no person is in it. The live service holds no protected data, so its gender rows say SKIPPED: "the scheduled job checks gender".
 * **The link to the schedule:** each scheduled run fetches `/v1/monitoring` (waking the service if needed) and compares the inputs both can see: the monitor version, the data fingerprints, every PSI and verdict, the twin result and the career-gap rows. If they disagree (for example a deploy that failed or lags behind), the run reports a WATCH, "Is the latest version deployed?"; if the service does not answer, also a WATCH.
 
-**At free-plan limits** (the image's files, 0.1 CPU, 512 MB, read-only; [`cx18_free_plan_check.txt`](cx18_free_plan_check.txt)):
+**Live since 18 Nov** (Render rebuilt version 0.18.0 from `beeba95` after PR #22; [answer](cx18_monitoring_live.json), [smoke test](cx18_smoke_live.txt)):
+* `GET /v1/monitoring` answered **WATCH**, checked at 13:00 India time. The monitor took **4.7 s** of the start-up on Render's free plan (about 4 s in the rehearsal below).
+* Its data fingerprints are the repository's, and `compare_with_live` on that answer gives OK: "the same results for the same data".
+* The live smoke test passed **13 of 13** in 7.4 s: API 0.18.0, commit `beeba95`, 217 MB.
+
+**Rehearsed before the deploy, at free-plan limits** (the image's files, 0.1 CPU, 512 MB, read-only; [`cx18_free_plan_check.txt`](cx18_free_plan_check.txt)):
 * the monitor took **about 4 s** of the start-up (the log's 03:29:07 → 03:29:11). The first version took about 10 s; computing the twin and like-for-like gaps in numpy, and caching the screener's reading of each resume, cut it with the same numbers;
 * the API was ready in 12.3 s at 217 MB;
 * `smoke_test.py` passed **13 of 13** (a 13th check calls `/v1/monitoring`);
@@ -185,14 +192,17 @@ The run is **green on OK or WATCH** and **red on an ALERT or a failed monitor**.
 * **PSI with decile bins is fragile for values that repeat.** Work from home against last year's snapshot (389 rows) gives a PSI of 0.39 while the averages are 0.41 and 0.39. Last year 34 people had a share of exactly 0.016; in 2026, 39 people have 0.015 and nobody has 0.016. That one-thousandth crosses the bin edge at 0.016 and makes 0.35 of the 0.39. So read the chart before acting, and do not judge small samples by PSI alone.
 * **Not monitored yet:** the bonus share from the payroll table; the anomaly detectors, the chatbot and the forecast; and gender gaps in attrition risk (the vault has gender for those rows too).
 * **The acknowledgement is a judgement:** it is reviewed in a PR, has an owner and an end date, and stops counting as soon as its evidence fails.
+* **GitHub's schedule is best effort:** the first scheduled slot produced no run, and the first scheduled run came more than 2 hours late (section 6). It fits a check every few hours, not one that must happen at a set minute.
 
-## 10. Evidence after the deploy
-| Evidence | Where | Status |
+## 10. Evidence after the deploy (18-19 Nov)
+| Evidence | Where | Result |
 |---|---|---|
-| Live endpoint returns the latest status | https://cortexhr-api-xq7p.onrender.com/v1/monitoring | added after the merge and Render's redeploy |
-| Smoke test against the live URL, now 13 checks | `reports/cx18_smoke_live.txt` | added after the deploy |
-| Monitor run by hand on GitHub Actions (with the live comparison) | the run page | added after the deploy |
-| **Screenshot of the scheduled run** | `reports/figures/cx18_scheduled_run.png` | added after the first scheduled run |
+| Live endpoint returns the latest status | [the answer of 18 Nov, 13:00](cx18_monitoring_live.json) · https://cortexhr-api-xq7p.onrender.com/v1/monitoring | ✅ WATCH; the same results and data fingerprints as the repository; the monitor took 4.7 s of the start-up |
+| Smoke test against the live URL, now 13 checks | [`cx18_smoke_live.txt`](cx18_smoke_live.txt) | ✅ 13 of 13 in 7.4 s; API 0.18.0, commit `beeba95`, 217 MB |
+| Monitor run by hand on GitHub Actions | run #1, 18 Nov 13:06 | ✅ 48 s; WATCH; gender checked from the secret (Female vs Male +0.04, Other vs Male +0.04, both OK); "4. Live service: OK, the same results for the same data" |
+| **Screenshot of the scheduled run** | [`figures/cx18_scheduled_run.png`](figures/cx18_scheduled_run.png) | ✅ run #2, "Scheduled", 19 Nov 02:06 India time, 1 min 21 s, passed |
+
+![GitHub Actions: Monitor run #2 started by the schedule, and run #1 started by hand](figures/cx18_scheduled_run.png)
 
 ## 11. Tests (evidence: [`cx18_test_results.txt`](cx18_test_results.txt))
 `python -m pytest` → **454 passed** (20 new). On the oldest supported versions: section in the test results file.

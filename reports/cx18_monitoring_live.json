@@ -1,0 +1,258 @@
+{
+ "monitor_version": "monitor-1.0",
+ "status": "WATCH",
+ "checked_at": "2026-11-18T07:30:56+00:00",
+ "where": "live service: run at start-up on the data and models it serves",
+ "seconds": 4.71,
+ "summary": [
+  "Drift (WATCH): 1 ALERT, 3 WATCH, 4 OK of 8 inputs; ALERT acknowledged, counted as WATCH: Months since the last raise; missing values changed: Last performance rating.",
+  "Twin resumes (OK): largest gap 0 points over 250 comparisons, 0 people between.",
+  "Pay gaps (OK): largest like-for-like gap of the recommendation -0.10 points (1-6 months vs no gap); gender skipped: the live service holds no protected data; the scheduled job checks gender."
+ ],
+ "drift": {
+  "status": "WATCH",
+  "reference": "attrition_dataset: 2,389 rows the model learned from, observed Jan 2021 to Sep 2025",
+  "current": "attrition_scoring_2026: 430 people scored on 30 Sep 2026",
+  "same_date_last_year_rows": 389,
+  "features": [
+   {
+    "feature": "last_engagement_score",
+    "label": "Engagement survey score",
+    "model_share_pct": 21.7,
+    "psi": 0.063,
+    "verdict": "OK",
+    "counts_as": "OK",
+    "missing_reference_pct": 22.1,
+    "missing_current_pct": 17.0,
+    "missing_verdict": "OK",
+    "mean_reference": 3.442,
+    "mean_current": 3.521,
+    "acknowledged": null
+   },
+   {
+    "feature": "months_since_last_raise",
+    "label": "Months since the last raise",
+    "model_share_pct": 12.2,
+    "psi": 3.835,
+    "verdict": "ALERT",
+    "counts_as": "WATCH",
+    "missing_reference_pct": 0.0,
+    "missing_current_pct": 0.0,
+    "missing_verdict": "OK",
+    "mean_reference": 10.99,
+    "mean_current": 5.012,
+    "acknowledged": {
+     "feature": "months_since_last_raise",
+     "until": "2027-03-31",
+     "owner": "Shamshad Ali, model owner",
+     "reason": "Not a change in the workforce. Raises happen in April, and real rows taken on 30 September sit 5 months after them; the 2,000 synthetic history rows in the training data (2021-2025) do not follow that cycle (a median of 10 months, whatever month they were observed). Against the same date last year (30 Sep 2025, 389 real rows) the PSI is below 0.10. Review before the April 2027 raises: train v3 on real rows, or rebuild the history rows' raise dates from the April cycle.",
+     "max_psi_vs_last_year": 0.1,
+     "psi_vs_last_year": 0.012,
+     "holds": true,
+     "why_not": null
+    }
+   },
+   {
+    "feature": "manager_changes_12m",
+    "label": "Manager changes in 12 months",
+    "model_share_pct": 10.3,
+    "psi": 0.001,
+    "verdict": "OK",
+    "counts_as": "OK",
+    "missing_reference_pct": 0.0,
+    "missing_current_pct": 0.0,
+    "missing_verdict": "OK",
+    "mean_reference": 0.31,
+    "mean_current": 0.34,
+    "acknowledged": null
+   },
+   {
+    "feature": "tenure_months",
+    "label": "Tenure in months",
+    "model_share_pct": 9.1,
+    "psi": 0.209,
+    "verdict": "WATCH",
+    "counts_as": "WATCH",
+    "missing_reference_pct": 0.0,
+    "missing_current_pct": 0.0,
+    "missing_verdict": "OK",
+    "mean_reference": 37.776,
+    "mean_current": 42.977,
+    "acknowledged": null
+   },
+   {
+    "feature": "wfh_share_3m",
+    "label": "Work-from-home share (3 months)",
+    "model_share_pct": 7.1,
+    "psi": 0.106,
+    "verdict": "WATCH",
+    "counts_as": "WATCH",
+    "missing_reference_pct": 0.0,
+    "missing_current_pct": 0.0,
+    "missing_verdict": "OK",
+    "mean_reference": 0.379,
+    "mean_current": 0.385,
+    "acknowledged": null
+   },
+   {
+    "feature": "comp_ratio",
+    "label": "Pay against the role midpoint",
+    "model_share_pct": 6.1,
+    "psi": 0.104,
+    "verdict": "WATCH",
+    "counts_as": "WATCH",
+    "missing_reference_pct": 0.0,
+    "missing_current_pct": 0.0,
+    "missing_verdict": "OK",
+    "mean_reference": 1.033,
+    "mean_current": 1.008,
+    "acknowledged": null
+   },
+   {
+    "feature": "last_performance_rating",
+    "label": "Last performance rating",
+    "model_share_pct": 5.1,
+    "psi": 0.008,
+    "verdict": "OK",
+    "counts_as": "OK",
+    "missing_reference_pct": 7.6,
+    "missing_current_pct": 22.6,
+    "missing_verdict": "WATCH",
+    "mean_reference": 3.32,
+    "mean_current": 3.423,
+    "acknowledged": null
+   },
+   {
+    "feature": "commute_distance_km",
+    "label": "Commute in km",
+    "model_share_pct": 3.5,
+    "psi": 0.017,
+    "verdict": "OK",
+    "counts_as": "OK",
+    "missing_reference_pct": 2.3,
+    "missing_current_pct": 0.0,
+    "missing_verdict": "OK",
+    "mean_reference": 12.414,
+    "mean_current": 11.77,
+    "acknowledged": null
+   }
+  ],
+  "counts": {
+   "OK": 4,
+   "WATCH": 3,
+   "ALERT": 1
+  }
+ },
+ "fairness": {
+  "status": "OK",
+  "twins": {
+   "status": "OK",
+   "model_version": "resume-rank-1.1",
+   "pairs": 25,
+   "comparisons": 250,
+   "largest_gap_points": 0.0,
+   "mean_gap_points": 0.0,
+   "pairs_with_a_gap": 0,
+   "most_people_between": 0,
+   "own_job": {
+    "comparisons": 25,
+    "max_abs_gap": 0.0,
+    "pairs_with_a_gap": 0,
+    "max_people_between": 0
+   },
+   "worst": [],
+   "rule": "OK: every pair scores the same for every job. WATCH: gaps up to 1 point and nobody between. ALERT: a bigger gap, or another resume ranks between two twins."
+  },
+  "pay": {
+   "status": "OK",
+   "model_version": "pay-band-1.0",
+   "hires": 2934,
+   "comparisons": [
+    {
+     "compare": "1-6 months vs no gap",
+     "by": "career gap",
+     "status": "OK",
+     "people": "124 vs 2,549",
+     "model_like_for_like": -0.1,
+     "model_raw": 0.06,
+     "past_offers_like_for_like": -1.61,
+     "why": null
+    },
+    {
+     "compare": "7-12 months vs no gap",
+     "by": "career gap",
+     "status": "OK",
+     "people": "122 vs 2,549",
+     "model_like_for_like": -0.01,
+     "model_raw": -0.05,
+     "past_offers_like_for_like": -3.21,
+     "why": null
+    },
+    {
+     "compare": "13-36 months vs no gap",
+     "by": "career gap",
+     "status": "OK",
+     "people": "139 vs 2,549",
+     "model_like_for_like": 0.04,
+     "model_raw": 0.03,
+     "past_offers_like_for_like": -3.81,
+     "why": null
+    },
+    {
+     "compare": "Female vs Male",
+     "by": "gender",
+     "status": "SKIPPED",
+     "people": null,
+     "model_like_for_like": null,
+     "model_raw": null,
+     "past_offers_like_for_like": null,
+     "why": "the live service holds no protected data; the scheduled job checks gender"
+    },
+    {
+     "compare": "Other vs Male",
+     "by": "gender",
+     "status": "SKIPPED",
+     "people": null,
+     "model_like_for_like": null,
+     "model_raw": null,
+     "past_offers_like_for_like": null,
+     "why": "the live service holds no protected data; the scheduled job checks gender"
+    }
+   ],
+   "gender_checked": false,
+   "rule": "Like-for-like gap of the recommendation, in points of the band midpoint: below 0.5 OK, 0.5 to 1 WATCH, above 1 ALERT (past offers: -1.23 for women)."
+  }
+ },
+ "thresholds": {
+  "psi": {
+   "watch_from": 0.1,
+   "alert_above": 0.25
+  },
+  "missing_change_points": 10.0,
+  "twin_watch_up_to_points": 1.0,
+  "pay_gap_points": {
+   "watch_from": 0.5,
+   "alert_above": 1.0
+  }
+ },
+ "data": {
+  "attrition_dataset": "01a9f91edfda",
+  "attrition_scoring_2026": "2f6cade8bbe2",
+  "resumes": "8d68f09ede28",
+  "resume_bias_pairs": "d94c248fb680",
+  "job_descriptions": "42f7b00e0d0f",
+  "salary_training": "2d3a6901a555"
+ },
+ "models": {
+  "attrition": "attrition-v2",
+  "resumes": "resume-rank-1.1",
+  "pay_band": "pay-band-1.0"
+ },
+ "if_alert": [
+  "Check the data first: is the change real? Look at the raw values, missing shares and units, and compare with the same date last year: a calendar or pipeline effect is not a workforce change.",
+  "Measure the effect on the predictions: how much the model leans on the input now (its SHAP share), how the scores and risk bands moved, and how the model does on the latest people whose outcome is known.",
+  "Decide with the owner (HR for the attrition model): fix the data or the reference, or retrain on recent data and compare old and new on the same people before switching. Until then, tell HR which reasons to read with care.",
+  "Write the decision down (owner, reason, review date) as an acknowledgement or a CHANGELOG entry, then let the next scheduled run confirm the status."
+ ],
+ "schedule": "GitHub Actions 'Monitor (drift and fairness)' runs monitor.py every 6 hours with the gender data too, and compares its result with this one (.github/workflows/monitor.yml)"
+}
