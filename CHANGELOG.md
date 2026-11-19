@@ -25,6 +25,7 @@ Release notes for CortexHR. One entry per merged task.
 - **Status: WATCH.** Drift: 1 ALERT (acknowledged), 3 WATCH, 4 OK, plus a missing-value WATCH (last performance rating missing for 22.6% against 7.6%). Twin resumes OK (250 comparisons, gap 0). Pay gaps OK (all within ±0.1 points; past offers −1.6 to −3.8 by career gap, −1.23 for women).
 - **The ALERT** (months since the last raise, PSI 3.835) is not a workforce change: against the same date last year (30 Sep 2025, 389 real rows) the PSI is 0.012. The 2,000 synthetic history rows ignore the April raise cycle. Acknowledged until 31 March 2027 by the model owner; fix in attrition v3.
 - At free-plan limits (0.1 CPU, 512 MB): the monitor adds about 4 s to the start-up (ready in 12.3 s, 217 MB); 13 of 13 smoke checks; `monitor.py --live` agrees with the service.
+- **Live since 18 Nov 2026** (Render rebuilt 0.18.0 from `beeba95`, PR #22): `GET /v1/monitoring` answers WATCH with the same results and data fingerprints as the repository (the monitor took 4.7 s of the start-up on the free plan); smoke test 13 of 13 (7.4 s, 217 MB). The Monitor workflow passed by hand (run #1, 48 s, gender checked from the secret, live service OK) and on its schedule (run #2, 19 Nov 02:06 India time, 1 min 21 s; GitHub ran no job for the first slot). Evidence: `reports/cx18_monitoring_live.json`, `reports/cx18_smoke_live.txt`, `reports/figures/cx18_scheduled_run.png`.
 
 ## [0.17.0] · CX-17 Release to Production: One Live CortexHR API
 ### Added
