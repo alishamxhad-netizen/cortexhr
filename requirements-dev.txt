@@ -1,6 +1,7 @@
 # Everything for the notebooks and the tests on your laptop: the pinned API runtime plus development tools.
 #   pip install -r requirements-dev.txt
 -r requirements.txt
+-r console/requirements.txt     # CX-19 the Insights Console (Gradio), for running it and its tests locally
 
 statsmodels==0.15.0      # CX-16 forecast fitting (the API only reads the saved forecast, so the image does not need it)
 matplotlib==3.11.2       # notebook charts

@@ -1,0 +1,5 @@
+# What Docker never receives when it builds the console image (the build context is this console/ folder).
+**/__pycache__
+make_examples.py
+Dockerfile
+.dockerignore
