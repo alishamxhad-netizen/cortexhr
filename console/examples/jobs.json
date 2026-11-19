@@ -1,0 +1,207 @@
+{
+ "J01": {
+  "job_id": "J01",
+  "job_title": "Software Engineer",
+  "department_id": "D01",
+  "job_level": 2,
+  "min_experience_years": 2,
+  "required_skills": [
+   "Python",
+   "SQL",
+   "REST APIs",
+   "Git",
+   "Data Structures"
+  ],
+  "nice_to_have_skills": [
+   "Docker",
+   "AWS",
+   "Django",
+   "FastAPI",
+   "PostgreSQL",
+   "Unit Testing"
+  ]
+ },
+ "J02": {
+  "job_id": "J02",
+  "job_title": "Senior Software Engineer",
+  "department_id": "D01",
+  "job_level": 3,
+  "min_experience_years": 6,
+  "required_skills": [
+   "Python",
+   "System Design",
+   "REST APIs",
+   "PostgreSQL",
+   "Docker"
+  ],
+  "nice_to_have_skills": [
+   "Kubernetes",
+   "AWS",
+   "Microservices",
+   "CI/CD",
+   "Mentoring"
+  ]
+ },
+ "J03": {
+  "job_id": "J03",
+  "job_title": "Data Analyst",
+  "department_id": "D03",
+  "job_level": 2,
+  "min_experience_years": 2,
+  "required_skills": [
+   "SQL",
+   "Excel",
+   "Python",
+   "Data Visualization",
+   "Statistics"
+  ],
+  "nice_to_have_skills": [
+   "Power BI",
+   "Tableau",
+   "pandas",
+   "A/B Testing",
+   "Apache Superset"
+  ]
+ },
+ "J04": {
+  "job_id": "J04",
+  "job_title": "ML Engineer",
+  "department_id": "D03",
+  "job_level": 3,
+  "min_experience_years": 3,
+  "required_skills": [
+   "Python",
+   "Machine Learning",
+   "scikit-learn",
+   "SQL",
+   "Model Deployment"
+  ],
+  "nice_to_have_skills": [
+   "TensorFlow",
+   "PyTorch",
+   "MLOps",
+   "Docker",
+   "NLP"
+  ]
+ },
+ "J05": {
+  "job_id": "J05",
+  "job_title": "Product Manager",
+  "department_id": "D02",
+  "job_level": 3,
+  "min_experience_years": 5,
+  "required_skills": [
+   "Product Roadmaps",
+   "User Research",
+   "Stakeholder Management",
+   "Agile",
+   "Analytics"
+  ],
+  "nice_to_have_skills": [
+   "Figma",
+   "SQL",
+   "A/B Testing",
+   "Go-to-Market"
+  ]
+ },
+ "J06": {
+  "job_id": "J06",
+  "job_title": "Customer Support Executive",
+  "department_id": "D06",
+  "job_level": 2,
+  "min_experience_years": 1,
+  "required_skills": [
+   "Customer Communication",
+   "Ticketing Tools",
+   "Problem Solving",
+   "Empathy",
+   "English Proficiency"
+  ],
+  "nice_to_have_skills": [
+   "Zendesk",
+   "CRM",
+   "Regional Language Fluency",
+   "Escalation Handling"
+  ]
+ },
+ "J07": {
+  "job_id": "J07",
+  "job_title": "HR Executive",
+  "department_id": "D07",
+  "job_level": 2,
+  "min_experience_years": 2,
+  "required_skills": [
+   "Recruitment",
+   "Employee Onboarding",
+   "HR Policies",
+   "MS Excel",
+   "Communication"
+  ],
+  "nice_to_have_skills": [
+   "HRIS",
+   "Payroll Basics",
+   "Labour Law Basics",
+   "Engagement Surveys"
+  ]
+ },
+ "J08": {
+  "job_id": "J08",
+  "job_title": "Accountant",
+  "department_id": "D08",
+  "job_level": 2,
+  "min_experience_years": 2,
+  "required_skills": [
+   "Tally",
+   "GST",
+   "Bookkeeping",
+   "MS Excel",
+   "Bank Reconciliation"
+  ],
+  "nice_to_have_skills": [
+   "TDS",
+   "Financial Reporting",
+   "SAP",
+   "Audit Support"
+  ]
+ },
+ "J09": {
+  "job_id": "J09",
+  "job_title": "Account Executive",
+  "department_id": "D04",
+  "job_level": 2,
+  "min_experience_years": 3,
+  "required_skills": [
+   "B2B Sales",
+   "CRM",
+   "Lead Generation",
+   "Negotiation",
+   "Presentation Skills"
+  ],
+  "nice_to_have_skills": [
+   "Salesforce",
+   "Cold Outreach",
+   "Account Planning",
+   "SaaS Sales"
+  ]
+ },
+ "J10": {
+  "job_id": "J10",
+  "job_title": "Digital Marketing Executive",
+  "department_id": "D05",
+  "job_level": 2,
+  "min_experience_years": 2,
+  "required_skills": [
+   "SEO",
+   "Content Marketing",
+   "Google Analytics",
+   "Social Media Marketing",
+   "Email Campaigns"
+  ],
+  "nice_to_have_skills": [
+   "Google Ads",
+   "HubSpot",
+   "Copywriting",
+   "A/B Testing"
+  ]
+ }
+}
