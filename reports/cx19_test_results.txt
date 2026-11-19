@@ -1,0 +1,34 @@
+# CX-19 · tests/test_console.py (22 tests: every tab against the real API, labels, friendly errors, the page)
+test_the_api_address_comes_from_an_environment_variable PASSED
+test_api_errors_become_friendly_messages PASSED (7 cases: 401, 403, 404, 413, 422, 500, 503)
+test_network_problems_become_friendly_messages PASSED
+test_no_tab_crashes_when_the_api_fails PASSED
+test_people_at_risk PASSED
+test_looking_up_one_employee PASSED
+test_payroll_checks PASSED
+test_the_assistant PASSED
+test_the_resume_screener PASSED
+test_the_forecast PASSED
+test_pay_bands_and_connecting PASSED
+test_every_ai_output_carries_the_review_label PASSED
+test_the_page_opens_on_people_at_risk_and_can_sleep PASSED
+test_the_examples_are_the_kits_and_match_the_api PASSED
+test_the_console_holds_no_model_and_no_data PASSED
+test_display_helpers PASSED
+
+# CX-19 · tests/test_release.py (3 new tests: the console's pins, image and Render service)
+test_console_requirements_are_pinned_and_agree_with_the_api PASSED
+test_console_dockerfile_builds_a_small_image_from_the_console_folder PASSED
+test_render_blueprint_runs_the_console_next_to_the_api PASSED
+
+# Whole suite (the pinned versions: pandas 3.0.6 / scikit-learn 1.9.1 / FastAPI 0.156.4 / Pydantic 2.14.1 / Gradio 6.30.0)
+479 passed in 104.38s
+
+# Whole suite on the oldest supported versions (pandas 2.2.3 / scikit-learn 1.7.2 / FastAPI 0.115.0 / Pydantic 2.9.2,
+# no Gradio: the console is its own app with its own pins)
+453 passed, 5 skipped in 116.02s: the same 3 as in CX-18, plus tests/test_console.py as a whole and the console
+pins check, which need Gradio. The console's Dockerfile and Render tests still run there.
+
+# In a browser (Chromium via Playwright), against a local API (reports/cx19_free_plan_check.txt)
+every tab clicked through at desktop size and at phone size (390 px); no errors in the page; the page as wide as
+the screen on a phone; the console at free-plan limits ready in 22.3 s, 103 MB idle, 116 MB after use

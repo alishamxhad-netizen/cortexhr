@@ -1,6 +1,28 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [0.19.0] · CX-19 Build the Insights Console
+### Added
+- `console/` (`console-1.0.0`), a Gradio web page on top of the live API, with no model and no data of its own:
+  - `app.py`: 7 tabs, People at risk first and filled in at page load, then Payroll checks, HR assistant, Resume screener, Forecast, Pay bands and Help; a demo sign-in (**You are**), the API's status and model health in the header; FastAPI with Gradio at `/` and `/healthz`;
+  - `api.py`: the address from `CORTEXHR_API_URL` (default a local API), 15 s / 120 s time limits for a sleeping API, a request id shared with the API's log, and a friendly message for every API or network failure (`FriendlyError`);
+  - `views.py`: cards, rupees in Indian grouping, a small SVG forecast chart with the 80% range, the review label on every AI output, the limits of each tab, Help;
+  - `examples/` (written by `make_examples.py` from the kit): 5 example records, February 2026's payroll run, 6 resumes per job, the 10 job ads;
+  - `requirements.txt` (53 packages pinned, Gradio 6.30.0, equal to the laptop's), `Dockerfile` (python:3.13-slim, not root), `.dockerignore`;
+  - `python -m console` runs it (port 7860, or `--host` / `--port` / `$PORT`).
+- `render.yaml`: a second free web service, `cortexhr-console`, built from `console/` with `CORTEXHR_API_URL` = the live API; it rebuilds only when `console/` changes.
+- `tests/test_console.py` (22 tests) and 3 console tests in `tests/test_release.py`: 479 in total.
+- `reports/CX-19_console_report.md`, `cx19_free_plan_check.txt`, `cx19_stranger_test.md` (to fill in after the deploy), `cx19_test_results.txt`, rehearsal screenshots in `reports/figures/cx19_rehearsal_*.png`.
+
+### Changed
+- `render.yaml`: the API skips a rebuild for changes only to `console/`, `docs/`, `reports/`, `notebooks/` or `tests/` (none of them is in its image). The CORS comment now says why the console does not need it.
+- `requirements-dev.txt` includes `console/requirements.txt`.
+- `cortexhr.__version__` and the API: 0.19.0 (no API code changed). README: the console section, live demo row, layout, architecture, limits; `docs/api_notes.md`: how the console calls the API.
+
+### Results
+- Every tab works against the real API and shows its numbers: February's run 14 flags and Rs 9,75,239 at risk, the decimal slip Rs 5,09,293 (as in CX-08), R002 with 4 years Rs 4,60,000 to Rs 5,65,000 (as in CX-15), 43 people in the High band (CX-14), headcount 442.8 to 449.2 (CX-16).
+- At free-plan limits (0.1 CPU, 512 MB, read-only, not root): ready in 22.3 s, 103 MB idle and 116 MB after a full click-through; the page as wide as a phone screen after the tab-row fix.
+
 ## [0.18.0] · CX-18 Watch the Models: Drift and Fairness Monitoring
 ### Added
 - `cortexhr/monitoring.py` (`monitor-1.0`):
