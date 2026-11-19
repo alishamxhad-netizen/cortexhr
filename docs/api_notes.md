@@ -180,3 +180,12 @@ How each endpoint was designed before it was built: its inputs, its outputs and 
 - **Computed at start-up, not on each call:** the monitor takes about 4 s on a tenth of a CPU, too long for a request, and its inputs only change with a deploy.
 - **No protected data in the live service:** it never needs gender to serve its models, so it never has it.
 - **Not built (yet):** a forecast freshness warning (the CX-16 idea above); the monitor watches the attrition inputs, the twin test and the pay gaps only.
+
+## Calling the API from the Insights Console (CX-19)
+The console (`console/`) is a client of this API like any other; it adds no endpoint.
+- **Where it calls from:** the console's server, never the person's browser. So the browser setting `CORTEXHR_CORS_ORIGINS` does not affect it, and the API's address is one setting: `CORTEXHR_API_URL`.
+- **Who it says the person is:** the console sends `X-Demo-User` from its **You are** choice (HR manager EMP-0011, Employee EMP-0188, Admin EMP-0099). The API decides what that person may see, exactly as for any caller.
+- **Request ids:** the console sends its own `X-Request-ID` (`con-` + 12 hex), which the API keeps. One request has one id in both logs, and the console quotes it when the API fails.
+- **Time limits:** 15 s to connect and 120 s to answer, because the free plan's API takes about a minute to wake up.
+- **Errors:** the API's error bodies (`{"detail": {"error", "message"}}` for 401/403/404, `{"error", "message", "problems"}` for 422, `{"error", "request_id", "message"}` for 500) are turned into one plain message each; the 422 problems are listed field by field.
+- **What it calls:** at page load `GET /v1/health`, `GET /v1/monitoring` and `GET /v1/pay/roles`; then, on a person's click, `GET /v1/attrition/risk` (and `/{employee_id}`), `POST /v1/anomaly/payroll`, `/attendance` and `/payroll/batch`, `POST /v1/chat`, `POST /v1/resumes/rank`, `GET /v1/forecast` and `POST /v1/pay/band`.

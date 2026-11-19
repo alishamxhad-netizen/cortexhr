@@ -14,7 +14,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | API documentation (every endpoint, *Try it out*) | **https://cortexhr-api-xq7p.onrender.com/docs** | ✅ live (CX-17) |
 | Monitoring: the latest drift and fairness status | **https://cortexhr-api-xq7p.onrender.com/v1/monitoring** | CX-18 · live since 18 Nov ([answer](reports/cx18_monitoring_live.json)) |
 | The scheduled monitor (every 6 hours) | [Actions → Monitor (drift and fairness)](https://github.com/alishamxhad-netizen/cortexhr/actions/workflows/monitor.yml) | CX-18 · first scheduled run 19 Nov ([screenshot](reports/figures/cx18_scheduled_run.png)) |
-| Insights console | *added in CX-19* | not yet live |
+| **Insights Console**: one tab per feature, for people (no code) | *the address is added after the deploy* | CX-19 · deployed from this repository; every answer comes from the live API |
 
 ## Progress
 
@@ -38,7 +38,8 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | 4 · Go-live | **CX-16** | Forecast headcount and exits, with uncertainty | ✅ Done | [report](reports/CX-16_forecast_report.md) · [backtest table](reports/cx16_backtest.md) · [forecast chart](reports/figures/cx16_forecast.png) · [notebook](notebooks/16_forecast.ipynb) |
 | | **CX-17** | Release to production: one live CortexHR API | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com) | [report](reports/CX-17_live_api_report.md) · [live smoke test](reports/cx17_smoke_live.txt) · [live load test](reports/cx17_load_live.txt) · [100-caller load test write-up](reports/cx17_load_test.md) · [`main.py`](api_skeleton/app/main.py) · [`smoke_test.py`](smoke_test.py) |
 | | **CX-18** | Watch the models: drift and fairness monitoring | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com/v1/monitoring) | [report](reports/CX-18_monitoring_report.md) · [PSI table](reports/cx18_psi_table.md) · [monitor output](reports/cx18_monitor_output.txt) · [live smoke test](reports/cx18_smoke_live.txt) · [scheduled run](reports/figures/cx18_scheduled_run.png) · [`monitor.py`](monitor.py) · [workflow](.github/workflows/monitor.yml) · [notebook](notebooks/18_monitoring.ipynb) |
-| | CX-19 … CX-20 | Console, model cards | ⏳ | |
+| | **CX-19** | Build the Insights Console | ✅ Built · live link and screenshots after the deploy | [report](reports/CX-19_console_report.md) · [`console/`](console/app.py) · [free-plan rehearsal](reports/cx19_free_plan_check.txt) · [stranger and phone test](reports/cx19_stranger_test.md) |
+| | CX-20 | Model cards, release, final challenge | ⏳ | |
 
 ### CX-01 headline results
 * **21 data problems** documented, including **6 leakage columns**, each proven: one column alone scores ROC-AUC 0.96-1.00, while the whole honest model scores about 0.71.
@@ -263,8 +264,22 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 * **Gender never enters the repository or the live service.** The scheduled job can get it from an encrypted GitHub secret (only id and gender, about 10 KB); without it the gender rows say SKIPPED.
 * **454 tests pass.**
 
+### CX-19 headline results
+| Checklist | Result |
+|---|---|
+| A stranger can use it without help | designed for it (a **Start here** first tab already filled in, one line per tab on what it is for, example buttons, plain words, a phone layout); the test with a real person is recorded after the deploy ([sheet](reports/cx19_stranger_test.md)) |
+| Every output carries the review label | ✅ "AI-generated, for human review" starts every AI answer on every tab (a test checks each one against the real API) |
+| Errors show friendly messages | ✅ asleep, unreachable, refused, not found, invalid input, too large, failing or unexpected: a short message saying what to do, never a traceback (12 kinds tested; [screenshot](reports/figures/cx19_rehearsal_api_down.png)) |
+| Console and API are both live | the console deploys next to the API from `render.yaml` (Render Free, `CORTEXHR_API_URL` = the live API); link after the merge |
+
+* **Gradio console, 7 tabs:** People at risk (opens first, filled in), Payroll checks, HR assistant, Resume screener, Forecast, Pay bands, Help. [Section](#insights-console-cx-19) · [report](reports/CX-19_console_report.md).
+* **A thin client:** no model, no data; every answer from the API, called from the console's server. The tests check that it shows exactly the API's numbers (scores, rankings, forecast values).
+* **At free-plan limits:** ready in 22 s, about 110 MB, every tab working, the page as wide as a phone screen ([check](reports/cx19_free_plan_check.txt)).
+* **Which tab first?** People at risk: it is what an HR manager acts on, so the console opens there.
+* **479 tests pass.**
+
 ## Tech stack
-Python 3.13 · pandas · scikit-learn · LightGBM · SHAP · statsmodels · FastAPI · Pydantic · Docker · Render · GitHub Actions · pytest (the console in CX-19)
+Python 3.13 · pandas · scikit-learn · LightGBM · SHAP · statsmodels · FastAPI · Pydantic · Gradio (the console) · Docker · Render · GitHub Actions · pytest
 
 ## Run it locally
 1. Install **Python 3.11+** (tested on 3.13), **Git** and **VS Code**.
@@ -280,7 +295,7 @@ Python 3.13 · pandas · scikit-learn · LightGBM · SHAP · statsmodels · Fast
    # macOS / Linux:         source .venv/bin/activate
    ```
 4. Install the libraries: `pip install -r requirements-dev.txt` (everything: the API's pinned `requirements.txt` plus what the notebooks and tests need; the API alone needs only `requirements.txt`)
-5. Run the tests: `python -m pytest` (or `pytest`), which should print **454 passed** (about 2 minutes). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
+5. Run the tests: `python -m pytest` (or `pytest`), which should print **479 passed** (about 2 minutes). If Windows 11 says *"An Application Control policy has blocked this file"*, Smart App Control is blocking the unsigned compiled parts of pandas / scikit-learn. Turn it off in **Windows Security → App & browser control → Smart App Control settings**, or run the project inside WSL.
 6. Open the notebooks with `jupyter lab` and choose **Run ▸ Restart Kernel and Run All Cells**. Each takes about 15 seconds and writes its evidence to `reports/`:
    * `notebooks/01_data_audit.ipynb` (CX-01)
    * `notebooks/02_feature_pipeline.ipynb` (CX-02)
@@ -348,7 +363,7 @@ Every setting is an environment variable with a safe default; none is a secret. 
 | `CORTEXHR_HR_URL` | `in-process` | the HR system the chat calls: the mock inside the API, or the address of a separate one (`http://127.0.0.1:9000`) |
 | `CORTEXHR_TODAY` | the real date | the chat's "today". The demo data ends in September 2026, so the live service pins `2026-10-30` and "last month" means September |
 | `CORTEXHR_LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
-| `CORTEXHR_CORS_ORIGINS` | `*` | which web pages may call the API from a browser (comma-separated); narrowed to the console's address in CX-19 |
+| `CORTEXHR_CORS_ORIGINS` | `*` | which web pages may call the API from a browser (comma-separated). The console (CX-19) calls the API from its own server, so it does not need this |
 | `CORTEXHR_MAX_SESSIONS` | `1000` | chat conversations kept in memory before the oldest is dropped |
 | `CORTEXHR_THREADS` | `40` | requests computed at the same time; the rest wait. The free plan uses 2 (see the [load test](reports/cx17_load_test.md)) |
 | `PORT` | `10000` | set by the host; used by the start command in the `Dockerfile` |
@@ -435,6 +450,41 @@ While both hold, it counts as WATCH, and the report still shows it as an ALERT w
 2. **Measure the effect on the predictions.** How much the model leans on the input now (its SHAP share fell from 19% to 12%), how the scores and risk bands moved, and how the model does on the latest people whose outcome is known.
 3. **Decide with the owner** (HR for the attrition model). Fix the data or the reference, or retrain on recent data and compare old and new on the same people before switching. Until then, tell HR which reasons to read with care.
 4. **Write it down** (owner, reason, review date, the evidence that must stay true), add a CHANGELOG line, and let the next scheduled run confirm the status.
+
+## Insights Console (CX-19)
+A web page where people use CortexHR without writing code: **one tab per feature**, every answer from the live API, and
+**"AI-generated, for human review" on every AI output**. Built with **Gradio**; it holds no model and no data of its own.
+
+| Tab | For | What it does |
+|---|---|---|
+| **People at risk** (opens first, already filled in) | HR managers | the High band with 3 reasons each; filter by band and department; look up one person (HR and Admin only) |
+| **Payroll checks** | Payroll, HR operations | check February 2026's whole run (418 payslips: 14 flags, Rs 9,75,239 at risk), or one payslip or attendance month |
+| **HR assistant** | Everyone | leave, payslips, policies, holidays; follow-ups; never another person's pay |
+| **Resume screener** | Recruiters | rank up to 50 resumes for a job, with the evidence; personal details masked |
+| **Forecast** | Workforce planning | 6 months with an 80% range, as a chart and a table |
+| **Pay bands** | Hiring managers | a fair offer range inside the role's 2026 band |
+| **Help** | Everyone | what each tab is for, the demo sign-in, the models behind the answers and their health |
+
+**Run it on your laptop** (the console only needs an API to talk to):
+```powershell
+$env:CORTEXHR_API_URL = "https://cortexhr-api-xq7p.onrender.com"   # the live API; leave it out to use a local one on port 8000
+python -m console                                                  # then open http://127.0.0.1:7860
+```
+
+**Deploy:** `render.yaml` has a second service, `cortexhr-console`, built from `console/Dockerfile` (only the `console/`
+folder is sent to the build). Its one setting is `CORTEXHR_API_URL`, the live API's address. Render creates it when this
+file reaches `main` and rebuilds it only when `console/` changes; the API, in turn, is not rebuilt for console-only changes.
+
+**Designed for trust:**
+* the review label starts every AI answer, and each tab has a **limits** section (what the numbers mean and do not mean);
+* **You are** (demo sign-in) decides what you see: an employee gets their own records and never anyone's risk score;
+* the header shows whether the API is connected and the models' health (from the CX-18 monitor), and **Help** lists the
+  model behind every tab;
+* errors are short messages that say what to do (asleep: try again in a minute; HR only: choose HR manager; bad input:
+  which field and why), never a traceback. The console and the API log the same request id.
+
+**Which tab would an HR manager use first?** *People at risk*: who might leave, and why, is where a conversation helps
+before it is too late. The console opens on it, already filled in with the High band, and its first line says **Start here**.
 
 ## Run the anomaly API (CX-08)
 1. **Start the service** from the repo folder and leave this terminal open:
@@ -570,7 +620,7 @@ cortexhr/
 │   ├── 16_forecast.ipynb              # CX-16 (done)
 │   └── 18_monitoring.ipynb            # CX-18 (done)
 ├── reports/                  # audit report, tables (csv/md/html) and figures/
-├── tests/                    # pytest suite (test_service.py: the live API; test_release.py: pins, image, Render, secrets)
+├── tests/                    # pytest suite (test_service.py: the live API; test_console.py: the console; test_release.py: pins, images, Render, secrets)
 ├── api_skeleton/             # the CortexHR API
 │   ├── app/main.py           #   all /v1 endpoints, models loaded once at start-up, request ids, error handling
 │   ├── app/schemas.py        #   Pydantic input and output for every endpoint
@@ -582,7 +632,14 @@ cortexhr/
 ├── load_test.py              # CX-17 100 callers at once: what breaks first
 ├── monitor.py                # CX-18 run the monitor: one report, one status (exit code 0 / 1 / 2)
 ├── Dockerfile · .dockerignore # CX-17 the image the live service runs
-├── render.yaml               # CX-17 Render Blueprint: the live service, built from this repository
+├── console/                  # CX-19 the Insights Console (Gradio): one tab per feature, on the live API
+│   ├── app.py                #   the page, its tabs and what each button does
+│   ├── api.py                #   the API address (CORTEXHR_API_URL), time limits, friendly error messages
+│   ├── views.py              #   how answers are shown: cards, rupees, the forecast chart, the review label, the limits
+│   ├── examples/             #   the kit's fictional example inputs (make_examples.py writes them)
+│   ├── requirements.txt      #   the console's 53 packages, pinned
+│   └── Dockerfile            #   the console's own small image (no models, no data)
+├── render.yaml               # CX-17 / CX-19 Render Blueprint: the live API and the console, built from this repository
 ├── .github/workflows/smoke-test.yml # CX-17 run the smoke test against the live address from GitHub (or the GitHub phone app)
 ├── .github/workflows/monitor.yml    # CX-18 the monitor every 6 hours, compared with the live service
 ├── cortexhr_helpers.py       # kit helpers: binary_report, risk_bands, catch_rate, psi …
@@ -592,7 +649,7 @@ cortexhr/
 └── 04_Validation_Vault/      # answer keys: NOT committed (.gitignore), opened only after each task
 ```
 
-## Architecture (as built, CX-18)
+## Architecture (as built, CX-19)
 ```mermaid
 flowchart LR
     D[(03_Data CSVs)] --> NB[notebooks + cortexhr package<br/>train · evaluate · explain]
@@ -607,12 +664,17 @@ flowchart LR
     U[Try-it page · /docs · phone] --> E
     ST[smoke_test.py · GitHub Actions] --> E
     MON[monitor.py every 6 h, GitHub Actions:<br/>drift + fairness, compared with GET /v1/monitoring] --> E
-    E -.-> UI[Console, CX-19]
+    subgraph CON[Console on Render Free · CX-19]
+        UI[Gradio page: 6 tabs + help<br/>review label on every answer, friendly errors]
+    end
+    R --> CON
+    P[People: a browser or a phone] --> UI
+    UI -- CORTEXHR_API_URL, from the console's server --> E
 ```
 
 ## How I verified it works
-* `pytest`: 454 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs) and the dialogue (slot rules, all 12 sample dialogues checked against the mock data, someone else's pay refused 48 ways with 0 data calls, clarifying questions, 540 small-talk / FAQ messages with 0 data calls, permissions from the login only, same-name disambiguation, per-user memory, a polite reply when the HR service is down, every mock call answering for every user) and the resume screener (no name, city, employer or tier left after masking, twins scored identically for every job, protected details never change a score, skill and years extraction, the score adds up and years are never scored, a ranking-quality tripwire) and the fairness audit (twins scored identically, positive controls that the twin test catches, 7 one-detail edits that move no score on any resume, personal-details masking, job-ad words only, ranking quality after the fix, the CX-11 version still reproducing, the group tools on hand-made examples) and attrition v2 (the CX-03 folds row by row, tuning that never sees the held-out fold, an honest-score tripwire, the defaults memorising, the leakage alarm on a leaky LightGBM, the corrected t-test, calibrated probabilities, both saved versions loading, scoring 2026 and matching a rebuild) and the risk explanations (every model input has a driver, SHAP exact for all 5 models, only drivers that raise a score become reasons, the sample format, human review on every row, bands on the shown score, plain English on all 1,290 reasons, no blaming or age wording, no numbers for sensitive drivers, tenure wording that fits the person, the exported CSV is current, the endpoint for HR / Admin only) and the pay bands (the 2026-rupee target, only job-related inputs, gender and career gap never change a band, the career-gap penalty neutralised, better than the baseline in every fold, always a range inside the role band covering about 80%, the JSON model equal to scikit-learn, predictions frozen before the vault) and the forecast (the headcount identity, event terms equal to the data's drive flags, freeze months left out, the baseline on a hand-checked month, the kit method reproducing the sample, no look-ahead, every simulated path obeying start + hires − exits, the sample format, departments adding up, the model beating both baselines on 25 windows with a calibrated range, the saved forecast current) and the live API (every model loaded once, the smoke test passing in-process, every `/v1` endpoint listed in this README, the pay band's saved answer, protected details refused, resumes HR / Admin only with personal details masked, the risk list sorted and filtered, the chat answering from the real models, settings from environment variables, request ids, an unexpected error answered as JSON with its id in the log, a health check that never waits for a worker thread) and the release (33 exact pins, the API starting without the development libraries, the Dockerfile, `.dockerignore`, the Render Blueprint's settings, a safe smoke-test workflow, no secret in any tracked file) and the monitor (the kit's `psi()` on both files, the 8 inputs equal to the model's top 8, the raise ALERT coming from the history rows, an acknowledgement that expires or loses its evidence, missing values checked next to PSI, twin and pay checks that pass on the shipped models and fail on planted problems, the screener cache changing no score, the gender secret round trip, the live comparison, `monitor.py`'s exit codes, a safe scheduled workflow, and `GET /v1/monitoring` agreeing with a fresh run).
-* **Before deploying,** the API ran from exactly the image's files and a fresh environment built from `requirements.txt`, limited like Render's free plan (0.1 CPU, 512 MB, read-only, non-root): 12 of 12 smoke checks ([output](reports/cx17_smoke_free_plan_local.txt)), then 100 callers at once ([load test](reports/cx17_load_test.md)).
+* `pytest`: 479 tests on the audit checks, the cleaning function, the feature pipeline (3-row test, target never touched, no future months in the history join, fit on training rows only), the baselines (fixed stratified folds, dummy = benchmark, honest-score tripwire, leaky model trips the alarm), the evaluation tables (bands add up, lift, calibration; the calibrated model's average probability matches the real leave rate), the attendance detector (rules fire on the right rows, ranking order, label columns change nothing) the payroll detector (every rule on a hand-made payslip, part months and PF opt-outs left alone, duplicates found by employee + month and not by id, label columns change nothing) and the reason codes (official columns and types, money at risk on hand-made payslips, ranking and tie-breakers, every sentence clerk-readable, the 20-row test) and the API (official format from both endpoints, a clear 422 for 11 kinds of bad input, models load once, batch limits, scores identical on another computer, and all 451 audit flags re-scored through the API give identical answers) and the chatbot (cleaning and the swap-only typo fixer, a test-accuracy tripwire, polite fallback with the HR contact for unsure messages, every FAQ answered word for word from `hr_faq`, colleague salaries always refused, roles respected, `/v1/chat` and its 422s, model loaded once and retrained if the scikit-learn version differs) and the dialogue (slot rules, all 12 sample dialogues checked against the mock data, someone else's pay refused 48 ways with 0 data calls, clarifying questions, 540 small-talk / FAQ messages with 0 data calls, permissions from the login only, same-name disambiguation, per-user memory, a polite reply when the HR service is down, every mock call answering for every user) and the resume screener (no name, city, employer or tier left after masking, twins scored identically for every job, protected details never change a score, skill and years extraction, the score adds up and years are never scored, a ranking-quality tripwire) and the fairness audit (twins scored identically, positive controls that the twin test catches, 7 one-detail edits that move no score on any resume, personal-details masking, job-ad words only, ranking quality after the fix, the CX-11 version still reproducing, the group tools on hand-made examples) and attrition v2 (the CX-03 folds row by row, tuning that never sees the held-out fold, an honest-score tripwire, the defaults memorising, the leakage alarm on a leaky LightGBM, the corrected t-test, calibrated probabilities, both saved versions loading, scoring 2026 and matching a rebuild) and the risk explanations (every model input has a driver, SHAP exact for all 5 models, only drivers that raise a score become reasons, the sample format, human review on every row, bands on the shown score, plain English on all 1,290 reasons, no blaming or age wording, no numbers for sensitive drivers, tenure wording that fits the person, the exported CSV is current, the endpoint for HR / Admin only) and the pay bands (the 2026-rupee target, only job-related inputs, gender and career gap never change a band, the career-gap penalty neutralised, better than the baseline in every fold, always a range inside the role band covering about 80%, the JSON model equal to scikit-learn, predictions frozen before the vault) and the forecast (the headcount identity, event terms equal to the data's drive flags, freeze months left out, the baseline on a hand-checked month, the kit method reproducing the sample, no look-ahead, every simulated path obeying start + hires − exits, the sample format, departments adding up, the model beating both baselines on 25 windows with a calibrated range, the saved forecast current) and the live API (every model loaded once, the smoke test passing in-process, every `/v1` endpoint listed in this README, the pay band's saved answer, protected details refused, resumes HR / Admin only with personal details masked, the risk list sorted and filtered, the chat answering from the real models, settings from environment variables, request ids, an unexpected error answered as JSON with its id in the log, a health check that never waits for a worker thread) and the release (33 exact pins, the API starting without the development libraries, the Dockerfile, `.dockerignore`, the Render Blueprint's settings, a safe smoke-test workflow, no secret in any tracked file) and the monitor (the kit's `psi()` on both files, the 8 inputs equal to the model's top 8, the raise ALERT coming from the history rows, an acknowledgement that expires or loses its evidence, missing values checked next to PSI, twin and pay checks that pass on the shipped models and fail on planted problems, the screener cache changing no score, the gender secret round trip, the live comparison, `monitor.py`'s exit codes, a safe scheduled workflow, and `GET /v1/monitoring` agreeing with a fresh run) and the console (every tab against the real API showing exactly its numbers, the review label on every AI output, a friendly message for every API and network failure, the address from `CORTEXHR_API_URL`, a page that lets the free host sleep, examples equal to the kit's, its own pinned image and Render service).
+* **Before deploying,** the API ran from exactly the image's files and a fresh environment built from `requirements.txt`, limited like Render's free plan (0.1 CPU, 512 MB, read-only, non-root): 12 of 12 smoke checks ([output](reports/cx17_smoke_free_plan_local.txt)), then 100 callers at once ([load test](reports/cx17_load_test.md)). The console was rehearsed the same way, clicked through in a browser at desktop and phone size ([check](reports/cx19_free_plan_check.txt)).
 * The notebook reproduces `baseline_benchmarks`: the dummy scores 0.854 accuracy and 0 recall; clean logistic regression about 0.71; leaky logistic regression 1.00.
 * Afterwards, the planted problems in the answer key were matched row by row: 98/98.
 
@@ -641,8 +703,9 @@ flowchart LR
 * The pay bands learn from past offers: they say what comparable people were offered, not what a job is worth, and only penalties we know about (the career gap) are removed. Women's 1.14% like-for-like gap in past offers is reported, not corrected, until HR and legal decide.
 * The forecast expects the recent average: a real change (2026's lower attrition) shows up only gradually, and no freeze, drive or pay change is assumed ahead.
 * The live API runs on Render's free plan: it sleeps after 15 quiet minutes (the next visit waits about a minute), and on 0.1 CPU a burst of 100 callers queues (median wait 16 s live). Real users would need the always-on `0.5c-512mb` plan ($7 a month), and a limit that answers "busy, try again" (503) instead of queueing without end.
-* Signing in is a demo header (`X-Demo-User`): anyone can claim any id. Real HR data would need real sign-in, and the browser setting `CORTEXHR_CORS_ORIGINS` stays `*` until the console has an address (CX-19).
+* Signing in is a demo header (`X-Demo-User`), and the console's **You are** choice sets it: anyone can claim any id. Real HR data would need real sign-in. `CORTEXHR_CORS_ORIGINS` stays `*`: it only limits browsers, and the console calls the API from its own server.
+* The console and the API both sleep on the free plan, so the first visit after a quiet spell can wait for both to wake (up to about two minutes). On a phone, 6 of the 7 tabs sit behind the ••• button (the page says so).
 * The API serves the 2026 attrition report and the saved forecast as they were computed; new employees or new months need the notebooks re-run and a new deploy. Since CX-18 the monitor says when the people scored drift away from the training data.
 * The kit's data never changes, so every scheduled run gives the same answer; in a company the job would read each month's scoring batch and new offers. Drift is a warning, not proof of worse predictions: the 2026 outcomes are known only in September 2027. GitHub's schedule is best effort (the first slot produced no run, the first scheduled run came over 2 hours late): fine for a check every few hours, not for one that must run at a set minute.
 * PSI with decile bins is fragile for values that repeat: against last year's snapshot, a work-from-home share of 0.015 instead of 0.016 crosses a bin edge and gives a PSI of 0.39 while the averages hardly move. Read the chart before acting. The monitor watches 8 of the attrition model's inputs, not the anomaly detectors, the chatbot or the forecast; and gender gaps in attrition risk (the vault has gender for those rows too) are not monitored yet.
-* Next: **CX-19**, the Insights Console.
+* Next: **CX-20**, model cards for every model, release notes and `v1.0.0`.

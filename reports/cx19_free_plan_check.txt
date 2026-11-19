@@ -1,0 +1,41 @@
+CX-19 · The Insights Console at free-plan limits (rehearsal on this computer, 19 Nov 2026)
+
+What ran: the console's image files (the console/ folder minus what console/.dockerignore leaves out) and a fresh
+environment built from console/requirements.txt (53 packages, checked equal), in a container limited like Render's
+free plan:
+  docker run --cpus 0.1 --memory 512m --read-only --tmpfs /tmp --user 10001 ... python -m console --port 10011
+  CORTEXHR_API_URL=http://127.0.0.1:8000 (a local copy of the API, version 0.18.0, at full speed)
+
+Start-up
+  ready (GET /healthz answers 200) 22.3 s after the container started
+  memory 103 MiB of 512 MiB when idle; 116 MiB after the full click-through below
+
+Click-through in Chromium, desktop size (1280 x 1000), every tab (23 s in total)
+  page opened: "Connected", model health WATCH, People at risk already filled in: 5.2 s
+  People at risk: 43 people in the High band, top 10 shown with 3 reasons each, review label present
+  Payroll checks: February 2026 run: 418 payslips checked, 14 flagged, Rs 9,75,239 at risk (as in CX-08);
+                  the decimal-slip payslip flagged with Rs 5,09,293 at risk (as in CX-08)
+  HR assistant (signed in as Employee): leave balance, the follow-up "and sick leave?", a colleague's pay refused;
+                  3 answers, each labelled
+  Resume screener: as Employee -> "Only HR and Admin can see this ..." (friendly); as HR manager -> 6 resumes ranked
+  Forecast: company headcount, 6 months, chart + table
+  Pay bands: R002, 4 years -> Rs 4,60,000 to Rs 5,65,000 a year (middle Rs 5,10,000), as in CX-15
+  errors in the page: none
+
+Phone size (iPhone 13 emulation, 390 px wide)
+  page width 390 px = the screen (no zooming out, no sideways scrolling); the ••• button next to the tab name opens
+  the other 6 tabs; the assistant answered with its label; the forecast chart fits; errors in the page: none
+
+The console's log: one line per API call, with the id the API logs too (22 calls in this run), e.g.
+  2026-11-19 03:01:39,935 INFO cortexhr.console: GET /v1/health 200 98ms rid=con-ba289e645b70
+  2026-11-19 03:01:39,940 INFO cortexhr.console: GET /v1/monitoring 200 4ms rid=con-83b99eaeacad
+  2026-11-19 03:01:40,160 INFO cortexhr.console: GET /v1/attrition/risk 200 18ms rid=con-0975601ec49c
+
+The API cannot be reached (console pointed at a closed port)
+  status: "Not connected to the AI service. The console can't reach the AI service right now. It may be waking up
+  (about a minute on the free plan) or restarting after an update. Please try again in a minute."
+  each tab: "Couldn't get an answer." with the same advice; no traceback, no error in the page
+
+Screenshots of this rehearsal: reports/figures/cx19_rehearsal_people.png, cx19_rehearsal_payroll.png,
+cx19_rehearsal_phone.png, cx19_rehearsal_api_down.png. They come from this computer's copy of the API; the evidence
+from the live console is added after the deploy.

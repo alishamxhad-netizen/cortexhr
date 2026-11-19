@@ -26,7 +26,8 @@ forecast  6-month headcount and exits forecast: hires + exits count models, even
 monitoring  drift (PSI on the attrition model's 8 most important inputs) and the fairness re-runs: twin resumes and
           pay gaps, OK / WATCH / ALERT, acknowledged alerts; run by monitor.py on a schedule and at API start-up (CX-18)
 
-The CortexHR API (api_skeleton/app) serves all of them behind /v1 and reports this version (CX-17).
+The CortexHR API (api_skeleton/app) serves all of them behind /v1 and reports this version (CX-17). The Insights
+Console (console/, CX-19) is a separate web page on top of that API: it imports nothing from this package.
 """
 
-__version__ = "0.18.0"
+__version__ = "0.19.0"

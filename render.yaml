@@ -1,6 +1,7 @@
-# Render Blueprint (CX-17): the live CortexHR API, built from this repository's Dockerfile on every push to main.
-# In Render: New + > Blueprint > pick this repository > Apply. Every setting is an environment variable below;
-# none of them is a secret (if one is ever needed, list it with `sync: false` and type the value in Render).
+# Render Blueprint: the live CortexHR API (CX-17) and the Insights Console (CX-19), both built from this repository
+# on pushes to main. In Render: New + > Blueprint > pick this repository > Apply (done once, in CX-17; Render then
+# creates or updates the services listed here whenever this file changes on main). Every setting is an environment
+# variable below; none of them is a secret (if one is ever needed, list it with `sync: false` and type it in Render).
 services:
   - type: web
     name: cortexhr-api
@@ -11,6 +12,13 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /v1/health
     autoDeployTrigger: commit
+    buildFilter:              # CX-19: changes only to these never change the API's image, so they do not redeploy it
+      ignoredPaths:
+        - console/**
+        - docs/**
+        - reports/**
+        - notebooks/**
+        - tests/**
     envVars:
       - key: CORTEXHR_ENV
         value: production
@@ -21,8 +29,26 @@ services:
       - key: CORTEXHR_LOG_LEVEL
         value: info
       - key: CORTEXHR_CORS_ORIGINS
-        value: "*"            # CX-19: narrow this to the console's address
+        value: "*"            # browsers only; the console calls the API from its own server, so it does not need this
       - key: CORTEXHR_MAX_SESSIONS
         value: "1000"
       - key: CORTEXHR_THREADS
         value: "2"            # load test at 0.1 CPU: 2 threads kept /v1/health under 2 s in a 100-caller burst (40: 24 s)
+
+  # CX-19: the Insights Console, a web page for people. It has no models and no data: every answer comes from the API.
+  - type: web
+    name: cortexhr-console
+    runtime: docker
+    plan: free              # sleeps after 15 idle minutes, like the API; both share the workspace's 750 free hours a month
+    region: singapore
+    branch: main
+    dockerfilePath: ./console/Dockerfile
+    dockerContext: ./console  # only the console folder is sent to the build
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - console/**          # rebuild only when the console changes
+    envVars:
+      - key: CORTEXHR_API_URL
+        value: https://cortexhr-api-xq7p.onrender.com   # the live API (CX-17); change it here, never in the code
