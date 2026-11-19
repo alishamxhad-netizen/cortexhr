@@ -12,7 +12,7 @@ Release notes for CortexHR. One entry per merged task.
   - `python -m console` runs it (port 7860, or `--host` / `--port` / `$PORT`).
 - `render.yaml`: a second free web service, `cortexhr-console`, built from `console/` with `CORTEXHR_API_URL` = the live API; it rebuilds only when `console/` changes.
 - `tests/test_console.py` (22 tests) and 3 console tests in `tests/test_release.py`: 479 in total.
-- `reports/CX-19_console_report.md`, `cx19_free_plan_check.txt`, `cx19_stranger_test.md` (to fill in after the deploy), `cx19_test_results.txt`, rehearsal screenshots in `reports/figures/cx19_rehearsal_*.png`.
+- `reports/CX-19_console_report.md`, `cx19_free_plan_check.txt`, `cx19_stranger_test.md` (the stranger and phone test, filled in on 19 Nov), `cx19_test_results.txt`, rehearsal screenshots in `reports/figures/cx19_rehearsal_*.png`.
 
 ### Changed
 - `render.yaml`: the API skips a rebuild for changes only to `console/`, `docs/`, `reports/`, `notebooks/` or `tests/` (none of them is in its image). The CORS comment now says why the console does not need it.
@@ -22,6 +22,8 @@ Release notes for CortexHR. One entry per merged task.
 ### Results
 - Every tab works against the real API and shows its numbers: February's run 14 flags and Rs 9,75,239 at risk, the decimal slip Rs 5,09,293 (as in CX-08), R002 with 4 years Rs 4,60,000 to Rs 5,65,000 (as in CX-15), 43 people in the High band (CX-14), headcount 442.8 to 449.2 (CX-16).
 - At free-plan limits (0.1 CPU, 512 MB, read-only, not root): ready in 22.3 s, 103 MB idle and 116 MB after a full click-through; the page as wide as a phone screen after the tab-row fix.
+- **Live since 19 Nov 2026:** https://cortexhr-console-seop.onrender.com (Render Free, Singapore), created from `render.yaml` after PR #24 (merge `9f03ec0`), connected to the API 0.19.0. Screenshots of 3 tabs on the live console (people at risk, HR assistant, resume screener) and of a phone (the page fits; the ••• button opens the other tabs): `reports/figures/cx19_live_*`.
+- **Stranger and phone test (19 Nov):** a stranger explored the live console on my phone with no set tasks and could easily understand it, but did not notice the review label (next improvement: make it stand out; not changed yet). On my phone every check passed: the page fits, the ••• menu, the risk cards, the HR assistant and the forecast.
 
 ## [0.18.0] · CX-18 Watch the Models: Drift and Fairness Monitoring
 ### Added

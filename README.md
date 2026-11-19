@@ -14,7 +14,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | API documentation (every endpoint, *Try it out*) | **https://cortexhr-api-xq7p.onrender.com/docs** | ✅ live (CX-17) |
 | Monitoring: the latest drift and fairness status | **https://cortexhr-api-xq7p.onrender.com/v1/monitoring** | CX-18 · live since 18 Nov ([answer](reports/cx18_monitoring_live.json)) |
 | The scheduled monitor (every 6 hours) | [Actions → Monitor (drift and fairness)](https://github.com/alishamxhad-netizen/cortexhr/actions/workflows/monitor.yml) | CX-18 · first scheduled run 19 Nov ([screenshot](reports/figures/cx18_scheduled_run.png)) |
-| **Insights Console**: one tab per feature, for people (no code) | *the address is added after the deploy* | CX-19 · deployed from this repository; every answer comes from the live API |
+| **Insights Console**: one tab per feature, for people (no code) | **https://cortexhr-console-seop.onrender.com** | ✅ live since 19 Nov 2026 (CX-19), Render Free, Singapore; every answer comes from the live API ([screenshots](reports/figures/cx19_live_people.png)) |
 
 ## Progress
 
@@ -38,7 +38,7 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 | 4 · Go-live | **CX-16** | Forecast headcount and exits, with uncertainty | ✅ Done | [report](reports/CX-16_forecast_report.md) · [backtest table](reports/cx16_backtest.md) · [forecast chart](reports/figures/cx16_forecast.png) · [notebook](notebooks/16_forecast.ipynb) |
 | | **CX-17** | Release to production: one live CortexHR API | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com) | [report](reports/CX-17_live_api_report.md) · [live smoke test](reports/cx17_smoke_live.txt) · [live load test](reports/cx17_load_live.txt) · [100-caller load test write-up](reports/cx17_load_test.md) · [`main.py`](api_skeleton/app/main.py) · [`smoke_test.py`](smoke_test.py) |
 | | **CX-18** | Watch the models: drift and fairness monitoring | ✅ Done · [live](https://cortexhr-api-xq7p.onrender.com/v1/monitoring) | [report](reports/CX-18_monitoring_report.md) · [PSI table](reports/cx18_psi_table.md) · [monitor output](reports/cx18_monitor_output.txt) · [live smoke test](reports/cx18_smoke_live.txt) · [scheduled run](reports/figures/cx18_scheduled_run.png) · [`monitor.py`](monitor.py) · [workflow](.github/workflows/monitor.yml) · [notebook](notebooks/18_monitoring.ipynb) |
-| | **CX-19** | Build the Insights Console | ✅ Built · live link and screenshots after the deploy | [report](reports/CX-19_console_report.md) · [`console/`](console/app.py) · [free-plan rehearsal](reports/cx19_free_plan_check.txt) · [stranger and phone test](reports/cx19_stranger_test.md) |
+| | **CX-19** | Build the Insights Console | ✅ Done · [live](https://cortexhr-console-seop.onrender.com) | [report](reports/CX-19_console_report.md) · [`console/`](console/app.py) · [live screenshots](reports/figures/cx19_live_people.png) · [free-plan rehearsal](reports/cx19_free_plan_check.txt) · [stranger and phone test](reports/cx19_stranger_test.md) |
 | | CX-20 | Model cards, release, final challenge | ⏳ | |
 
 ### CX-01 headline results
@@ -267,10 +267,10 @@ Built for **Zenith Nova Technologies** (a fictional client, 430 active employees
 ### CX-19 headline results
 | Checklist | Result |
 |---|---|
-| A stranger can use it without help | designed for it (a **Start here** first tab already filled in, one line per tab on what it is for, example buttons, plain words, a phone layout); the test with a real person is recorded after the deploy ([sheet](reports/cx19_stranger_test.md)) |
+| A stranger can use it without help | ✅ designed for it (a **Start here** first tab already filled in, one line per tab on what it is for, example buttons, plain words, a phone layout) and tried on 19 Nov: a stranger explored the live console on my phone, with no set tasks, and could easily understand it. He did not notice the review label, so it needs to stand out more ([sheet](reports/cx19_stranger_test.md)) |
 | Every output carries the review label | ✅ "AI-generated, for human review" starts every AI answer on every tab (a test checks each one against the real API) |
 | Errors show friendly messages | ✅ asleep, unreachable, refused, not found, invalid input, too large, failing or unexpected: a short message saying what to do, never a traceback (12 kinds tested; [screenshot](reports/figures/cx19_rehearsal_api_down.png)) |
-| Console and API are both live | the console deploys next to the API from `render.yaml` (Render Free, `CORTEXHR_API_URL` = the live API); link after the merge |
+| Console and API are both live | ✅ **https://cortexhr-console-seop.onrender.com**, created by Render from `render.yaml` on 19 Nov and connected to the live API 0.19.0 through `CORTEXHR_API_URL`. Screenshots of 3 tabs on the live console: [people at risk](reports/figures/cx19_live_people.png), [HR assistant](reports/figures/cx19_live_assistant.png), [resume screener](reports/figures/cx19_live_screener.png); [on a phone](reports/figures/cx19_live_phone.jpg) |
 
 * **Gradio console, 7 tabs:** People at risk (opens first, filled in), Payroll checks, HR assistant, Resume screener, Forecast, Pay bands, Help. [Section](#insights-console-cx-19) · [report](reports/CX-19_console_report.md).
 * **A thin client:** no model, no data; every answer from the API, called from the console's server. The tests check that it shows exactly the API's numbers (scores, rankings, forecast values).
@@ -454,6 +454,7 @@ While both hold, it counts as WATCH, and the report still shows it as an ALERT w
 ## Insights Console (CX-19)
 A web page where people use CortexHR without writing code: **one tab per feature**, every answer from the live API, and
 **"AI-generated, for human review" on every AI output**. Built with **Gradio**; it holds no model and no data of its own.
+**Live: https://cortexhr-console-seop.onrender.com** (since 19 Nov 2026).
 
 | Tab | For | What it does |
 |---|---|---|
