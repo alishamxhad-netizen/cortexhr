@@ -6,7 +6,7 @@
 | **Code** | [`console/app.py`](../console/app.py) (the page, its tabs, what each button does) · [`console/api.py`](../console/api.py) (the API address from `CORTEXHR_API_URL`, time limits, friendly errors) · [`console/views.py`](../console/views.py) (cards, rupees, the forecast chart, the review label, the limits) |
 | **Deploy** | [`console/Dockerfile`](../console/Dockerfile) and the second service in [`render.yaml`](../render.yaml): Render Free, built from this repository, `CORTEXHR_API_URL` = the live API |
 | **Tests** | [`tests/test_console.py`](../tests/test_console.py) (22) and 3 in [`tests/test_release.py`](../tests/test_release.py); whole suite in [`cx19_test_results.txt`](cx19_test_results.txt) |
-| **Evidence** | [`cx19_free_plan_check.txt`](cx19_free_plan_check.txt) (the console at free-plan limits) · rehearsal screenshots: [people at risk](figures/cx19_rehearsal_people.png), [payroll checks](figures/cx19_rehearsal_payroll.png), [phone](figures/cx19_rehearsal_phone.png), [API unreachable](figures/cx19_rehearsal_api_down.png) · the live console, its 3 tab screenshots and the stranger test: section 12, after the deploy |
+| **Evidence** | [`cx19_free_plan_check.txt`](cx19_free_plan_check.txt) (the console at free-plan limits) · rehearsal screenshots: [people at risk](figures/cx19_rehearsal_people.png), [payroll checks](figures/cx19_rehearsal_payroll.png), [phone](figures/cx19_rehearsal_phone.png), [API unreachable](figures/cx19_rehearsal_api_down.png) · **live (section 12):** https://cortexhr-console-seop.onrender.com · screenshots of 3 tabs on the live console: [people at risk](figures/cx19_live_people.png), [HR assistant](figures/cx19_live_assistant.png), [resume screener](figures/cx19_live_screener.png) · [on a phone](figures/cx19_live_phone.jpg) · [stranger and phone test](cx19_stranger_test.md) |
 
 **Result:**
 * **A console with 7 tabs:** People at risk (opens first, already filled in), Payroll checks, HR assistant, Resume screener, Forecast, Pay bands, and Help.
@@ -14,13 +14,14 @@
 * **Every AI output starts with "AI-generated, for human review"** (tested on every tab), and every tab has a **limits** section.
 * **Errors are short messages that say what to do**, never a crash or a traceback (tested for 12 kinds of failure).
 * **At free-plan limits** (0.1 CPU, 512 MB) the console starts in 22 s, uses about 110 MB and works on a phone-sized screen.
+* **Tried by a stranger and on a real phone** (19 Nov): he could easily understand it, but he did not notice the review label; every phone check passed.
 
 | Checklist | Result |
 |---|---|
-| A stranger can use it without help | designed for it: a **Start here** first tab already filled in, one line per tab saying what it is for, example buttons, plain words, a phone layout (sections 4 and 7). The test itself is done with a real person after the deploy (section 10) |
+| A stranger can use it without help | ✅ designed for it (a **Start here** first tab already filled in, one line per tab saying what it is for, example buttons, plain words, a phone layout; sections 4 and 7) and tried on 19 Nov: a stranger explored the live console on my phone, with no set tasks, and could easily understand the content and what it meant. He did not notice the review label, so it needs to stand out more ([sheet](cx19_stranger_test.md), section 12) |
 | Every output carries the review label | ✅ a test runs every tab against the real API and checks the label on each AI output; the assistant's label even travels with a copied answer (section 4) |
 | Errors show friendly messages | ✅ API asleep, unreachable, refusing, not found, invalid input, too large, failing, or answering something unexpected: each gives a message saying what to do, tested (section 5, [screenshot](figures/cx19_rehearsal_api_down.png)) |
-| Console and API are both live | the console is configured to deploy next to the API (section 2); the link is added after the merge (section 12) |
+| Console and API are both live | ✅ **https://cortexhr-console-seop.onrender.com**, created by Render from `render.yaml` after PR #24, connected to the live API 0.19.0 through `CORTEXHR_API_URL`; screenshots of 3 tabs and of a phone (section 12) |
 
 ## 1. Gradio or Streamlit: Gradio
 * **Already installed:** the laptop's environment already had Gradio 6.30.0, so the console runs there with nothing new to install. The console pins exactly those versions (53 packages).
@@ -116,7 +117,7 @@ A test makes the API fail in three ways (unreachable, a 500, a nonsense answer) 
   * the forecast chart's title moved above the chart, so it wraps;
   * the chart's numbers are bigger;
   * the header is shorter, so the tabs appear sooner.
-* **After the fixes:** the page is exactly as wide as the screen on every tab tried, and every tab is reachable ([phone screenshots](figures/cx19_rehearsal_phone.png)). The real phone test comes after the deploy (section 10).
+* **After the fixes:** the page is exactly as wide as the screen on every tab tried, and every tab is reachable ([phone screenshots](figures/cx19_rehearsal_phone.png)). The real phone test is in section 12.
 
 ## 8. At free-plan limits ([`cx19_free_plan_check.txt`](cx19_free_plan_check.txt))
 The console's own files and a fresh environment from `console/requirements.txt` ran in a container limited like Render Free (0.1 CPU, 512 MB, read-only, not root):
@@ -138,22 +139,37 @@ The checklist asks for a stranger to use the console without help. That needs a 
 * watch without helping;
 * write down where they hesitated.
 
-Anything that confuses them is fixed in a follow-up (a console-only change rebuilds only the console). The same sheet records the phone test on a real phone.
+Anything that confuses them is a candidate for a console-only follow-up (it rebuilds only the console). The same sheet records the phone test on a real phone.
+
+**What happened (19 Nov):** a lighter test than planned (one person, on my phone, no set tasks); results in section 12 and the [sheet](cx19_stranger_test.md).
 
 ## 11. Limits
 * **Demo sign-in:** anyone can choose anyone. Real HR data would need a real sign-in, and the risk list would never be public.
 * **Two sleeping services:** the first visit after a quiet spell can wait up to about two minutes; an always-on plan would remove it.
 * **The data never changes:** the console shows the kit's 2026 batch, February's payroll run and the saved forecast. In a company the payroll tab would take the month's file (an upload), not an example.
-* **Rehearsal screenshots** come from a copy of the API on this computer; the live screenshots are added after the deploy.
+* **Rehearsal screenshots** come from a copy of the API on this computer; the live screenshots are in section 12.
+* **The stranger test was light:** one person, on my phone, no set tasks and not timed. It shows that the console makes sense at first sight, not that every task is easy, and it found one real problem: he did not notice the review label.
 * **Gradio's own parts** (the tab overflow, the chat box) follow Gradio's design. The phone layout depends on the CSS fix above, which a future Gradio version could make unnecessary or break; the phone test would catch it.
 
-## 12. Evidence after the deploy
-| Evidence | Where | Status |
+## 12. Evidence after the deploy (19 Nov)
+| Evidence | Where | Result |
 |---|---|---|
-| **Console link** (Render, `cortexhr-console`) | README "Live demo" and this table | added after the merge |
-| **Screenshots of 3 tabs** on the live console | `reports/figures/cx19_live_*.png` | added after the deploy |
-| Phone test on a real phone | [`cx19_stranger_test.md`](cx19_stranger_test.md) | after the deploy |
-| A stranger uses it without help | [`cx19_stranger_test.md`](cx19_stranger_test.md) | after the deploy |
+| **Console link** | **https://cortexhr-console-seop.onrender.com** | ✅ live since 19 Nov, created by Render from `render.yaml` after PR #24 (merge `9f03ec0`). Its health check answers `console-1.0.0`, talking to `https://cortexhr-api-xq7p.onrender.com` |
+| **Screenshots of 3 tabs** on the live console | [people at risk](figures/cx19_live_people.png) · [HR assistant](figures/cx19_live_assistant.png) · [resume screener](figures/cx19_live_screener.png) | ✅ "Connected to the CortexHR API 0.19.0"; the risk list and the assistant's answer show the review label (the screener screenshot starts just below its label line) |
+| Phone test on a real phone | [phone screenshots](figures/cx19_live_phone.jpg) · [sheet](cx19_stranger_test.md) | ✅ the page fits the screen; the ••• button opens the other 5 tabs (People at risk and HR assistant show beside it); the risk cards, the HR assistant (typing, Send, the answer not hidden by the keyboard) and the forecast chart and table work and are readable |
+| A stranger uses it without help | [`cx19_stranger_test.md`](cx19_stranger_test.md) | ✅ on my phone, with no set tasks: he explored the tabs on his own and could easily understand the content and what it meant. He did not notice the review label (below) |
+
+**What the live screenshots show:**
+* **People at risk** (HR manager): the header says "Connected to the CortexHR API 0.19.0 · model health WATCH". The list starts with the label and the model's note, then "43 people in the High band in all departments", led by EMP-0599 (Marketing, 45%) with three reasons. These are the same people and numbers as the API's 2026 report (CX-14).
+* **HR assistant** (Employee, Sasi Shetty): "Show my payslip for September" got the September 2026 payslip, net pay Rs 91,974, ending with "AI-generated, for human review · understood as "payslip status" (94% sure) · from: HR records".
+* **Resume screener** (HR manager): Data Analyst (J03) with the 6 example resumes. The ranking runs from R6 (87 / 100, all 5 must-have skills) to R2 (14 / 100, 1 of 5), each with the skills found and missing and the years shown but not scored.
+* **Phone:** the page is as wide as the screen; the tabs that do not fit sit under •••, as the page says.
+
+**What the stranger test found:** the console made sense to a first-time user, but **the review label did not reach him**: it is on every AI answer, yet he did not notice it. The label is there so that people check before acting, and a label nobody sees does not do that. Next improvement: make it stand out (for example a coloured box at the top of each answer instead of a bold line). Not changed yet.
+
+![The live console: People at risk](figures/cx19_live_people.png)
+
+![The live console on a phone: the top of the page, and the ••• menu with the other tabs](figures/cx19_live_phone.jpg)
 
 ## 13. Tests (evidence: [`cx19_test_results.txt`](cx19_test_results.txt))
 * **The API address:**
