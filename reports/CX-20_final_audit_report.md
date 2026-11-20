@@ -8,11 +8,12 @@
 | **Architecture** | [`docs/architecture.png`](../docs/architecture.png) (source [`architecture.mmd`](../docs/architecture.mmd)) |
 | **Code** | [`evaluate_all.py`](../evaluate_all.py) (re-run every evaluation) · [`live_check.py`](../live_check.py) (live service vs repository) · [`cortexhr/fairness.py`](../cortexhr/fairness.py) (attrition gaps by group) · [`notebooks/20_model_cards.ipynb`](../notebooks/20_model_cards.ipynb) |
 | **Tests** | [`tests/test_handover.py`](../tests/test_handover.py) (11) and 2 in [`tests/test_fairness.py`](../tests/test_fairness.py); whole suite **492 passed** |
-| **Evidence** | [every evaluation re-run](cx20_evaluation_rerun.md) · [attrition fairness](cx20_attrition_fairness.md) · [chart](figures/cx20_attrition_by_age.png) · live check: `cx20_live_check.txt` after the deploy (section 4) |
+| **Evidence** | [every evaluation re-run](cx20_evaluation_rerun.md) · [attrition fairness](cx20_attrition_fairness.md) · [chart](figures/cx20_attrition_by_age.png) · [live check](cx20_live_check.txt) · [live smoke test](cx20_smoke_live.txt) (section 4) |
 
 **Result:**
 * **Every model is documented.** The cards say what each model is for and must never be used for, what data and method it uses, its metrics against the kit's baselines, one worked example, what was tested for fairness, and where it fails.
 * **Every evaluation was re-run.** All 17 notebooks were run again in a fresh copy of the repository. Every table and number they write came out the same.
+* **The live service gives the same answers as this repository:** 125 of 125, including all 430 risk scores and all 84 forecast rows (section 4).
 * **The audit found three things,** all now documented:
   1. The model registry called the live attrition model a "challenger".
   2. `attrition-v2` scores women and people aged 35-44 about 2 points below comparable colleagues.
@@ -22,7 +23,7 @@
 | Checklist | Result |
 |---|---|
 | Every model has a model card | ✅ 8 cards with all 9 parts of `MODEL_CARD_TEMPLATE.md`. A test checks that every model the API serves, and every entry in `models_info.json`, has exactly one card (section 1) |
-| Numbers match the live service | `live_check.py` sends 125 requests to the live API and to this repository's API, and compares every answer. It also checks all 430 risk scores and every forecast row against the CX-14 and CX-16 reports. Rehearsed against a local copy of the live service; the real run is after the deploy (section 4) |
+| Numbers match the live service | ✅ **125 of 125** answers the same between the live API (1.0.0, commit `e2d0d0a`) and this repository's API, and all 430 risk scores and 84 forecast rows equal the CX-14 and CX-16 reports ([output](cx20_live_check.txt); section 4) |
 | Release notes written | ✅ [`RELEASE_NOTES.md`](../RELEASE_NOTES.md): what is included, what is not, known limits, how to check. `v1.0.0` is tagged after the live check (section 6) |
 | Demo recorded and link tested | recorded after the release: a 5-minute video on the live console (the consolidated report carries the link) |
 
@@ -100,7 +101,24 @@ Nothing in the repository changes.
 
 **Rehearsed:** against a local copy of the service started with `render.yaml`'s settings, every answer was the same, and the 430 risk rows and the 84 forecast rows equal the reports. A first rehearsal, with the copy's log level set differently, reported exactly that one difference in `/v1/health`, so the check does catch a difference.
 
-**Live:** after this release is deployed, the result goes in `cx20_live_check.txt` and in this section.
+**Live (20 Nov 2026):** after PR #26 was merged, Render deployed 1.0.0 (commit `e2d0d0a`). The result, in [`cx20_live_check.txt`](cx20_live_check.txt):
+
+| Requests | Answers the same |
+|---|---|
+| health | 1 of 1 |
+| anomaly | 6 of 6 |
+| chat | 8 of 8 |
+| attrition | 36 of 36 |
+| resumes | 11 of 11 |
+| pay band | 48 of 48 |
+| forecast | 14 of 14 |
+| monitoring | 1 of 1 |
+| **All** | **125 of 125**, in 64 s |
+
+* **The risk list:** all 430 people are live, and for every one of them the score (to 3 decimals), the band and the 3 reasons equal `cx14_attrition_risk_2026.csv`.
+* **The forecast:** all 84 live rows equal the report's value and 80% range.
+* **Two computers, one answer:** the live service runs Python 3.13.18 and my laptop 3.13.16; every number still agreed.
+* **Live smoke test:** 13 of 13 in 7.7 s, memory 212 MB ([output](cx20_smoke_live.txt)).
 
 ## 5. What the audit found
 
@@ -130,7 +148,7 @@ Nothing in the repository changes.
   * what is **not** included: real data, real sign-in, protected data, automatic decisions, a database, retraining, always-on hosting, tests on GitHub, attrition-v3;
   * the known limits of each model and of the service;
   * the changes since 0.19.0 and how to check the release.
-* **Version:** `cortexhr.__version__` and the API say **1.0.0**, so `/v1/health` shows it after the deploy.
+* **Version:** `cortexhr.__version__` and the API say **1.0.0**, and `/v1/health` has shown it since the deploy on 20 Nov (commit `e2d0d0a`).
 * **Tags:** `v1.0.0` goes on `main` after the live check, so the tag holds the live evidence too. `phase-4` goes on the same commit.
 
 ## 7. Which model would I not release, if I were the manager?

@@ -101,6 +101,8 @@ python live_check.py https://cortexhr-api-xq7p.onrender.com            # the liv
 python evaluate_all.py --vault <folder with the unlock_*.csv files>    # every notebook again, about 7 minutes
 ```
 
+On 20 Nov 2026, against the deployed 1.0.0, the live check found **125 of 125** answers the same as this repository, including all 430 risk scores and all 84 forecast rows ([output](reports/cx20_live_check.txt)). The live smoke test passed 13 of 13 ([output](reports/cx20_smoke_live.txt)).
+
 ## Versions
 * Python 3.13.
 * The API's 33 packages are pinned in `requirements.txt` (pandas 3.0.6, scikit-learn 1.9.1, LightGBM 4.7.0, FastAPI 0.156.4, Pydantic 2.14.1).
