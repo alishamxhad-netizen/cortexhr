@@ -9,6 +9,10 @@ Three kinds of check:
   ranking quality is reported next to every gap (resumes.evaluate), so a fix cannot quietly break the ranking.
 
 Protected attributes (from the vault, unlock_CX-12) are used ONLY here, to measure. They are never screener inputs.
+
+CX-20 adds the same group measures for the attrition risk scores: gender and age band per employee from the vault
+(unlock_CX-15, used ONLY to measure), and `risk_gaps()`: each group's average score against a reference group, raw and
+like for like, with the shuffle test above.
 """
 from __future__ import annotations
 
@@ -188,3 +192,49 @@ def matched_gap_p_value(frame: pd.DataFrame, value: str, group: str, strata: lis
     low, high = np.percentile(null, [2.5, 97.5])
     return {"matched_gap": round(observed, 2), "p_value": round(float((np.abs(null) >= abs(observed) - 1e-12).mean()), 3),
             "chance_range_95": (round(float(low), 2), round(float(high), 2))}
+
+
+# ------------------------------------------------------------------ 4. attrition risk by group (CX-20)
+AGE_BANDS = ["<25", "25-34", "35-44", "45+"]
+
+
+def age_band(age: pd.Series) -> pd.Series:
+    """Ages in years -> the vault's bands (<25, 25-34, 35-44, 45+)."""
+    return pd.cut(age, [0, 25, 35, 45, 200], right=False, labels=AGE_BANDS).astype(str)
+
+
+def employee_groups(protected: pd.DataFrame, attrition_rows: pd.DataFrame, hires: pd.DataFrame,
+                    as_of: str | None = None) -> pd.DataFrame:
+    """Gender, age and age band for every employee, from the vault's protected attributes (unlock_CX-15), used ONLY
+    to measure. An employee's attrition record is used when there is one (its age is on the row's observation date),
+    else their hiring record (age on the hire date). With `as_of`, ages are moved to that date, e.g. 2026-09-30 for
+    the 2026 batch; without it each age stays on its record's own date (the training rows)."""
+    snap = protected[protected["record_type"] == "attrition_snapshot"].merge(
+        attrition_rows[["employee_id", "observation_date"]].drop_duplicates("employee_id"),
+        left_on="person_ref", right_on="employee_id").rename(columns={"observation_date": "record_date"})
+    hire = protected[protected["record_type"] == "salary_hire"].merge(
+        hires[["hire_id", "hire_date"]], left_on="person_ref", right_on="hire_id").rename(columns={"hire_date": "record_date"})
+    both = pd.concat([snap, hire[~hire["person_ref"].isin(snap["person_ref"])]], ignore_index=True)
+    age = both["age_years"]
+    if as_of is not None:
+        age = age + (pd.Timestamp(as_of) - pd.to_datetime(both["record_date"])).dt.days / 365.25
+    return pd.DataFrame({"gender": both["gender"].to_numpy(), "age": age.round(1).to_numpy(),
+                         "age_band": age_band(age).to_numpy()}, index=pd.Index(both["person_ref"], name="employee_id"))
+
+
+def risk_gaps(frame: pd.DataFrame, score: str, group: str, reference: str, strata: list[str],
+              n: int = 1000, seed: int = 0) -> pd.DataFrame:
+    """Each group's average risk score against `reference`, in percentage points of risk: raw, and like for like
+    (inside the same strata, e.g. the same department and job level), with the shuffle p-value. A gap is a warning
+    to investigate, not proof of unfairness: groups can differ in real risk."""
+    data = frame.assign(_points=100 * frame[score])
+    rows = []
+    for name, part in data.groupby(group):
+        row = {"group": name, "people": len(part), "average_score_pct": round(float(part["_points"].mean()), 2)}
+        if name != reference:
+            gap = matched_gap(data, "_points", group, strata, name, reference)
+            test = matched_gap_p_value(data, "_points", group, strata, name, reference, n=n, seed=seed)
+            row |= {"raw_gap_pts": gap["raw_gap"], "like_for_like_pts": gap["matched_gap"], "p_value": test["p_value"]}
+        rows.append(row)
+    return pd.DataFrame(rows)
+

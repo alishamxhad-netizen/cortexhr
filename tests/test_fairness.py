@@ -142,3 +142,31 @@ def test_permutation_p_value():
     assert fr.matched_gap_p_value(frame, "score", "group", ["stratum"], "A", "B", n=200)["p_value"] < 0.01
     frame["score"] = rng.normal(0, 1, 100)
     assert fr.matched_gap_p_value(frame, "score", "group", ["stratum"], "A", "B", n=200)["p_value"] > 0.01
+
+
+# ------------------------------------------------------------------ CX-20: attrition risk by group
+def test_employee_groups_take_the_attrition_record_first_and_move_ages_to_a_date():
+    protected = pd.DataFrame({
+        "person_ref": ["E1", "E2", "E3", "E4", "E4"],
+        "record_type": ["attrition_snapshot", "attrition_snapshot", "salary_hire", "attrition_snapshot", "salary_hire"],
+        "gender": ["Female", "Male", "Male", "Female", "Female"], "age_years": [30.0, 44.5, 24.0, 40.0, 30.0],
+        "age_band": ["25-34", "35-44", "<25", "35-44", "25-34"]})
+    rows = pd.DataFrame({"employee_id": ["E1", "E2", "E4"], "observation_date": ["2025-09-30", "2024-09-30", "2025-09-30"]})
+    hires = pd.DataFrame({"hire_id": ["E3", "E4"], "hire_date": ["2026-03-31", "2016-01-01"]})
+    on_date = fr.employee_groups(protected, rows, hires, as_of="2026-09-30")
+    assert on_date.loc["E2", "age_band"] == "45+" and on_date.loc["E3", "age_band"] == "<25"     # 46.5 and 24.5
+    assert on_date.loc["E4", "age"] == 41.0                                  # the attrition record wins over the hire
+    own_date = fr.employee_groups(protected, rows, hires)
+    assert own_date.loc["E2", "age"] == 44.5 and own_date.loc["E2", "age_band"] == "35-44"
+    assert fr.age_band(pd.Series([24.9, 25.0, 34.9, 35.0, 45.0])).tolist() == ["<25", "25-34", "25-34", "35-44", "45+"]
+
+
+def test_risk_gaps_compare_like_with_like_in_points():
+    frame = pd.DataFrame({"department_id": ["D1"] * 4 + ["D2"] * 4,
+                          "gender": ["Female", "Male", "Male", "Male", "Female", "Female", "Female", "Male"],
+                          "score": [0.10, 0.15, 0.15, 0.15, 0.30, 0.30, 0.30, 0.35]})
+    table = fr.risk_gaps(frame, "score", "gender", "Male", ["department_id"], n=200).set_index("group")
+    assert table.loc["Female", "average_score_pct"] == 25.0 and table.loc["Male", "average_score_pct"] == 20.0
+    assert table.loc["Female", "raw_gap_pts"] == 5.0            # women sit in the riskier department more often ...
+    assert table.loc["Female", "like_for_like_pts"] == -5.0     # ... yet score 5 points lower inside each department
+    assert pd.isna(table.loc["Male", "raw_gap_pts"])            # the reference group has no gap to itself
