@@ -1,6 +1,25 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [Unreleased] · CX-20 Final Challenge: attrition-v3 without the age stand-in (20 Nov 2026)
+A proposal on its own branch (`cx-20-final-challenge`), after release v1.0.0. Notes: [docs/final_challenge.md](docs/final_challenge.md).
+
+### Added
+- `attrition-v3` (`models/attrition_v3.joblib`): attrition-v2 without `total_experience_years` (Spearman 0.73 with age), with v2's settings, not re-tuned. Registered as a **challenger, not served**; card `docs/model_cards/attrition-v3.md`.
+- `notebooks/21_final_challenge_attrition_v3.ipynb`, using a decision rule fixed before the run: (a) accuracy holds on the same folds, (b) no group further from its real leave rate. Results in `reports/cx20_challenge_attrition_v3.md` / `.csv` and `reports/figures/cx20_challenge_v2_v3.png`.
+- `cortexhr/features.py`: `exclude=` for inputs a model version leaves out. `cortexhr/attrition.py`: `attrition-v3`, `V3_EXCLUDED`.
+- `tests/test_challenge.py` (4 tests). The attrition load test now covers v3.
+
+### Results
+- **Accuracy holds:** ROC-AUC 0.7250 against 0.7246; on the same folds +0.0004 (p = 0.90), on 25 fresh folds −0.0001 (p = 0.96).
+- **The gaps stay:**
+  - women −1.8 → −1.7 points; aged 35-44 −2.0 → −2.2;
+  - out of fold, every group is 0.0 to 0.2 points further from its real leave rate.
+- **Rule (b) fails, so v3 is not recommended,** and the live list stays on v2.
+- **Where the gaps come from:**
+  - the age gap mainly from time in the company (−0.117 log-odds), with experience pushing slightly the other way;
+  - the gender gap mainly from engagement (−0.096).
+
 ## [1.0.0] · CX-20 Model Cards, Final Audit and Handover (20 Nov 2026)
 The first release: see [RELEASE_NOTES.md](RELEASE_NOTES.md) for what is included, what is not, and the known limits.
 
