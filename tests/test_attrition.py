@@ -133,7 +133,7 @@ def test_models_info_lists_both_versions(info, v2_settings):
     assert all(info[k]["status"] == at.VERSIONS[v]["status"] for k, v in [("attrition_v1", "attrition-v1"), ("attrition_v2", "attrition-v2")])
 
 
-@pytest.mark.parametrize("version", ["attrition-v1", "attrition-v2"])
+@pytest.mark.parametrize("version", ["attrition-v1", "attrition-v2", "attrition-v3"])
 def test_saved_versions_load_score_and_match_a_rebuild(version, data):
     X, y = data
     bundle = at.load_attrition(version)

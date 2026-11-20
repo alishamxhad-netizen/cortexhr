@@ -15,10 +15,11 @@ CARDS = ROOT / "docs" / "model_cards"
 PARTS = ["Purpose", "Not for", "Data", "Method", "Metrics", "Explanations", "Fairness", "Limits & risks", "Version & owner"]
 
 
-def served_versions() -> set[str]:
-    """Every model version in models/models_info.json, plus the three the API reads from elsewhere."""
+def served_versions(challengers: bool = True) -> set[str]:
+    """Every model version in models/models_info.json (without the challengers if asked), plus the three the API
+    reads from elsewhere."""
     info = json.loads((ROOT / "models" / "models_info.json").read_text())
-    found = {entry["model_version"] for entry in info.values()}
+    found = {entry["model_version"] for entry in info.values() if challengers or not entry.get("status", "").startswith("challenger")}
     found.add(resumes.MODEL_VERSION)
     found |= {json.loads((ROOT / "models" / name).read_text())["model_version"] for name in ("pay_band_v1.json", "forecast_v1.json")}
     found.add(served_attrition())
@@ -38,7 +39,8 @@ def cards() -> dict[str, str]:
 def test_every_model_has_a_card_with_all_nine_parts():
     versions = served_versions()
     assert versions == {"iforest-attendance-1.0", "iforest-payroll-1.0", "chat-intent-1.0", "attrition-v1",
-                        "attrition-v2", "resume-rank-1.1", "pay-band-1.0", "headcount-flow-1.0"}
+                        "attrition-v2", "resume-rank-1.1", "pay-band-1.0", "headcount-flow-1.0",
+                        "attrition-v3"}                                    # the Final Challenge's challenger
     titles = {name: text.splitlines()[0] for name, text in cards().items()}
     for v in versions:
         owners = [name for name, title in titles.items() if f"`{v}`" in title]
@@ -69,7 +71,7 @@ def test_release_notes_version_and_changelog_agree():
     assert __version__ == "1.0.0" and "v1.0.0" in notes.splitlines()[0]
     for heading in ("## What is included", "## What is not included", "## Known limits"):
         assert heading in notes, heading
-    for v in served_versions():
+    for v in served_versions(challengers=False):                         # a challenger is not part of the release
         assert f"`{v}`" in notes, v
     assert "## [1.0.0]" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
