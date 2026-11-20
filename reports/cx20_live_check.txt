@@ -1,0 +1,13 @@
+CortexHR live check -> https://cortexhr-api-xq7p.onrender.com
+Same requests to the live API and to this repository's API (same code, models and data; settings from render.yaml).
+  SAME  health        1 of   1 answers the same
+  SAME  anomaly       6 of   6 answers the same
+  SAME  chat          8 of   8 answers the same
+  SAME  attrition    36 of  36 answers the same
+  SAME  resumes      11 of  11 answers the same
+  SAME  pay band     48 of  48 answers the same
+  SAME  forecast     14 of  14 answers the same
+  SAME  monitoring    1 of   1 answers the same
+  SAME  risk list: 430 of 430 employees live; score (to 3 decimals), band and 3 reasons equal for 430 (reports/cx14_attrition_risk_2026.csv)
+  SAME  forecast: 84 of 84 live rows equal the report's value and 80% range (reports/cx16_forecast_2026-10_to_2027-03.csv)
+125 of 125 answers the same in 64 s | live API 1.0.0, commit e2d0d0a, Python 3.13.18 | this computer: Python 3.13.16 | 2026-11-20 08:12 (UTC+0530)
