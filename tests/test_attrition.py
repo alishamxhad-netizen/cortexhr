@@ -129,7 +129,8 @@ def test_models_info_lists_both_versions(info, v2_settings):
         assert entry["model_version"] == version and entry["trained_on"]["csv_md5"] == md5
         assert (at.MODELS_DIR / entry["file"]).exists() and entry["evaluation"]
     assert info["attrition_v2"]["params"] == {**at.FIXED_PARAMS, **v2_settings}
-    assert "challenger" in info["attrition_v2"]["status"] and "in use" in info["attrition_v1"]["status"]
+    assert "in use" in info["attrition_v2"]["status"] and "baseline" in info["attrition_v1"]["status"]
+    assert all(info[k]["status"] == at.VERSIONS[v]["status"] for k, v in [("attrition_v1", "attrition-v1"), ("attrition_v2", "attrition-v2")])
 
 
 @pytest.mark.parametrize("version", ["attrition-v1", "attrition-v2"])

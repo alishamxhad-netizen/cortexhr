@@ -1,0 +1,33 @@
+%% CortexHR v1.0.0: the whole project on one page (CX-20). Rendered to docs/architecture.png with Mermaid CLI:
+%%   mmdc -i docs/architecture.mmd -o docs/architecture.png -w 2200 -b white -c docs/architecture_style.json
+flowchart LR
+    subgraph OFF["Built offline: this repository"]
+        D[("03_Data<br/>fictional HR data, 25 CSV files")] --> NB["notebooks 01-20 + the cortexhr package<br/>audit · clean · features · train · evaluate · explain"]
+        V[("04_Validation_Vault<br/>answer keys and gender<br/>git-ignored, never deployed")] -. "opened only after each task,<br/>to measure, never to train" .-> NB
+        NB --> M[("models/<br/>7 versioned model files<br/>+ reason codes, models_info.json")]
+        NB --> EV[("reports/ + docs/model_cards/<br/>the evidence behind every number")]
+    end
+    M --> GH["GitHub · main<br/>one branch and PR per task<br/>tag v1.0.0"]
+    EV --> GH
+    GH -- "every push to main" --> BP["render.yaml<br/>Render Blueprint"]
+    subgraph RENDER["Render Free · Singapore · sleeps after 15 idle minutes"]
+        subgraph API["cortexhr-api · Docker · 0.1 CPU · 512 MB"]
+            ST["start-up: load every model once,<br/>score the 430 employees, run the monitor"] --> EP["FastAPI /v1 · 14 routes<br/>anomaly · chat · attrition risk · resumes<br/>pay band · forecast · monitoring · health"]
+            EP --> HR["mock HR system<br/>in the same process"]
+        end
+        subgraph CON["cortexhr-console · Docker · no models, no data"]
+            UI["Gradio console · 7 tabs<br/>'AI-generated, for human review'<br/>on every AI answer · friendly errors<br/>calls the API from its own server<br/>(address in CORTEXHR_API_URL)"]
+        end
+    end
+    BP --> API
+    BP --> CON
+    UI --> EP
+    PEOPLE["HR manager · employee · payroll clerk<br/>recruiter · planner<br/>a browser or a phone"] --> UI
+    DEV["developers<br/>/docs · try-it page<br/>smoke_test.py · live_check.py"] --> EP
+    subgraph GA["GitHub Actions"]
+        MON["monitor every 6 hours<br/>drift + fairness, gender from a secret<br/>its result must equal GET /v1/monitoring"]
+        SM["smoke test<br/>by hand or from the phone"]
+    end
+    GH --> GA
+    MON -.-> EP
+    SM -.-> EP

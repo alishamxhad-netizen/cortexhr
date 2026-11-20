@@ -207,11 +207,14 @@ def repeated_comparison(X: pd.DataFrame, y: pd.Series, models: dict, seeds=(1, 2
 
 
 # ------------------------------------------------------------------ the models that are saved
-VERSIONS = {   # version string -> what it is, and its status after the CX-13 comparison
-    "attrition-v1": {"model": "CX-04 balanced logistic regression, calibrated (sigmoid)", "status": "in use (champion)",
+VERSIONS = {   # version string -> what it is and what it does today (status corrected in the CX-20 audit)
+    "attrition-v1": {"model": "CX-04 balanced logistic regression, calibrated (sigmoid)",
+                     "status": "baseline: kept to compare against (CX-13 kept it as champion, v2's gain being within "
+                               "noise); the API has never served it",
                      "file": "attrition_v1.joblib"},
     MODEL_VERSION: {"model": "LightGBM tuned in CX-13, calibrated (sigmoid)",
-                    "status": "challenger: saved and monitored, not shipped (gain within noise, see CX-13 report)",
+                    "status": "in use: the API's risk list (the CX-14 report), the chat's risk answers and the monitor "
+                              "(since CX-14 / CX-17); for HR review only, see docs/model_cards/attrition-v2.md",
                     "file": "attrition_v2.joblib"},
 }
 

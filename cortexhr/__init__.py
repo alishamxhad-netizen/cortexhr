@@ -28,6 +28,9 @@ monitoring  drift (PSI on the attrition model's 8 most important inputs) and the
 
 The CortexHR API (api_skeleton/app) serves all of them behind /v1 and reports this version (CX-17). The Insights
 Console (console/, CX-19) is a separate web page on top of that API: it imports nothing from this package.
+
+Release 1.0.0 (CX-20): a model card for every model in docs/model_cards/, RELEASE_NOTES.md, every evaluation re-run
+(evaluate_all.py) and the live service checked against this repository (live_check.py).
 """
 
-__version__ = "0.19.0"
+__version__ = "1.0.0"

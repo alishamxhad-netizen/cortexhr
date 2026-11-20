@@ -49,23 +49,23 @@
 *Signed in as EMP-0011 Hemant Mathew (HR)*
 
 > **User:** who is at risk of leaving in Sales  
-> **Bot:** 4 of 45 employees in Sales (9%) are in the high-risk band (company: 10%). Top drivers: low engagement score, tenure in a higher-risk window and total years of experience. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
+> **Bot:** 4 of 45 employees in Sales (9%) are in the high-risk band (company: 10%). Top drivers: low engagement score, tenure in a higher-risk window and total years of experience. Predictions support HR; they do not decide. (Kit sample model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
 > <sub>`attrition_risk_query` · new · ai_service · slots {'department': 'Sales'} · AI attrition risk D04</sub>
 
 > **User:** and in Engineering?  
-> **Bot:** 12 of 166 employees in Engineering (7%) are in the high-risk band (company: 10%). Top drivers: low engagement score, total years of experience and tenure in a higher-risk window. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
+> **Bot:** 12 of 166 employees in Engineering (7%) are in the high-risk band (company: 10%). Top drivers: low engagement score, total years of experience and tenure in a higher-risk window. Predictions support HR; they do not decide. (Kit sample model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
 > <sub>`attrition_risk_query` · follow-up · ai_service · slots {'department': 'Engineering'} · AI attrition risk D01</sub>
 
 > **User:** why is it high  
-> **Bot:** Among the 12 high-risk employees in Engineering, the most common reasons are low engagement score (8 of 12), total years of experience (6 of 12) and tenure in a higher-risk window (6 of 12). Note: at 7%, Engineering is actually below the company's 10%. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
+> **Bot:** Among the 12 high-risk employees in Engineering, the most common reasons are low engagement score (8 of 12), total years of experience (6 of 12) and tenure in a higher-risk window (6 of 12). Note: at 7%, Engineering is actually below the company's 10%. Predictions support HR; they do not decide. (Kit sample model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
 > <sub>`attrition_risk_query` · follow-up · ai_service · slots {'department': 'Engineering'} · AI attrition risk D01</sub>
 
 > **User:** forecast headcount for next quarter  
-> **Bot:** Forecast headcount for Engineering at the end of March 2027: about 169 (80% range 162 to 176). Month by month: Jan 2027 167, Feb 2027 170, Mar 2027 169. (Demo baseline forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
+> **Bot:** Forecast headcount for Engineering at the end of March 2027: about 169 (80% range 162 to 176). Month by month: Jan 2027 167, Feb 2027 170, Mar 2027 169. (Kit sample forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
 > <sub>`headcount_forecast` · new · ai_service · slots {'department': 'Engineering', 'period': '2027-01 to 2027-03'} · AI headcount forecast D01</sub>
 
 > **User:** for Support only  
-> **Bot:** Forecast headcount for Customer Support at the end of March 2027: about 56 (80% range 50 to 62). Month by month: Jan 2027 56, Feb 2027 56, Mar 2027 56. (Demo baseline forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
+> **Bot:** Forecast headcount for Customer Support at the end of March 2027: about 56 (80% range 50 to 62). Month by month: Jan 2027 56, Feb 2027 56, Mar 2027 56. (Kit sample forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
 > <sub>`headcount_forecast` · follow-up · ai_service · slots {'department': 'Customer Support', 'period': '2027-01 to 2027-03'} · AI headcount forecast D06</sub>
 
 > **User:** which department is Kiran Pandey in  

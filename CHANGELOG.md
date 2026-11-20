@@ -1,6 +1,39 @@
 # Changelog
 Release notes for CortexHR. One entry per merged task.
 
+## [1.0.0] · CX-20 Model Cards, Final Audit and Handover (20 Nov 2026)
+The first release: see [RELEASE_NOTES.md](RELEASE_NOTES.md) for what is included, what is not, and the known limits.
+
+### Added
+- `docs/model_cards/`: a card for each of the 8 models (`attrition-v2`, `attrition-v1`, `iforest-attendance-1.0`, `iforest-payroll-1.0`, `chat-intent-1.0`, `resume-rank-1.1`, `pay-band-1.0`, `headcount-flow-1.0`), each with the template's 9 parts, plus an index naming the model I would not release yet (attrition risk, for named people).
+- `notebooks/20_model_cards.ipynb`: the numbers no earlier notebook had computed, written to `reports/cx20_attrition_fairness.md` / `.csv` and `reports/figures/cx20_attrition_by_age.png`:
+  - attrition-v1's drivers;
+  - the attrition models' scores by gender and age, from the vault and used only to measure.
+- `cortexhr/fairness.py`: `employee_groups()` (gender and age band per employee on a date, from the vault), `age_band()` and `risk_gaps()` (each group's average risk against a reference, raw and like for like, with the shuffle test).
+- `docs/architecture.mmd` and `docs/architecture.png`: the whole project on one page.
+- `evaluate_all.py`: runs every notebook in a temporary copy of the repository and compares every file it writes with the committed one. Line endings, timings and run times are left out; charts are compared pixel by pixel.
+- `live_check.py`: sends 125 requests to the live API and to this repository's API in-process (the live settings from `render.yaml`) and compares every answer. It also checks the live risk list and forecast against the CX-14 and CX-16 reports.
+- `RELEASE_NOTES.md`; `tests/test_handover.py` (11 tests) and 2 tests in `tests/test_fairness.py`: 492 in total.
+- `reports/CX-20_final_audit_report.md`, `reports/cx20_evaluation_rerun.md`.
+
+### Changed
+- `cortexhr.__version__` and the API: **1.0.0**.
+- `models/models_info.json` and `attrition.VERSIONS`: `attrition-v2` "in use" (the API has served it since CX-14) and `attrition-v1` "baseline". The saved model files are unchanged.
+- `reports/cx09_example_conversations.md`, `cx10_multi_turn_chats.md`, `cx10_sample_dialogues.md`: re-written by their notebooks with the bot's current wording (sign in first; "kit sample" instead of "demo baseline"). No number changed.
+- README: the release, the model cards, the architecture picture, the final checklist; `docs/pull_requests/CX-20.md`.
+
+### Results
+- **Every evaluation re-run:**
+  - 17 notebooks ran without an error;
+  - every table and number they write came out the same;
+  - the 16 charts drawn in October (CX-01 to CX-07) come out in a different font;
+  - the SHAP chart places its dots in a random order;
+  - the friend's filled-in CX-07 form is kept.
+- **Attrition fairness (new):**
+  - on the 2026 batch, `attrition-v2` scores women 1.8 points below comparable men (p = 0.02) and people aged 35-44 2.0 points below 25-34 (p = 0.03);
+  - out of fold, women's and 35-44s' risk is under-stated, men's and under-25s' over-stated;
+  - `attrition-v1` shows no gender gap.
+
 ## [0.19.0] · CX-19 Build the Insights Console
 ### Added
 - `console/` (`console-1.0.0`), a Gradio web page on top of the live API, with no model and no data of its own:
