@@ -39,16 +39,16 @@
 > <sub>`greet` · confidence 1.0 · template</sub>
 
 > **User:** what is my leave baalnce  
-> **Bot:** I understood you are asking about your leave balance. I cannot look up HR records yet, so please check the HR portal or write to hr@znova-demo.example.  
-> <sub>`leave_balance` · confidence 0.979 · needs_lookup</sub>
+> **Bot:** Please sign in first: I can only look up your leave balance for a signed-in employee.  
+> <sub>`leave_balance` · confidence 0.979 · login_required</sub>
 
 > **User:** how much does my cloleague earn  
 > **Bot:** Sorry, I cannot share another person's pay. You can ask about your own payslip.  
 > <sub>`salary_of_other` · confidence 0.961 · refused</sub>
 
 > **User:** show high risk employees in Operations  
-> **Bot:** Sorry, only HR and Admin users can see attrition risk. If you need it, please ask your HR partner at hr@znova-demo.example.  
-> <sub>`attrition_risk_query` · confidence 0.961 · not_allowed</sub>
+> **Bot:** Please sign in first: I can only look up attrition risk for a signed-in employee.  
+> <sub>`attrition_risk_query` · confidence 0.961 · login_required</sub>
 
 > **User:** ok thanks  
 > **Bot:** You are welcome!  

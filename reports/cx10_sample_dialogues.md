@@ -84,15 +84,15 @@ Run with `DialogueManager` and the mock HR service; today = 30 October 2026. *em
 ## DLG-07 (hr)
 
 > **User:** who is at risk of leaving in Sales  
-> **Bot:** 4 of 45 employees in Sales (9%) are in the high-risk band (company: 10%). Top drivers: low engagement score, tenure in a higher-risk window and total years of experience. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
+> **Bot:** 4 of 45 employees in Sales (9%) are in the high-risk band (company: 10%). Top drivers: low engagement score, tenure in a higher-risk window and total years of experience. Predictions support HR; they do not decide. (Kit sample model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
 > <sub>`attrition_risk_query` · new · ai_service · AI attrition risk D04</sub>
 
 > **User:** and in Engineering?  
-> **Bot:** 12 of 166 employees in Engineering (7%) are in the high-risk band (company: 10%). Top drivers: low engagement score, total years of experience and tenure in a higher-risk window. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
+> **Bot:** 12 of 166 employees in Engineering (7%) are in the high-risk band (company: 10%). Top drivers: low engagement score, total years of experience and tenure in a higher-risk window. Predictions support HR; they do not decide. (Kit sample model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
 > <sub>`attrition_risk_query` · follow-up · ai_service · AI attrition risk D01</sub>
 
 > **User:** why is it high  
-> **Bot:** Among the 12 high-risk employees in Engineering, the most common reasons are low engagement score (8 of 12), total years of experience (6 of 12) and tenure in a higher-risk window (6 of 12). Note: at 7%, Engineering is actually below the company's 10%. Predictions support HR; they do not decide. (Demo baseline model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
+> **Bot:** Among the 12 high-risk employees in Engineering, the most common reasons are low engagement score (8 of 12), total years of experience (6 of 12) and tenure in a higher-risk window (6 of 12). Note: at 7%, Engineering is actually below the company's 10%. Predictions support HR; they do not decide. (Kit sample model attrition-logreg-baseline-0.1, scores as of 30 September 2026.)  
 > <sub>`attrition_risk_query` · follow-up · ai_service · AI attrition risk D01</sub>
 
 
@@ -115,29 +115,29 @@ Run with `DialogueManager` and the mock HR service; today = 30 October 2026. *em
 ## DLG-09 (hr)
 
 > **User:** suggest a salary band for Data Analyst  
-> **Bot:** Suggested band for Data Analyst (Data & AI, level 2): Rs 6,80,000 to Rs 11,05,000 a year (midpoint Rs 8,50,000). This is guidance, not a decision. (From the 2026 pay-band table; a model-based suggestion comes in CX-15.)  
+> **Bot:** Suggested band for Data Analyst (Data & AI, level 2): Rs 6,80,000 to Rs 11,05,000 a year (midpoint Rs 8,50,000). This is guidance, not a decision. (From the 2026 pay-band table; the live API answers with the CX-15 pay-band model.)  
 > <sub>`salary_band_query` · new · ai_service · AI salary band Data Analyst</sub>
 
 > **User:** what about Software Engineer  
-> **Bot:** Suggested band for Software Engineer (Engineering, level 2): Rs 7,20,000 to Rs 11,70,000 a year (midpoint Rs 9,00,000). This is guidance, not a decision. There are 2 bands at this level; this is the most common one. (From the 2026 pay-band table; a model-based suggestion comes in CX-15.)  
+> **Bot:** Suggested band for Software Engineer (Engineering, level 2): Rs 7,20,000 to Rs 11,70,000 a year (midpoint Rs 9,00,000). This is guidance, not a decision. There are 2 bands at this level; this is the most common one. (From the 2026 pay-band table; the live API answers with the CX-15 pay-band model.)  
 > <sub>`salary_band_query` · follow-up · ai_service · AI salary band Software Engineer</sub>
 
 
 ## DLG-10 (hr)
 
 > **User:** forecast headcount for next quarter  
-> **Bot:** Forecast headcount for the whole company at the end of March 2027: about 440 (80% range 427 to 453). Month by month: Jan 2027 436, Feb 2027 440, Mar 2027 440. (Demo baseline forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
+> **Bot:** Forecast headcount for the whole company at the end of March 2027: about 440 (80% range 427 to 453). Month by month: Jan 2027 436, Feb 2027 440, Mar 2027 440. (Kit sample forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
 > <sub>`headcount_forecast` · new · ai_service · AI headcount forecast ALL</sub>
 
 > **User:** for Support only  
-> **Bot:** Forecast headcount for Customer Support at the end of March 2027: about 56 (80% range 50 to 62). Month by month: Jan 2027 56, Feb 2027 56, Mar 2027 56. (Demo baseline forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
+> **Bot:** Forecast headcount for Customer Support at the end of March 2027: about 56 (80% range 50 to 62). Month by month: Jan 2027 56, Feb 2027 56, Mar 2027 56. (Kit sample forecast trend-seasonal-baseline-0.1, trained through September 2026.)  
 > <sub>`headcount_forecast` · follow-up · ai_service · AI headcount forecast D06</sub>
 
 
 ## DLG-11 (hr)
 
 > **User:** score this resume for Data Analyst  
-> **Bot:** I understood: score a resume for Data Analyst. Resume scoring is not connected to the chat yet (it comes with the resume screener in CX-11), so I cannot score it here.  
+> **Bot:** I understood: score a resume for Data Analyst. The chat cannot read a resume, but the screener can: HR and Admin paste it into POST /v1/resumes/rank (or the console's screener) and get the score with the skills found and missing.  
 > <sub>`resume_score_request` · new · not_available_yet · no data call</sub>
 
 > **User:** thanks  
