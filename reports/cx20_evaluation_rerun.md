@@ -1,28 +1,29 @@
-# CX-20 · Every evaluation re-run (2026-11-19 18:58 UTC)
+# CX-20 · Every evaluation re-run (2026-11-19 19:15 UTC)
 
 `python evaluate_all.py --vault <vault>`: every notebook executed from top to bottom in a temporary copy of the repository, then every file it wrote compared with the committed one (line endings, timings and the time of the run left out).
 
-**Result: 106 files rewritten with the same contents, 0 changed, 0 new, 17 charts redrawn, 1 filled-in form kept; 17 of 17 notebooks ran without an error.** Python 3.13.16; vault used.
+**Result: 109 files rewritten with the same contents, 0 changed, 0 new, 17 charts redrawn, 1 filled-in form kept; 18 of 18 notebooks ran without an error.** Python 3.13.16; vault used.
 
 | Notebook | Time | Files written | Result |
 |---|---|---|---|
 | `01_data_audit.ipynb` | 7 s | 9 | 6 same, 3 redrawn |
 | `02_feature_pipeline.ipynb` | 5 s | 2 | all the same |
-| `03_baselines.ipynb` | 43 s | 6 | 4 same, 2 redrawn |
+| `03_baselines.ipynb` | 45 s | 6 | 4 same, 2 redrawn |
 | `04_evaluation_risk_bands.ipynb` | 7 s | 10 | 7 same, 3 redrawn |
-| `05_attendance_anomalies.ipynb` | 6 s | 8 | 5 same, 3 redrawn |
+| `05_attendance_anomalies.ipynb` | 7 s | 8 | 5 same, 3 redrawn |
 | `06_payroll_anomalies.ipynb` | 5 s | 12 | 9 same, 3 redrawn |
 | `07_reason_codes.ipynb` | 4 s | 11 | 8 same, 2 redrawn, 1 filled-in |
-| `09_hr_chatbot.ipynb` | 23 s | 6 | all the same |
-| `10_dialogue.ipynb` | 24 s | 5 | all the same |
-| `11_resume_ranking.ipynb` | 5 s | 8 | all the same |
-| `12_fairness_audit.ipynb` | 33 s | 10 | all the same |
-| `13_attrition_v2.ipynb` | 110 s | 7 | all the same |
-| `14_explain_risk.ipynb` | 10 s | 5 | 4 same, 1 redrawn |
+| `09_hr_chatbot.ipynb` | 25 s | 6 | all the same |
+| `10_dialogue.ipynb` | 26 s | 5 | all the same |
+| `11_resume_ranking.ipynb` | 6 s | 8 | all the same |
+| `12_fairness_audit.ipynb` | 34 s | 10 | all the same |
+| `13_attrition_v2.ipynb` | 121 s | 7 | all the same |
+| `14_explain_risk.ipynb` | 11 s | 5 | 4 same, 1 redrawn |
 | `15_pay_bands.ipynb` | 8 s | 8 | all the same |
 | `16_forecast.ipynb` | 24 s | 9 | all the same |
 | `18_monitoring.ipynb` | 7 s | 5 | all the same |
 | `20_model_cards.ipynb` | 10 s | 3 | all the same |
+| `21_final_challenge_attrition_v3.ipynb` | 45 s | 3 | all the same |
 
 ## Every file the notebooks wrote
 
@@ -152,3 +153,6 @@
 | `reports/cx20_attrition_fairness.csv` | 20 | same |  |
 | `reports/cx20_attrition_fairness.md` | 20 | same |  |
 | `reports/figures/cx20_attrition_by_age.png` | 20 | same |  |
+| `reports/cx20_challenge_attrition_v3.csv` | 21 | same |  |
+| `reports/cx20_challenge_attrition_v3.md` | 21 | same |  |
+| `reports/figures/cx20_challenge_v2_v3.png` | 21 | same |  |

@@ -155,5 +155,64 @@
     },
     "file": "attrition_v2.joblib",
     "size_kb": 476
+  },
+  "attrition_v3": {
+    "model_version": "attrition-v3",
+    "model": "attrition-v2 without overall experience (an age stand-in): same settings, calibrated",
+    "status": "challenger (CX-20 Final Challenge): saved and documented, not served; see docs/final_challenge.md",
+    "params": {
+      "learning_rate": 0.02,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.5,
+      "random_state": 42,
+      "n_jobs": 1,
+      "verbose": -1,
+      "num_leaves": 3,
+      "n_estimators": 300,
+      "min_child_samples": 30,
+      "reg_lambda": 0.0
+    },
+    "trained_at": "2026-11-19 19:04:31 UTC",
+    "trained_on": {
+      "sheet": "attrition_dataset",
+      "rows": 2383,
+      "leavers": 349,
+      "csv_md5": "01a9f91edfda30d3b491872d1bb29e97",
+      "target": "left_within_12m"
+    },
+    "evaluation": {
+      "oof_roc_auc_cx03_folds": 0.725,
+      "oof_brier": 0.1124,
+      "gain_vs_v2_cx03_folds": {
+        "folds": 5,
+        "mean_gain": 0.0004,
+        "sd": 0.0041,
+        "folds_won": 3,
+        "t": 0.13,
+        "p_value": 0.901
+      },
+      "gain_vs_v2_25_fresh_folds": {
+        "folds": 25,
+        "mean_gain": -0.0001,
+        "sd": 0.0028,
+        "folds_won": 11,
+        "t": -0.06,
+        "p_value": 0.955
+      },
+      "folds": "CX-03 (StratifiedKFold 5, shuffle, seed 42); v2's settings, not re-tuned",
+      "excluded": [
+        "total_experience_years"
+      ]
+    },
+    "library_versions": {
+      "python": "3.13.16",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "lightgbm": "4.7.0"
+    },
+    "file": "attrition_v3.joblib",
+    "size_kb": 475
   }
 }
