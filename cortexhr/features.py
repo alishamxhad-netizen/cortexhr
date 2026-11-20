@@ -63,11 +63,13 @@ RAW_FEATURE_COLUMNS = [
 RAISE_BANDS = ["on cycle (0-12m)", "overdue (13-18m)", "long overdue (18m+)"]
 
 
-def feature_lists(use_history: bool = True) -> dict[str, list[str]]:
-    """The model-input columns by type. Used by build_pipeline() and checked by the tests."""
+def feature_lists(use_history: bool = True, exclude: tuple[str, ...] = ()) -> dict[str, list[str]]:
+    """The model-input columns by type. Used by build_pipeline() and checked by the tests.
+    exclude: inputs a model version leaves out on purpose (attrition-v3 leaves out an age stand-in, CX-20)."""
     lists = {"numeric": NUMERIC_FEATURES, "flags": FLAG_FEATURES, "categorical": CATEGORICAL_FEATURES}
     if use_history:
         lists["history"] = HISTORY_FEATURES
+    lists = {kind: [c for c in cols if c not in exclude] for kind, cols in lists.items()}
     banned = set(FORBIDDEN_COLUMNS) | set(ID_COLUMNS)
     clash = banned & {c for cols in lists.values() for c in cols}
     if clash:  # a safety net: this can only happen if someone edits the lists above
@@ -231,10 +233,10 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
 
 
 # ------------------------------------------------------------------ step 5 + the whole pipeline
-def build_preprocessor(use_history: bool = True) -> ColumnTransformer:
+def build_preprocessor(use_history: bool = True, exclude: tuple[str, ...] = ()) -> ColumnTransformer:
     """Numbers: median-fill (+ 'was missing' columns) then scale. Text: fill 'Unknown' then one-hot.
-    Every column NOT listed (ids, dates, source, anything unexpected) is dropped."""
-    cols = feature_lists(use_history)
+    Every column NOT listed (ids, dates, source, anything unexpected, anything in `exclude`) is dropped."""
+    cols = feature_lists(use_history, exclude)
     numeric = make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler())
     categorical = make_pipeline(
         SimpleImputer(strategy="constant", fill_value="Unknown"),
@@ -254,7 +256,7 @@ def build_preprocessor(use_history: bool = True) -> ColumnTransformer:
 
 
 def build_pipeline(use_history: bool = True, attendance: pd.DataFrame | None = None,
-                   payroll: pd.DataFrame | None = None) -> Pipeline:
+                   payroll: pd.DataFrame | None = None, exclude: tuple[str, ...] = ()) -> Pipeline:
     """Raw rows in, model-ready numbers out. Fit it on TRAINING rows only, then reuse it everywhere.
 
     use_history: add point-in-time attendance & payroll summaries (step 3). Compare both in CX-03.
@@ -268,7 +270,7 @@ def build_pipeline(use_history: bool = True, attendance: pd.DataFrame | None = N
         steps.append(("history", HistoryFeatures(attendance=attendance, payroll=payroll)))
     steps += [
         ("engineer", FeatureEngineer()),
-        ("preprocess", build_preprocessor(use_history)),
+        ("preprocess", build_preprocessor(use_history, exclude)),
     ]
     return Pipeline(steps)
 

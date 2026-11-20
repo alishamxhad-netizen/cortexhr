@@ -8,7 +8,7 @@ Honest means:
     t-test corrected for the overlap between cross-validation training sets (Nadeau & Bengio, 2003);
   * the probabilities are checked against real leave rates and calibrated (sigmoid) inside the training folds.
 
-`python -m cortexhr.attrition` rebuilds models/attrition_v1.joblib and attrition_v2.joblib (about 1 minute).
+`python -m cortexhr.attrition` rebuilds models/attrition_v1.joblib, attrition_v2.joblib and attrition_v3.joblib (about 1 minute).
 """
 from __future__ import annotations
 
@@ -216,18 +216,26 @@ VERSIONS = {   # version string -> what it is and what it does today (status cor
                     "status": "in use: the API's risk list (the CX-14 report), the chat's risk answers and the monitor "
                               "(since CX-14 / CX-17); for HR review only, see docs/model_cards/attrition-v2.md",
                     "file": "attrition_v2.joblib"},
+    "attrition-v3": {"model": "attrition-v2 without overall experience (an age stand-in): same settings, calibrated",
+                     "status": "challenger (CX-20 Final Challenge): saved and documented, not served; "
+                               "see docs/final_challenge.md",
+                     "file": "attrition_v3.joblib"},
 }
+V3_EXCLUDED = ("total_experience_years",)   # tracks age (Spearman 0.73) and adds no accuracy (CX-14): notebook 21
 
 
-def v2_pipeline(params: dict, calibrate: bool = True) -> Pipeline:
+def v2_pipeline(params: dict, calibrate: bool = True, exclude: tuple[str, ...] = ()) -> Pipeline:
     """Raw rows -> CX-02 features -> LightGBM. With calibrate=True the probabilities are re-scaled (Platt / sigmoid)
-    on internal folds of the training data, as in CX-04, so a score of 0.30 means about 3 in 10 leave."""
+    on internal folds of the training data, as in CX-04, so a score of 0.30 means about 3 in 10 leave.
+    exclude: inputs left out of the features (attrition-v3 leaves out V3_EXCLUDED)."""
     model = CalibratedClassifierCV(lgbm(params), method="sigmoid", cv=5) if calibrate else lgbm(params)
-    return Pipeline([("features", build_pipeline()), ("model", model)])
+    return Pipeline([("features", build_pipeline(exclude=exclude)), ("model", model)])
 
 
 def pipeline_for(version: str, params: dict | None = None) -> Pipeline:
-    return calibrated_logistic() if version == "attrition-v1" else v2_pipeline(params)
+    if version == "attrition-v1":
+        return calibrated_logistic()
+    return v2_pipeline(params, exclude=V3_EXCLUDED if version == "attrition-v3" else ())
 
 
 def _md5(path: Path) -> str:
@@ -305,6 +313,6 @@ if __name__ == "__main__":                                   # python -m cortexh
     best, _ = final_config(X_all, y_all, grid_configs())
     print("v2 settings:", best)
     old = json.loads((MODELS_DIR / "models_info.json").read_text())
-    for v, p in [("attrition-v1", None), (MODEL_VERSION, best)]:
+    for v, p in [("attrition-v1", None), (MODEL_VERSION, best), ("attrition-v3", best)]:
         evaluation = old.get(v.replace("-", "_"), {}).get("evaluation")          # keep the CX-13 numbers
         print(save_bundle(build_bundle(v, p, X_all, y_all, evaluation))["file"], "saved")

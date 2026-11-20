@@ -1,0 +1,15 @@
+model,by,group,people,average_score_pct,raw_gap_pts,like_for_like_pts,p_value
+attrition-v2,gender,Female,183,10.82,-1.14,-1.77,0.021
+attrition-v2,gender,Male,235,11.96,,,
+attrition-v2,gender,Other,12,11.34,-0.63,-1.49,0.542
+attrition-v2,age_band,25-34,265,11.95,,,
+attrition-v2,age_band,35-44,125,9.73,-2.21,-1.99,0.026
+attrition-v2,age_band,45+,4,10.57,-1.38,0.82,0.853
+attrition-v2,age_band,<25,36,13.97,2.03,2.05,0.22
+attrition-v3,gender,Female,183,10.96,-1.02,-1.67,0.024
+attrition-v3,gender,Male,235,11.98,,,
+attrition-v3,gender,Other,12,11.6,-0.38,-1.08,0.656
+attrition-v3,age_band,25-34,265,12.1,,,
+attrition-v3,age_band,35-44,125,9.67,-2.43,-2.17,0.019
+attrition-v3,age_band,45+,4,10.58,-1.52,0.66,0.874
+attrition-v3,age_band,<25,36,13.99,1.89,1.94,0.248
